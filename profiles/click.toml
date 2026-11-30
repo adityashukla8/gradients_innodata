@@ -1,0 +1,32 @@
+# Repository profile: everything the factory needs to know about one repository.
+[repo]
+name = "click"
+url = "https://github.com/pallets/click.git"
+base_ref = "8.5.1"                                            # release tag
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"      # full 40-char hash of the tag
+license = "BSD-3-Clause"
+language = "python"
+summary = "Click: a Python toolkit for building composable command line interfaces."
+source_dirs = ["src"]
+test_dir = "tests"
+changelog = "CHANGES.md"
+
+[environment]
+base_image = "python:3.12.16-slim"
+apt_packages = ["git", "ca-certificates", "less"]
+# Exact pins taken from the repository's uv.lock at the base commit.
+dev_requirements = ["pytest==9.0.2", "iniconfig==2.3.0", "pluggy==1.6.0", "packaging==26.0", "pygments==2.20.0"]
+install = "pip install --no-cache-dir -e ."
+
+[tests]
+runner = "pytest"
+paths = ["tests"]
+args = ["-p", "no:randomly"]
+
+[host]
+# How generation agents run the test-suite in their host worktree.
+setup = [
+  "uv venv -q --python 3.12 .venv",
+  "uv pip install -q --python .venv/bin/python -e . pytest==9.0.2",
+]
+test_cmd = ".venv/bin/python -m pytest -q -p no:cacheprovider"

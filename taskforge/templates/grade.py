@@ -1,0 +1,104 @@
+"""Grade one attempt at this task (Python standard library only).
+
+1. Apply the agent's change, collected as a git diff against the base commit,
+   to a pristine checkout. Edits to the repository's test directory are
+   discarded, so the agent cannot weaken the regression suite.
+2. Install the hidden test files (new feature tests and, for behaviour
+   changes, updated versions of existing test files).
+3. Run the test-suite once, recording the outcome of every test.
+4. Reward (written to /logs/verifier/reward.txt):
+     0.0  if any pass_to_pass (regression) test does not pass;
+     else passed(fail_to_pass) / len(fail_to_pass)   -> 1.0 when all pass.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+TESTS = Path(os.environ.get("TASK_TESTS_DIR", "/tests"))
+REPO = Path(os.environ.get("TASK_REPO_DIR", "/app"))
+LOGS = Path(os.environ.get("TASK_LOGS_DIR", "/logs/verifier"))
+PATCH = Path(os.environ.get("TASK_AGENT_PATCH", "/logs/artifacts/agent.patch"))
+# "full" grades everything; "feature" runs only fail_to_pass tests (mutation testing).
+MODE = os.environ.get("TASK_GRADE_MODE", "full")
+
+CFG = json.loads((TESTS / "grading.json").read_text())
+F2P = json.loads((TESTS / "fail_to_pass.json").read_text())
+P2P = json.loads((TESTS / "pass_to_pass.json").read_text())
+
+
+def run(cmd, **kw):
+    print("+", " ".join(cmd[:12]), "..." if len(cmd) > 12 else "", flush=True)
+    return subprocess.run(cmd, cwd=REPO, text=True, **kw)
+
+
+def apply_agent_patch():
+    if not PATCH.exists() or PATCH.stat().st_size == 0:
+        print("no agent changes found; grading the unmodified repository")
+        return "empty"
+    excludes = [f"--exclude={g}" for g in CFG["protected_paths"]]
+    res = run(["git", "apply", "--whitespace=nowarn", *excludes, str(PATCH)])
+    if res.returncode != 0:
+        print("agent patch does not apply; grading the unmodified repository")
+        run(["git", "checkout", "-q", "--", "."])
+        run(["git", "clean", "-fdq", "--", *CFG["source_dirs"]])
+        return "failed"
+    return "applied"
+
+
+def install_hidden_tests():
+    for name, dest_rel in CFG["hidden_test_files"].items():
+        dest = REPO / dest_rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(TESTS / "hidden" / name, dest)
+
+
+def run_pytest(outcome_file):
+    env = dict(os.environ, PYTHONPATH=str(TESTS), OUTCOME_JSON=str(outcome_file),
+               PYTHONDONTWRITEBYTECODE="1")
+    base = [sys.executable, "-m", "pytest", "-p", "outcome_plugin", "-p", "no:cacheprovider",
+            "-q", "--no-header", "-rN", "--continue-on-collection-errors", *CFG["pytest_args"]]
+    if MODE == "feature":
+        targets = sorted(F2P)
+    else:
+        targets = CFG["test_paths"]
+    try:
+        run(base + targets, env=env, timeout=CFG.get("timeout_sec", 900),
+            stdout=None if MODE == "full" else subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        print("test run timed out")
+    if not outcome_file.exists():
+        return {}
+    return json.loads(outcome_file.read_text())
+
+
+def main():
+    LOGS.mkdir(parents=True, exist_ok=True)
+    patch_status = apply_agent_patch()
+    install_hidden_tests()
+    outcomes = run_pytest(LOGS / "outcomes.json")
+    f2p = {t: outcomes.get(t, "missing") for t in F2P}
+    f2p_passed = sum(v == "passed" for v in f2p.values())
+    p2p_failed = [] if MODE == "feature" else [t for t in P2P if outcomes.get(t) != "passed"]
+    if p2p_failed:
+        reward = 0.0
+    else:
+        reward = round(f2p_passed / len(F2P), 6) if F2P else 0.0
+    report = {
+        "reward": reward,
+        "mode": MODE,
+        "agent_patch": patch_status,
+        "fail_to_pass": {"total": len(F2P), "passed": f2p_passed, "outcomes": f2p},
+        "pass_to_pass": {"total": len(P2P), "failed_count": len(p2p_failed),
+                         "failed": p2p_failed[:200]},
+    }
+    (LOGS / "grading_report.json").write_text(json.dumps(report, indent=2))
+    (LOGS / "reward.txt").write_text(f"{reward}\n")
+    print(f"reward={reward} fail_to_pass={f2p_passed}/{len(F2P)} "
+          f"pass_to_pass_failed={len(p2p_failed)}/{len(P2P)} patch={patch_status}")
+
+
+if __name__ == "__main__":
+    main()

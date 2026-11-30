@@ -1,0 +1,86 @@
+# TaskForge — technical explanation
+
+## 1. Problem framing
+
+A coding benchmark task is only useful if three things hold:
+
+1. **Valid.** The reference solution passes, the unmodified repository fails, and the
+   regression suite still passes.
+2. **Fair.** Everything the hidden tests check can be derived from the requirement
+   document, and any correct implementation passes.
+3. **Discriminating.** The tests actually detect wrong implementations.
+
+Hand-written tasks get (1) right but do not scale. LLM-generated tasks scale, but they
+routinely fail (2) and (3). TaskForge treats the LLM as an untrusted generator and
+gates every task through execution-based checks.
+
+## 2. Pipeline
+
+| Stage | What happens | Gate |
+|---|---|---|
+| prepare | Clone the repository and check out the base commit (release tag, full 40-char hash checked against the tag). Run static API analysis (AST). Build the verifier image. Run the full existing suite. | Every existing test must pass at the base commit. |
+| ideate | An LLM grounded in the repo map (and free to read code) proposes 14 features, each tagged with one of 8 repository-agnostic **axes**. A novelty guard greps each proposal's new identifiers in the base commit and in **upstream HEAD**. Greedy max-min **diversity selection** orders the candidates. | Features that already exist upstream are rejected. |
+| implement | A sandboxed Claude Code agent works in an isolated git worktree. It implements the feature in the project's style, with a changelog entry, plus ≥8 public-API tests in one new test file. It runs the full suite and confirms the new tests fail without the implementation. | none (trust nothing yet) |
+| validate | In the verifier image (no network): 2 baseline runs and 3 oracle runs. F2P = hidden tests failing in every baseline run and passing in every oracle run. P2P = tests passing in all runs. | ≥6 F2P, no oracle failures, no regressions, no flaky tests. Failures go back to the agent (≤2 repair rounds). |
+| mutate | Token-level mutants of the lines the reference patch **adds** (comparison/boolean/arithmetic flips, constants, negated conditions, `return None`, statement deletion). Each mutant is graded with the F2P tests. | Score <80% triggers a **hardening round**: surviving mutants go back to the agent. The result is kept only if it re-validates and the score does not drop. |
+| spec | A writer session drafts `instruction.md` (Background, numbered normative Requirements, Interface, Examples, Constraints). A **separate reviewer session** maps every F2P test to the requirement numbers that justify it, and checks for leaks, typos, schema and realism. This follows Harbor's quality rubric. | Untraced tests or leaks trigger a rewrite (≤2 rounds). |
+| package | Harbor 0.25 layout, `task.toml` metadata, separate verifier, non-root agent. | `harbor lint` must exit 0. The local matrix must give nop = 0.0 and oracle = 1.0. |
+| harbor | `harbor run -a nop` and `harbor run -a oracle` over the whole dataset. | reward 0.0 / 1.0 for every task |
+
+## 3. Key design decisions
+
+- **Execution decides, not the generator.** F2P and P2P lists come from observed
+  outcomes across repeated runs, never from what the LLM says it tested.
+- **One grader everywhere.** The `grade.py` shipped in each task is the same script used for
+  local validation and mutation testing, run in an image built from the same Dockerfile
+  template. If it passes locally, it passes in Harbor.
+- **Separate verifier plus diff artifact.** A `verifier.collect` hook snapshots
+  `git diff <base_commit>` from the agent container. The verifier applies it to a
+  pristine checkout and excludes `tests/**`. This is SWE-bench-style protection against an
+  agent editing or deleting existing tests. It also makes `harbor lint` pass, since it
+  flags shared verifiers and root agents.
+- **No upstream leakage.** The image fetches only the base commit (`--depth 1`), so newer
+  commits are never visible, and the ideation novelty guard checks proposals against upstream HEAD.
+- **Mutation testing restricted to added lines.** Mutating only the feature's own logic
+  measures whether the hidden tests pin down the new behaviour.
+- **Two-model spec audit.** The reviewer has no access to the writer's reasoning, so a
+  requirement that only makes sense if you already know the solution gets flagged.
+- **Behaviour-change tasks.** Hidden test files may replace existing test files (updated
+  assertions). They are installed at grading time, and the changed tests become F2P.
+- **Repository-agnostic core.** Repo facts live in `profiles/*.toml`, and the taxonomy and
+  prompts are generic. Adding zod or jsoncpp means writing a profile and a test-runner
+  adapter. The outcome plugin and grader interface are runner-neutral.
+
+## 4. Variation strategy
+
+Variation is enforced at selection time and measured after generation:
+
+- **Axes:** value-types, cross-constraints, presentation, extension-hooks,
+  behaviour-change, developer-tooling, configuration, io-interaction. The selector
+  maximises the minimum pairwise distance, combining axis, primary module and the
+  wording of behaviour rules.
+- **Measured:** TF-IDF cosine between instructions, Jaccard overlap of touched files and
+  functions, Jaccard overlap of the public API the tests exercise, and the counts of
+  distinct axes and modules (see `variation.json` in each run).
+
+## 5. Models and tools (declaration)
+
+| Component | Used for |
+|---|---|
+| Claude (Anthropic) via the Claude Code CLI, headless (`claude -p`); default model claude-opus-5-5 | ideation, implementation, repair, test hardening, spec writing, spec review |
+| Harbor 0.25.0 | task format, `harbor lint`, `harbor run` (nop/oracle) |
+| Docker | all test execution |
+| pytest 9.0.2 (pinned from click's uv.lock) | repository test runner |
+| uv | host virtualenvs for the generation agent |
+
+The coding agent is sandboxed. Edits are accepted only inside its worktree. Shell access
+is restricted to the worktree virtualenv's Python/pytest and read-only or stash git
+commands. Web and sub-agent tools are disabled.
+
+## 6. Assumptions and limits
+
+- Python is supported end to end. The other two repositories need runner adapters
+  (vitest and ctest emit JUnit/JSON, which slots into `grade.py`).
+- Equivalent mutants exist, so a mutation score of 1.0 is not expected. We report the score.
+- LLM output is non-deterministic, so two runs produce different task sets. The *gates*
+  are deterministic, which is what makes the produced tasks reliable and repeatable.
