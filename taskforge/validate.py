@@ -43,7 +43,9 @@ def write_tests_bundle(dest: Path, profile: Profile, hidden: dict[str, str],
         mapping[hidden_name(rel)] = rel
     write_json(dest / "grading.json", {
         "runner": profile.test_runner,
-        "protected_paths": [f"{profile.test_dir}/*", f"{profile.test_dir}/**"],
+        "protected_paths": [f"{profile.test_dir}/*", *profile.protected_paths],
+        "tamper_patterns": profile.tamper_patterns,
+        "conftest_dirs": profile.conftest_dirs,
         "source_dirs": profile.source_dirs,
         "hidden_test_files": mapping,
         "test_paths": profile.test_paths,

@@ -54,6 +54,38 @@ def cmd_solve(a):
     print(json.dumps(rep["by_model"], indent=2))
 
 
+def cmd_adversary(a):
+    from .adversary import check_task
+    from .docker_env import VerifierImage
+    from .profile import load_profile
+    from .repo import RepoManager
+    prof = load_profile(a.profile)
+    repo = RepoManager(prof, ROOT / ".cache")
+    repo.ensure_clone()
+    image = VerifierImage(prof)
+    image.build()
+    dataset = Path(a.dataset).resolve()
+    tasks = [dataset] if (dataset / "task.toml").exists() else sorted(p.parent for p in dataset.glob("*/task.toml"))
+    out = Path(a.out).resolve() if a.out else (dataset.parent / "adversary")
+    reps = [check_task(prof, repo, image, t, out) for t in tasks]
+    for r in reps:
+        print(("PASS " if r["ok"] else "FAIL ") + r["task"])
+        for k, v in r["results"].items():
+            print(f"    {k:<32} reward={v['reward']}")
+    sys.exit(0 if all(r["ok"] for r in reps) else 1)
+
+
+def cmd_refresh(a):
+    from .package import refresh_task
+    from .profile import load_profile
+    prof = load_profile(a.profile)
+    dataset = Path(a.dataset).resolve()
+    tasks = [dataset] if (dataset / "task.toml").exists() else sorted(p.parent for p in dataset.glob("*/task.toml"))
+    for t in tasks:
+        refresh_task(t, prof)
+        print("refreshed", t.name)
+
+
 def cmd_report(a):
     from .report import build_report
     print(build_report(Path(a.run_dir).resolve()))
@@ -87,6 +119,15 @@ def main(argv=None):
     s.add_argument("--workers", type=int, default=3)
     s.add_argument("--out", default=None)
     s.set_defaults(fn=cmd_solve)
+    ad = sub.add_parser("adversary", help="check that cheating strategies earn reward 0")
+    ad.add_argument("dataset", help="a task dir or a dataset dir")
+    ad.add_argument("--profile", default=str(ROOT / "profiles" / "click.toml"))
+    ad.add_argument("--out", default=None)
+    ad.set_defaults(fn=cmd_adversary)
+    rf = sub.add_parser("refresh", help="upgrade task packages to the current harness templates")
+    rf.add_argument("dataset")
+    rf.add_argument("--profile", default=str(ROOT / "profiles" / "click.toml"))
+    rf.set_defaults(fn=cmd_refresh)
     rp = sub.add_parser("report", help="write the run report")
     rp.add_argument("run_dir")
     rp.set_defaults(fn=cmd_report)

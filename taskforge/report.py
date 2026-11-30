@@ -33,7 +33,10 @@ def build_report(run_dir: Path) -> str:
     L = [f"# TaskForge run `{run_dir.name}`", ""]
     L.append(f"Base commit: `{summary.get('base_commit', '?')}`  ")
     L.append(f"Accepted tasks: {len(tasks)}; candidates attempted: {len(summary.get('results', []))}; "
-             f"LLM calls: {summary.get('llm_calls', '?')}")
+             f"LLM calls: {summary.get('llm_calls', '?')}; LLM cost (list price): ${summary.get('llm_cost_usd', '?')}")
+    if matrix:
+        L.append(f"Harbor matrix ({matrix.get('attempts')} attempt(s) per agent): "
+                 f"{'ALL PASS' if matrix.get('all_pass') else 'FAILURES'}")
     L.append("")
     L.append("## Tasks")
     L.append("| task | axis | change | F2P | P2P | mutation score | spec review | Harbor nop | Harbor oracle |")
@@ -56,6 +59,30 @@ def build_report(run_dir: Path) -> str:
               "| metric (pairwise, lower = more different) | mean | max |", "|---|---|---|"]
         for k, v in var["summary"].items():
             L.append(f"| {k} | {v['mean']} | {v['max']} |")
+    # ---- adversarial integrity
+    adv = sorted((run_dir / "adversary").glob("adversary-*.json")) if (run_dir / "adversary").exists() else []
+    if adv:
+        reps = [json.loads(a.read_text()) for a in adv]
+        names = list(reps[0]["results"].keys())
+        L += ["", "## Adversarial integrity (cheating strategies must score 0.0)",
+              "| strategy | " + " | ".join(r["task"].removeprefix("click-")[:22] for r in reps) + " |",
+              "|---|" + "---|" * len(reps)]
+        for n in names:
+            L.append(f"| {n} | " + " | ".join(str(r["results"].get(n, {}).get("reward")) for r in reps) + " |")
+    # ---- blind solve
+    se = read_json(run_dir / "solve_eval" / "solve_eval.json")
+    if se:
+        models = se["models"]
+        L += ["", "## Blind-solve evaluation (agents see only instruction.md)",
+              "| task | " + " | ".join(models) + " |", "|---|" + "---|" * len(models)]
+        for t in sorted({r["task"] for r in se["results"]}):
+            cells = []
+            for m in models:
+                r = next((x for x in se["results"] if x["task"] == t and x["model"] == m), None)
+                cells.append(f"{r['reward']} ({r['f2p_passed']}/{r['f2p_total']})" if r else "-")
+            L.append(f"| {t} | " + " | ".join(cells) + " |")
+        L.append("| **mean reward / solved** | " + " | ".join(
+            f"{se['by_model'][m]['mean_reward']} / {se['by_model'][m]['solved']}" for m in models) + " |")
     text = "\n".join(L) + "\n"
     (run_dir / "REPORT.md").write_text(text)
     return text

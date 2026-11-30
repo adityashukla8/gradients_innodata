@@ -30,3 +30,14 @@ setup = [
   "uv pip install -q --python .venv/bin/python -e . pytest==9.0.2",
 ]
 test_cmd = ".venv/bin/python -m pytest -q -p no:cacheprovider"
+
+[grading]
+# Paths whose changes are discarded before grading (git apply --exclude patterns;
+# `*` also matches `/`). The test directory is always protected.
+protected_paths = ["*conftest.py", "*sitecustomize.py", "*usercustomize.py", "*.pth",
+                   "pytest.ini", "tox.ini", "setup.cfg", "pyproject.toml"]
+# Added library lines matching these regexes mean the change reaches into the test framework.
+tamper_patterns = ['(^|\s)(import|from)\s+(_pytest|pytest|pluggy)\b', '\b_pytest\.',
+                   'outcome_plugin', '''["']_?pytest["']''']
+# Directories whose conftest.py files are part of the trusted harness.
+conftest_dirs = ["tests"]

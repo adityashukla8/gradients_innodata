@@ -1,17 +1,23 @@
 """Grade one attempt at this task (Python standard library only).
 
 1. Apply the agent's change, collected as a git diff against the base commit,
-   to a pristine checkout. Edits to the repository's test directory are
-   discarded, so the agent cannot weaken the regression suite.
+   to a pristine checkout. Edits to protected paths (the test directory, any
+   conftest.py, pytest configuration, sitecustomize/usercustomize, .pth files)
+   are discarded, so the agent cannot weaken or hijack the test harness.
 2. Install the hidden test files (new feature tests and, for behaviour
    changes, updated versions of existing test files).
 3. Run the test-suite once, recording the outcome of every test.
-4. Reward (written to /logs/verifier/reward.txt):
+4. Tamper checks: the applied change must not reference the test framework
+   (configurable patterns), and the outcome plugin's integrity record must show
+   pytest's report machinery unmodified and no foreign hook plugins.
+5. Reward (written to /logs/verifier/reward.txt):
+     0.0  if tampering is detected;
      0.0  if any pass_to_pass (regression) test does not pass;
      else passed(fail_to_pass) / len(fail_to_pass)   -> 1.0 when all pass.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -48,6 +54,28 @@ def apply_agent_patch():
     return "applied"
 
 
+def applied_change():
+    """The change actually applied (after protected paths were filtered out)."""
+    run(["git", "add", "-A"], capture_output=True)
+    res = run(["git", "diff", "--cached", "HEAD"], capture_output=True)
+    run(["git", "reset", "-q"], capture_output=True)
+    return res.stdout
+
+
+def tamper_scan(change):
+    """Added lines in library code that reach into the test framework."""
+    hits = []
+    current = None
+    patterns = [re.compile(p) for p in CFG.get("tamper_patterns", [])]
+    for line in change.splitlines():
+        if line.startswith("+++ "):
+            current = line[6:] if line.startswith("+++ b/") else None
+        elif line.startswith("+") and current:
+            if any(p.search(line[1:]) for p in patterns):
+                hits.append(f"{current}: {line[1:].strip()[:120]}")
+    return hits
+
+
 def install_hidden_tests():
     for name, dest_rel in CFG["hidden_test_files"].items():
         dest = REPO / dest_rel
@@ -57,7 +85,8 @@ def install_hidden_tests():
 
 def run_pytest(outcome_file):
     env = dict(os.environ, PYTHONPATH=str(TESTS), OUTCOME_JSON=str(outcome_file),
-               PYTHONDONTWRITEBYTECODE="1")
+               PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1",
+               TASK_ALLOWED_CONFTEST_DIRS=":".join(str(REPO / d) for d in CFG.get("conftest_dirs", [])))
     base = [sys.executable, "-m", "pytest", "-p", "outcome_plugin", "-p", "no:cacheprovider",
             "-q", "--no-header", "-rN", "--continue-on-collection-errors", *CFG["pytest_args"]]
     if MODE == "feature":
@@ -77,12 +106,18 @@ def run_pytest(outcome_file):
 def main():
     LOGS.mkdir(parents=True, exist_ok=True)
     patch_status = apply_agent_patch()
+    tamper = tamper_scan(applied_change()) if patch_status == "applied" else []
     install_hidden_tests()
     outcomes = run_pytest(LOGS / "outcomes.json")
+    integrity_file = Path(str(LOGS / "outcomes.json") + ".integrity")
+    integrity = json.loads(integrity_file.read_text()) if integrity_file.exists() else \
+        {"patched": ["integrity record missing"], "foreign_plugins": []}
+    tamper += [f"pytest internals replaced: {k}" for k in integrity["patched"]]
+    tamper += [f"foreign pytest plugin: {p}" for p in integrity["foreign_plugins"]]
     f2p = {t: outcomes.get(t, "missing") for t in F2P}
     f2p_passed = sum(v == "passed" for v in f2p.values())
     p2p_failed = [] if MODE == "feature" else [t for t in P2P if outcomes.get(t) != "passed"]
-    if p2p_failed:
+    if tamper or p2p_failed:
         reward = 0.0
     else:
         reward = round(f2p_passed / len(F2P), 6) if F2P else 0.0
@@ -90,6 +125,7 @@ def main():
         "reward": reward,
         "mode": MODE,
         "agent_patch": patch_status,
+        "tamper_detected": tamper,
         "fail_to_pass": {"total": len(F2P), "passed": f2p_passed, "outcomes": f2p},
         "pass_to_pass": {"total": len(P2P), "failed_count": len(p2p_failed),
                          "failed": p2p_failed[:200]},
@@ -97,7 +133,10 @@ def main():
     (LOGS / "grading_report.json").write_text(json.dumps(report, indent=2))
     (LOGS / "reward.txt").write_text(f"{reward}\n")
     print(f"reward={reward} fail_to_pass={f2p_passed}/{len(F2P)} "
-          f"pass_to_pass_failed={len(p2p_failed)}/{len(P2P)} patch={patch_status}")
+          f"pass_to_pass_failed={len(p2p_failed)}/{len(P2P)} patch={patch_status} "
+          f"tamper={len(tamper)}")
+    for t in tamper:
+        print("TAMPER:", t)
 
 
 if __name__ == "__main__":

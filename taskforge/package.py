@@ -108,3 +108,26 @@ def write_task(dest: Path, profile: Profile, task_id: str, instruction: str, sol
 def harbor_lint(task_dir: Path, harbor: str = "harbor") -> dict:
     res = sh([harbor, "lint", str(task_dir)], check=False)
     return {"exit_code": res.returncode, "output": (res.stdout + res.stderr).strip()[-3000:]}
+
+
+def refresh_task(task_dir: Path, profile: Profile) -> None:
+    """Upgrade an existing package to the current harness templates.
+
+    Regenerates the harness files (grader, plugin, scripts, Dockerfiles, grading
+    config) while keeping the generated content (instruction, solution, hidden
+    tests, fail_to_pass / pass_to_pass lists) unchanged.
+    """
+    import json
+    tests = task_dir / "tests"
+    for f in ("grade.py", "outcome_plugin.py", "test.sh"):
+        shutil.copy(TEMPLATES / f, tests / f)
+    shutil.copy(TEMPLATES / "solve.sh", task_dir / "solution" / "solve.sh")
+    (tests / "Dockerfile").write_text(render("verifier.Dockerfile", profile))
+    (task_dir / "environment" / "Dockerfile").write_text(render("env.Dockerfile", profile))
+    cfg = json.loads((tests / "grading.json").read_text())
+    cfg.update({"protected_paths": [f"{profile.test_dir}/*", *profile.protected_paths],
+                "tamper_patterns": profile.tamper_patterns,
+                "conftest_dirs": profile.conftest_dirs})
+    (tests / "grading.json").write_text(json.dumps(cfg, indent=2) + "\n")
+    for script in (task_dir / "solution" / "solve.sh", tests / "test.sh"):
+        script.chmod(0o755)

@@ -28,6 +28,9 @@ class Profile:
     test_args: list[str]
     host_setup: list[str]
     host_test_cmd: str
+    protected_paths: list[str] = field(default_factory=list)
+    tamper_patterns: list[str] = field(default_factory=list)
+    conftest_dirs: list[str] = field(default_factory=list)
     raw: dict = field(default_factory=dict)
 
     @property
@@ -76,5 +79,8 @@ def load_profile(path: str | Path) -> Profile:
         test_args=tests.get("args", []),
         host_setup=host["setup"],
         host_test_cmd=host["test_cmd"],
+        protected_paths=data.get("grading", {}).get("protected_paths", []),
+        tamper_patterns=data.get("grading", {}).get("tamper_patterns", []),
+        conftest_dirs=data.get("grading", {}).get("conftest_dirs", [repo["test_dir"]]),
         raw=data,
     )
