@@ -31,12 +31,17 @@ in Markdown, with these sections:
    unless stated; do not add dependencies; do not modify existing tests.
 
 Rules:
-- Specify behaviour, not implementation. Do not paste or paraphrase the
-  reference code, do not name private helpers, do not describe the algorithm
-  beyond what the observable behaviour requires.
+- Specify WHAT, never HOW. Describe externally observable behaviour (inputs ->
+  outputs, return values, errors and messages, interactions with existing
+  features) from a user's point of view. Do not say which functions/methods to
+  modify, do not describe internal data flow, helper functions, the order of
+  internal steps, or the algorithm; do not paste or paraphrase reference code.
+  The engineer must work out where and how to implement it by understanding the
+  codebase; that is part of the task.
 - Do not mention the hidden tests, their file names, or the reference patch.
 - Do not over-specify incidental details the tests do not check; leave the
   engineer freedom where any reasonable choice is acceptable.
-- Be concise but complete: typically 350-900 words.
+- Be concise but complete: typically 300-800 words. Prefer one precise rule over
+  several examples; examples illustrate, requirements decide.
 ${extra}
 When the file is written, reply "done".

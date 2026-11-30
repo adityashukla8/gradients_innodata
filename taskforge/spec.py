@@ -57,14 +57,15 @@ def _stage_files(wt: Path, solution: str, f2p: list[str]) -> None:
 
 
 def write_and_review(llm: ClaudeCode, profile: Profile, wt: Path, work: Path, solution: str,
-                     hidden_files: list[str], f2p: list[str], tag: str) -> dict:
+                     hidden_files: list[str], f2p: list[str], tag: str,
+                     extra_feedback: str = "") -> dict:
     _stage_files(wt, solution, f2p)
     common = dict(repo_name=profile.name, repo_summary=profile.summary,
                   base_commit=profile.base_commit, test_files=", ".join(f"`{f}`" for f in hidden_files))
     write_tpl = Template((PROMPTS / "spec_write.md").read_text())
     review_tpl = Template((PROMPTS / "spec_review.md").read_text())
     history = []
-    extra = ""
+    extra = extra_feedback
     instruction = ""
     review = {}
     for rnd in range(MAX_REVISIONS + 1):
@@ -93,7 +94,7 @@ def write_and_review(llm: ClaudeCode, profile: Profile, wt: Path, work: Path, so
                  "Previous draft:\n\n```markdown\n" + instruction + "```\n\nReviewer findings "
                  "(JSON):\n```json\n" + json.dumps({k: review[k] for k in (
                      "traceability", "solution_leak", "typos", "structured_data_schema", "fixes")
-                     if k in review}, indent=1)[:12000] + "\n```\nFix every problem; keep what was right.\n")
+                     if k in review}, indent=1)[:12000] + "\n```\nFix every problem; keep what was right.\n") + extra_feedback
     result = {"instruction": instruction, "review": review, "history": history,
               "pass": history[-1]["pass"]}
     write_json(work / "spec_review.json", {k: v for k, v in result.items() if k != "instruction"})

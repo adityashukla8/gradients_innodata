@@ -25,8 +25,9 @@ codebase, but keep it a feature of similar scope. Decide every detail precisely
 2. **Feature tests** in exactly one new file: `${test_file}`.
    - Start the file with a module docstring that summarises the feature, and
      group tests under comment headers naming the rule each group checks.
-   - At least 8 test functions (parametrize where natural); every behaviour rule,
-     every default, and every error path you implemented must be tested.
+   - At least 10 test functions (parametrize where natural); every behaviour rule,
+     every default, every error path and every interaction with existing
+     features you implemented must be tested.
    - Test observable behaviour through the public API only (as a user of the
      library would), never private helpers or internal data structures, so any
      correct implementation passes.

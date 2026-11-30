@@ -78,13 +78,38 @@ def upstream_changes(repo: RepoManager, profile: Profile, head: str) -> str:
     return added.strip()[:4000] or "(none)"
 
 
+def load_existing(datasets: list[Path]) -> list[dict]:
+    """Tasks already produced (by earlier runs) that new ideas must not duplicate."""
+    import tomllib
+    out = []
+    for ds in datasets:
+        for toml_path in sorted(Path(ds).glob("*/task.toml")):
+            data = tomllib.loads(toml_path.read_text())
+            instr = (toml_path.parent / "instruction.md").read_text()
+            background = instr.split("## Background", 1)[-1].split("##", 1)[0].strip()
+            out.append({"task_id": toml_path.parent.name, "title": data.get("task", {}).get("description", ""),
+                        "axis": data["metadata"].get("axis"), "summary": background[:400]})
+    return out
+
+
+def overlaps_existing(cand: dict, existing: list[dict], threshold: float = 0.3) -> str | None:
+    ct = tokens(cand["title"] + " " + cand["summary"])
+    for e in existing:
+        if jaccard(ct, tokens(e["title"] + " " + e["summary"])) >= threshold or \
+                jaccard(tokens(cand["title"]), tokens(e["title"])) >= 0.5:
+            return e["task_id"]
+    return None
+
+
 def propose(llm: ClaudeCode, profile: Profile, base_dir: Path, analysis: dict, upstream: str,
-            n_candidates: int, tag: str = "ideate") -> list[dict]:
+            n_candidates: int, tag: str = "ideate", existing: list[dict] | None = None) -> list[dict]:
     prompt = Template((PROMPTS / "ideate.md").read_text()).substitute(
         repo_name=profile.name, repo_summary=profile.summary, base_ref=profile.base_ref,
         base_commit=profile.base_commit, n_candidates=n_candidates,
         taxonomy="\n".join(f"- `{k}`: {v}" for k, v in TAXONOMY.items()),
         upstream_changes=upstream, repo_map=analysis["rendered"],
+        existing_tasks="\n".join(f"- {e['title']} ({e['axis']}): {e['summary'][:200]}" for e in existing or [])
+        or "(none yet)",
         changelog=analysis["changelog"],
     )
     out = llm.structured(prompt, CANDIDATE_SCHEMA, cwd=base_dir, tag=tag, timeout=1800)
@@ -143,7 +168,8 @@ def distance(a: dict, b: dict) -> float:
 
 
 def select_diverse(cands: list[dict], n: int) -> list[dict]:
-    pool = [c for c in cands if c.get("novelty", {}).get("verdict") != "exists-upstream"]
+    pool = [c for c in cands if c.get("novelty", {}).get("verdict") != "exists-upstream"
+            and not c.get("duplicate_of")]
     if not pool:
         return []
     rank = {"medium": 0, "hard": 1, "easy": 2}

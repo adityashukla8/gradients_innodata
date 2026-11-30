@@ -15,11 +15,13 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import ideate, mutation, spec, synthesize, validate
+import shutil
+
+from . import calibrate, ideate, mutation, spec, synthesize, validate
 from .analyze import analyze
 from .docker_env import VerifierImage
 from .llm import ClaudeCode
-from .package import harbor_lint, write_task
+from .package import harbor_lint, task_toml, write_task
 from .profile import Profile
 from .repo import RepoManager, reset_worktree
 from .util import log, read_json, sh, slugify, write_json
@@ -54,7 +56,8 @@ Re-run the entire test-suite. Reply with an updated summary."""
 
 class Factory:
     def __init__(self, profile: Profile, root: Path, run_id: str, model: str | None = None,
-                 workers: int = 3, seed: int = 0):
+                 workers: int = 3, seed: int = 0, exclude_from: list[Path] | None = None,
+                 calibrate: bool = True, probe_models: tuple[str, str] = ("haiku", "opus")):
         self.p = profile
         self.root = root
         self.run_dir = root / "runs" / run_id
@@ -65,6 +68,9 @@ class Factory:
         self.image = VerifierImage(profile)
         self.llm = ClaudeCode(model=model, log_dir=self.run_dir / "llm")
         self.lock = threading.Lock()
+        self.exclude_from = list(exclude_from or [])
+        self.calibrate = calibrate
+        self.probe_models = probe_models
 
     # ------------------------------------------------------------------ stages
     def prepare(self) -> dict:
@@ -98,9 +104,12 @@ class Factory:
             return read_json(sel_path)
         head = self.repo.upstream_head()
         upstream = ideate.upstream_changes(self.repo, self.p, head)
-        cands = ideate.propose(self.llm, self.p, self.base_dir, analysis, upstream, n_candidates)
+        existing = ideate.load_existing(self.exclude_from)
+        cands = ideate.propose(self.llm, self.p, self.base_dir, analysis, upstream, n_candidates,
+                               existing=existing)
         for c in cands:
             c["novelty"] = ideate.novelty_check(c, self.repo, self.p, head)
+            c["duplicate_of"] = ideate.overlaps_existing(c, existing)
         write_json(self.run_dir / "candidates.json", {"upstream_head": head, "candidates": cands})
         ordered = ideate.select_diverse(cands, len(cands))
         for c in ordered:
@@ -118,6 +127,95 @@ class Factory:
             (wt / rel).parent.mkdir(parents=True, exist_ok=True)
             (wt / rel).write_text(text)
 
+    def _snapshot(self, wt: Path):
+        ch = synthesize.split_change(self.p, wt)
+        nf = {f for f in ch["hidden_tests"]
+              if sh(["git", "cat-file", "-e", f"{self.p.base_commit}:{f}"], cwd=wt, check=False).returncode != 0}
+        return ch, nf
+
+    def _develop(self, cand: dict, wt: Path, work: Path, tag: str, session: str | None, rec: dict,
+                 label: str) -> dict:
+        """validate/repair -> mutation/harden -> spec -> package -> lint -> local matrix."""
+        st = {"ok": False, "session": session, "label": label}
+        # ---- validate / repair
+        for rnd in range(REPAIR_ROUNDS + 1):
+            change, new_files = self._snapshot(wt)
+            v = validate.validate(self.image, self.p, work, change["solution_patch"],
+                                  change["hidden_tests"], new_files)
+            rec["rounds"].append({"stage": f"{label}-validate", "round": rnd, "ok": v["ok"],
+                                  "counts": v["counts"], "issues": v["issues"]})
+            log(f"{tag} [{label}] validation round {rnd}: ok={v['ok']} f2p={v['counts']['fail_to_pass']} "
+                f"issues={len(v['issues'])}", stage="build")
+            if v["ok"] or rnd == REPAIR_ROUNDS:
+                break
+            res = self.llm.agent(REPAIR_PROMPT.format(runs=validate.ORACLE_RUNS, issues="\n\n".join(v["issues"])),
+                                 cwd=wt, tag=f"{tag}-{label}-repair{rnd}", resume=st["session"])
+            st["session"] = res.session_id or st["session"]
+        if not v["ok"]:
+            st["reason"] = "validation failed after repairs: " + " | ".join(v["issues"])[:1500]
+            return st
+
+        # ---- mutation testing / hardening
+        def mutate(change, v, mlabel):
+            bundle = validate.write_tests_bundle(work / f"mut_tests_{label}_{mlabel}", self.p,
+                                                 change["hidden_tests"], v["fail_to_pass"], v["pass_to_pass"])
+            muts = mutation.generate(wt, self.p, seed=self.seed)
+            return mutation.run(self.image, bundle, muts, work), muts
+
+        mrep, muts = mutate(change, v, "r0")
+        st["mutation_initial"] = {k: mrep[k] for k in ("total", "killed", "score")}
+        if mrep["score"] is not None and mrep["score"] < MUTATION_TARGET:
+            good = (change, v, mrep, new_files)
+            res = self.llm.agent(HARDEN_PROMPT.format(survivors=mutation.survivors_prompt(mrep, muts)),
+                                 cwd=wt, tag=f"{tag}-{label}-harden", resume=st["session"])
+            st["session"] = res.session_id or st["session"]
+            change2, nf2 = self._snapshot(wt)
+            v2 = validate.validate(self.image, self.p, work, change2["solution_patch"], change2["hidden_tests"], nf2)
+            rec["rounds"].append({"stage": f"{label}-harden-validate", "ok": v2["ok"], "counts": v2["counts"],
+                                  "issues": v2["issues"]})
+            mrep2 = mutate(change2, v2, "r1")[0] if v2["ok"] else None
+            if mrep2 is not None and mrep2["score"] >= mrep["score"]:
+                change, v, mrep, new_files = change2, v2, mrep2, nf2
+            else:
+                change, v, mrep, new_files = good
+                self._materialize(wt, change["solution_patch"], change["hidden_tests"])
+            write_json(work / "mutation.json", mrep)
+        st["mutation"] = {k: mrep[k] for k in ("total", "killed", "score")}
+
+        # ---- requirement document
+        sp = spec.write_and_review(self.llm, self.p, wt, work, change["solution_patch"],
+                                   sorted(change["hidden_tests"]), v["fail_to_pass"], tag=f"{tag}-{label}")
+        st["spec"] = {"pass": sp["pass"], "history": sp["history"], "realism": sp["review"].get("realism"),
+                      "overconstraining_tests": sp["review"].get("test_quality", {}).get("overconstraining_tests", [])}
+
+        # ---- package
+        meta = {
+            "title": cand["title"], "axis": cand["axis"], "change_type": cand["change_type"],
+            "primary_module": cand["primary_module"], "difficulty_proposed": cand["difficulty"],
+            "fail_to_pass_count": len(v["fail_to_pass"]), "pass_to_pass_count": len(v["pass_to_pass"]),
+            "mutation_score": mrep["score"] if mrep["score"] is not None else -1.0,
+            "mutants_killed": mrep["killed"], "mutants_total": mrep["total"],
+            "spec_review_pass": sp["pass"],
+            "novelty": cand.get("novelty", {}).get("verdict", "unknown"),
+            "escalated": label != "v0",
+        }
+        dest = self.run_dir / "dataset" / cand["task_id"]
+        write_task(dest, self.p, cand["task_id"], sp["instruction"], change["solution_patch"],
+                   change["hidden_tests"], v["fail_to_pass"], v["pass_to_pass"], meta)
+        lint = harbor_lint(dest, harbor_bin())
+        matrix = validate.matrix_check(self.image, dest / "tests", change["solution_patch"])
+        st.update(change=change, v=v, mrep=mrep, sp=sp, meta=meta, dest=dest, lint=lint, matrix=matrix,
+                  new_files=new_files, ok=lint["exit_code"] == 0 and matrix["ok"])
+        if not st["ok"]:
+            st["reason"] = f"lint={lint['exit_code']} matrix={matrix}"
+        return st
+
+    def _finalize_meta(self, st: dict, extra: dict) -> None:
+        meta = dict(st["meta"], **{k: v for k, v in extra.items() if k != "history"},
+                    generator_model=",".join(sorted(self.llm.models_used)) or (self.llm.model or "default"))
+        (st["dest"] / "task.toml").write_text(task_toml(self.p, st["dest"].name, meta))
+        st["meta"] = meta
+
     def build_candidate(self, cand: dict) -> dict:
         work = self.run_dir / "tasks" / cand["task_id"]
         done = read_json(work / "result.json")
@@ -132,101 +230,24 @@ class Factory:
         try:
             self.repo.setup_host_env(wt)
             res = synthesize.implement(self.llm, self.p, wt, cand, tag=f"{tag}-implement")
-            session = res.session_id
             rec["implement_summary"] = res.text[-4000:]
-            new_files = set()
-
-            def snapshot():
-                ch = synthesize.split_change(self.p, wt)
-                nf = {f for f in ch["hidden_tests"]
-                      if sh(["git", "cat-file", "-e", f"{self.p.base_commit}:{f}"], cwd=wt,
-                            check=False).returncode != 0}
-                return ch, nf
-
-            # ---- validate / repair
-            for rnd in range(REPAIR_ROUNDS + 1):
-                change, new_files = snapshot()
-                v = validate.validate(self.image, self.p, work, change["solution_patch"],
-                                      change["hidden_tests"], new_files)
-                rec["rounds"].append({"stage": "validate", "round": rnd, "ok": v["ok"],
-                                      "counts": v["counts"], "issues": v["issues"]})
-                log(f"{tag} validation round {rnd}: ok={v['ok']} f2p={v['counts']['fail_to_pass']} "
-                    f"issues={len(v['issues'])}", stage="build")
-                if v["ok"] or rnd == REPAIR_ROUNDS:
-                    break
-                res = self.llm.agent(REPAIR_PROMPT.format(runs=validate.ORACLE_RUNS,
-                                                          issues="\n\n".join(v["issues"])),
-                                     cwd=wt, tag=f"{tag}-repair{rnd}", resume=session)
-                session = res.session_id or session
-            if not v["ok"]:
-                rec.update(status="rejected", reason="validation failed after repairs: " + " | ".join(v["issues"])[:1500])
+            st = self._develop(cand, wt, work, tag, res.session_id, rec, "v0")
+            if not st["ok"]:
+                rec.update(status="rejected", reason=st.get("reason"))
+                shutil.rmtree(self.run_dir / "dataset" / cand["task_id"], ignore_errors=True)
                 return rec
-
-            # ---- mutation testing / hardening
-            def mutate(change, v, label):
-                bundle = validate.write_tests_bundle(work / f"mut_tests_{label}", self.p, change["hidden_tests"],
-                                                     v["fail_to_pass"], v["pass_to_pass"])
-                muts = mutation.generate(wt, self.p, seed=self.seed)
-                return mutation.run(self.image, bundle, muts, work), muts
-
-            mrep, muts = mutate(change, v, "r0")
-            rec["mutation_initial"] = {k: mrep[k] for k in ("total", "killed", "score")}
-            if mrep["score"] is not None and mrep["score"] < MUTATION_TARGET:
-                good = (change, v, mrep)
-                res = self.llm.agent(HARDEN_PROMPT.format(survivors=mutation.survivors_prompt(mrep, muts)),
-                                     cwd=wt, tag=f"{tag}-harden", resume=session)
-                session = res.session_id or session
-                change2, nf2 = snapshot()
-                v2 = validate.validate(self.image, self.p, work, change2["solution_patch"],
-                                       change2["hidden_tests"], nf2)
-                rec["rounds"].append({"stage": "harden-validate", "ok": v2["ok"], "counts": v2["counts"],
-                                      "issues": v2["issues"]})
-                if v2["ok"]:
-                    mrep2, _ = mutate(change2, v2, "r1")
-                    if mrep2["score"] >= mrep["score"]:
-                        change, v, mrep, new_files = change2, v2, mrep2, nf2
-                    else:
-                        change, v, mrep = good
-                        self._materialize(wt, change["solution_patch"], change["hidden_tests"])
-                else:
-                    change, v, mrep = good
-                    self._materialize(wt, change["solution_patch"], change["hidden_tests"])
-                write_json(work / "mutation.json", mrep)
-            rec["mutation"] = {k: mrep[k] for k in ("total", "killed", "score")}
-
-            # ---- requirement document
-            sp = spec.write_and_review(self.llm, self.p, wt, work, change["solution_patch"],
-                                       sorted(change["hidden_tests"]), v["fail_to_pass"], tag=tag)
-            rec["spec"] = {"pass": sp["pass"], "history": sp["history"],
-                           "realism": sp["review"].get("realism"),
-                           "overconstraining_tests": sp["review"].get("test_quality", {}).get("overconstraining_tests", [])}
-
-            # ---- package
-            meta = {
-                "title": cand["title"], "axis": cand["axis"], "change_type": cand["change_type"],
-                "primary_module": cand["primary_module"], "difficulty": cand["difficulty"],
-                "fail_to_pass_count": len(v["fail_to_pass"]), "pass_to_pass_count": len(v["pass_to_pass"]),
-                "mutation_score": mrep["score"] if mrep["score"] is not None else -1.0,
-                "mutants_killed": mrep["killed"], "mutants_total": mrep["total"],
-                "spec_review_pass": sp["pass"], "generator_model": ",".join(sorted(self.llm.models_used)) or (self.llm.model or "default"),
-                "novelty": cand.get("novelty", {}).get("verdict", "unknown"),
-            }
-            dest = self.run_dir / "dataset" / cand["task_id"]
-            write_task(dest, self.p, cand["task_id"], sp["instruction"], change["solution_patch"],
-                       change["hidden_tests"], v["fail_to_pass"], v["pass_to_pass"], meta)
-            lint = harbor_lint(dest, harbor_bin())
-            matrix = validate.matrix_check(self.image, dest / "tests", change["solution_patch"])
-            rec.update(lint=lint, local_matrix=matrix, counts=v["counts"],
-                       hidden_files=sorted(change["hidden_tests"]), new_test_files=sorted(new_files))
-            ok = lint["exit_code"] == 0 and matrix["ok"]
-            rec["status"] = "accepted" if ok else "rejected"
-            if not ok:
-                rec["reason"] = f"lint={lint['exit_code']} matrix={matrix}"
-                import shutil
-                shutil.rmtree(dest, ignore_errors=True)
+            extra = {}
+            if self.calibrate:
+                st, extra = calibrate.run(self, cand, wt, work, tag, st, rec)
+            self._finalize_meta(st, extra)
+            rec.update(status="accepted", mutation=st["mutation"], mutation_initial=st.get("mutation_initial"),
+                       spec=st["spec"], lint=st["lint"], local_matrix=st["matrix"], counts=st["v"]["counts"],
+                       hidden_files=sorted(st["change"]["hidden_tests"]), new_test_files=sorted(st["new_files"]),
+                       calibration=extra)
             return rec
         except Exception as e:  # keep the factory running; record the failure
-            rec.update(status="error", reason=f"{type(e).__name__}: {e}"[:2000])
+            import traceback
+            rec.update(status="error", reason=f"{type(e).__name__}: {e}"[:2000], trace=traceback.format_exc()[-3000:])
             log(f"{tag} error: {e}", stage="build")
             return rec
         finally:
@@ -260,7 +281,7 @@ class Factory:
         summary = {"run_id": self.run_id, "profile": str(self.p.path), "base_commit": self.p.base_commit,
                    "accepted": accepted,
                    "results": [{k: r.get(k) for k in ("task_id", "status", "reason", "seconds", "mutation",
-                                                      "counts")} for r in results],
+                                                      "counts", "calibration")} for r in results],
                    "llm_calls": self.llm.calls, "llm_cost_usd": round(self.llm.total_cost, 2)}
         write_json(self.run_dir / "factory_summary.json", summary)
         return summary

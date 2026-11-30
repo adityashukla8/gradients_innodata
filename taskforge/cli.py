@@ -20,7 +20,9 @@ def cmd_run(a):
     from .pipeline import Factory
     from .profile import load_profile
     run_id = a.run_id or datetime.now().strftime("%Y%m%d-%H%M%S")
-    f = Factory(load_profile(a.profile), ROOT, run_id, model=a.model, workers=a.workers, seed=a.seed)
+    f = Factory(load_profile(a.profile), ROOT, run_id, model=a.model, workers=a.workers, seed=a.seed,
+                exclude_from=[Path(x).resolve() for x in a.exclude_from],
+                calibrate=not a.no_calibrate, probe_models=tuple(a.probe_models.split(",")))
     summary = f.run(a.tasks, a.candidates)
     print(json.dumps({k: summary[k] for k in ("run_id", "accepted", "llm_calls", "llm_cost_usd")}, indent=2))
     if a.harbor:
@@ -103,6 +105,10 @@ def main(argv=None):
     r.add_argument("--model", default=None, help="Claude model (default: the CLI's default)")
     r.add_argument("--run-id", default=None)
     r.add_argument("--seed", type=int, default=0)
+    r.add_argument("--exclude-from", action="append", default=[],
+                   help="dataset dir(s) whose tasks new ideas must not duplicate (repeatable)")
+    r.add_argument("--no-calibrate", action="store_true", help="skip blind-solver difficulty calibration")
+    r.add_argument("--probe-models", default="haiku,opus", help="weak,strong blind-solver models")
     r.add_argument("--harbor", action="store_true", help="also run Harbor nop/oracle at the end")
     r.add_argument("--attempts", type=int, default=1)
     r.set_defaults(fn=cmd_run)

@@ -13,7 +13,7 @@ requirement document and must implement the feature; hidden tests check it.
    refactors, no documentation-only or performance-only work.
 2. It does not already exist in this codebase (check!) and is not one of the
    features already added upstream after this release (listed below).
-3. Implementable in roughly 40-250 lines of library code, touching 1-4 source files,
+3. Implementable in roughly 80-300 lines of library code, touching 1-4 source files,
    in the style of the project. No new third-party dependencies.
 4. Fully verifiable by deterministic, offline unit tests that use only the public
    API (no network, no real terminal, no timing/sleep dependence, no randomness).
@@ -23,10 +23,12 @@ requirement document and must implement the feature; hidden tests check it.
 6. Realistic: something users of this library plausibly ask for (an issue a
    maintainer would accept), not a toy. Security-related features are fine only
    as ordinary feature work (no exploits, no credentials, no network).
-7. Non-trivial: it should need understanding of how at least one existing
-   subsystem works (hooks, lifecycle, parsing, formatting...) and involve
-   several interacting rules (e.g. defaults + validation + error reporting +
-   interaction with an existing option), not a one-line flag.
+7. Demanding: the tasks will be used to evaluate strong AI coding agents, so a
+   small model must not be able to solve them by pattern-matching. Each feature
+   must require understanding how existing subsystems work and fit together
+   (e.g. parsing + context/lifecycle + help/error output + parameter sources),
+   and involve several interacting rules with non-obvious edge cases, not a
+   one-line flag or an isolated helper function. Prefer `medium`/`hard`.
 
 # Diversity
 Candidates must be substantively different from each other: different behaviour,
@@ -37,6 +39,9 @@ ${taxonomy}
 
 # Features already added upstream after this release (do not propose these)
 ${upstream_changes}
+
+# Tasks already in the task pool (do not propose these or close variants of them)
+${existing_tasks}
 
 # Repository map (public API surface at the base commit)
 ${repo_map}
