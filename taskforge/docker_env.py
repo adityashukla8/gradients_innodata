@@ -65,7 +65,9 @@ class VerifierImage:
             patch_file = work / "agent.patch"
             patch_file.write_text(patch or "")
             name = f"tf-grade-{uuid.uuid4().hex[:10]}"
+            pin = os.environ.get("TASKFORGE_CPUSET")  # e.g. "11": keep grading on one core
             cmd = ["docker", "run", "--rm", "--name", name, "--network", "none",
+                   *(["--cpuset-cpus", pin] if pin else []),
                    "-e", f"TASK_GRADE_MODE={mode}",
                    "-v", f"{tests_dir.resolve()}:/tests:ro",
                    "-v", f"{patch_file}:/logs/artifacts/agent.patch:ro",

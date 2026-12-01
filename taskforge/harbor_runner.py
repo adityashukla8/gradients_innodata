@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -19,6 +20,11 @@ def run_agent(dataset: Path, agent: str, out: Path, attempts: int = 1, concurren
     before = {p.name for p in out.iterdir()}
     cmd = [harbor_bin(), "run", "-p", str(dataset), "-a", agent, "-k", str(attempts),
            "-n", str(concurrent), "-o", str(out), "--no-delete", "-y"]
+    cpus = os.environ.get("TASKFORGE_HARBOR_CPUS")  # cap each container on a shared machine
+    if cpus:
+        cfg = out / "cpu_override.json"
+        cfg.write_text(json.dumps({"environment": {"override_cpus": float(cpus)}}))
+        cmd += ["-c", str(cfg)]
     log(" ".join(cmd), stage="harbor")
     res = sh(cmd, check=False, timeout=timeout)
     (out / f"{agent}-stdout.txt").write_text(res.stdout[-20000:] + "\n" + res.stderr[-20000:])
