@@ -142,7 +142,10 @@ def run(f, cand: dict, wt: Path, work: Path, tag: str, st: dict, rec: dict):
         good = st
         res = f.llm.agent(ESCALATE_PROMPT, cwd=wt, tag=f"{tag}-escalate", resume=st["session"],
                           extra_tools=f.p.agent_commands)
-        st2 = f._develop(cand, wt, work, tag, res.session_id or st["session"], rec, "v1")
+        try:
+            st2 = f._develop(cand, wt, work, tag, res.session_id or st["session"], rec, "v1")
+        except Exception as e:  # a crashed escalation must never discard the valid version
+            st2 = {"ok": False, "reason": f"escalation crashed: {type(e).__name__}: {e}"}
         keep = False
         if st2["ok"]:
             p2 = probe(f, st2, [weak, strong], work, "v1")
