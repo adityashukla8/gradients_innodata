@@ -1,0 +1,45 @@
+# Repository profile: colinhacks/zod (TypeScript, vitest).
+[repo]
+name = "zod"
+url = "https://github.com/colinhacks/zod.git"
+base_ref = "v4.5.4"                                           # last release built with pnpm
+base_commit = "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653"
+license = "MIT"
+language = "typescript"
+summary = "Zod: a TypeScript-first schema declaration and validation library with static type inference."
+source_dirs = ["packages/zod/src/v4/classic", "packages/zod/src/v4/core"]
+test_dir = "packages/zod/src/v4/classic/tests"
+changelog = ""
+
+[environment]
+base_image = "node:22.23.5-slim"
+apt_packages = ["git", "ca-certificates", "python3"]
+setup = "npm install -g pnpm@10.12.1 && pnpm install --frozen-lockfile --ignore-scripts"
+
+[tests]
+runner = "vitest"
+paths = ["packages/zod"]
+args = []
+globs = ["*.test.ts", "*.test-d.ts"]
+new_test_path = "packages/zod/src/v4/classic/tests/{slug}.test.ts"
+
+[host]
+setup = ["npx -y pnpm@10.12.1 install --frozen-lockfile --ignore-scripts"]
+test_cmd = "npx vitest run --project zod"
+agent_commands = ["Bash(npx vitest:*)", "Bash(npx tsc:*)", "Bash(node:*)"]
+
+[grading]
+protected_paths = ["*vitest.config.*", "*vitest.*.config.*", "*vitest.root.*", "*vitest.workspace.*",
+                   "scripts/*", "package.json", "*/package.json", "pnpm-lock.yaml",
+                   "pnpm-workspace.yaml", "*tsconfig*.json", ".npmrc", "*__mocks__/*"]
+tamper_patterns = ['''from\s+["']vitest''', '''require\(\s*["']vitest''', '__vitest', 'process\.env\.VITEST',
+                   'import\.meta\.vitest', 'globalThis\.(expect|test|it|describe|vi)\b']
+conftest_dirs = []
+
+[conventions]
+text = """TypeScript in the project's own style (see CONTRIBUTING.md / AGENTS.md). Zod v4
+has a core layer (packages/zod/src/v4/core) and the classic API
+(packages/zod/src/v4/classic); public classic APIs are exported through the
+package entry points. Keep strict type-safety: static types (z.infer / z.input /
+z.output) must be correct for new APIs, and tests may assert types with
+expectTypeOf. There is no changelog file in this repository; do not edit docs."""

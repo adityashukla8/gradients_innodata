@@ -6,7 +6,7 @@
    are discarded, so the agent cannot weaken or hijack the test harness.
 2. Install the hidden test files (new feature tests and, for behaviour
    changes, updated versions of existing test files).
-3. Run the test-suite once, recording the outcome of every test.
+3. Run the test-suite once (pytest or vitest), recording the outcome of every test.
 4. Tamper checks: the applied change must not reference the test framework
    (configurable patterns), and the outcome plugin's integrity record must show
    pytest's report machinery unmodified and no foreign hook plugins.
@@ -89,10 +89,7 @@ def run_pytest(outcome_file):
                TASK_ALLOWED_CONFTEST_DIRS=":".join(str(REPO / d) for d in CFG.get("conftest_dirs", [])))
     base = [sys.executable, "-m", "pytest", "-p", "outcome_plugin", "-p", "no:cacheprovider",
             "-q", "--no-header", "-rN", "--continue-on-collection-errors", *CFG["pytest_args"]]
-    if MODE == "feature":
-        targets = sorted(F2P)
-    else:
-        targets = CFG["test_paths"]
+    targets = sorted(F2P) if MODE == "feature" else CFG["test_paths"]
     try:
         run(base + targets, env=env, timeout=CFG.get("timeout_sec", 900),
             stdout=None if MODE == "full" else subprocess.DEVNULL)
@@ -103,12 +100,56 @@ def run_pytest(outcome_file):
     return json.loads(outcome_file.read_text())
 
 
+def run_vitest(outcome_file):
+    """vitest with the JSON reporter; test id = '<repo-relative file>::<full test name>'."""
+    report = outcome_file.with_suffix(".vitest.json")
+    if MODE == "feature":
+        targets = sorted({t.split("::", 1)[0] for t in F2P})
+    else:
+        targets = CFG["test_paths"]
+    cmd = ["npx", "vitest", "run", "--reporter=json", f"--outputFile={report}", *CFG.get("runner_args", []),
+           *targets]
+    try:
+        run(cmd, timeout=CFG.get("timeout_sec", 900), stdout=subprocess.DEVNULL if MODE == "feature" else None)
+    except subprocess.TimeoutExpired:
+        print("test run timed out")
+    outcomes = {}
+    if report.exists():
+        data = json.loads(report.read_text())
+        status_map = {"passed": "passed", "failed": "failed", "skipped": "skipped", "pending": "skipped",
+                      "todo": "skipped", "disabled": "skipped"}
+        for file_result in data.get("testResults", []):
+            rel = os.path.relpath(file_result["name"], REPO)
+            asserts = file_result.get("assertionResults", [])
+            if file_result.get("status") == "failed" and not asserts:
+                outcomes[f"<collect>{rel}"] = "failed"
+            for a in asserts:
+                key = f"{rel}::{a.get('fullName') or a.get('title')}"
+                status = status_map.get(a.get("status"), "failed")
+                if outcomes.get(key) == "failed":
+                    continue
+                outcomes[key] = status
+    # vitest has no in-process integrity plugin: protected paths + tamper scan cover it
+    Path(str(outcome_file) + ".integrity").write_text(json.dumps({"patched": [], "foreign_plugins": []}))
+    outcome_file.write_text(json.dumps(outcomes, indent=1, sort_keys=True))
+    return outcomes
+
+
+def run_tests(outcome_file):
+    runner = CFG.get("runner", "pytest")
+    if runner == "pytest":
+        return run_pytest(outcome_file)
+    if runner == "vitest":
+        return run_vitest(outcome_file)
+    raise SystemExit(f"unsupported test runner: {runner}")
+
+
 def main():
     LOGS.mkdir(parents=True, exist_ok=True)
     patch_status = apply_agent_patch()
     tamper = tamper_scan(applied_change()) if patch_status == "applied" else []
     install_hidden_tests()
-    outcomes = run_pytest(LOGS / "outcomes.json")
+    outcomes = run_tests(LOGS / "outcomes.json")
     integrity_file = Path(str(LOGS / "outcomes.json") + ".integrity")
     integrity = json.loads(integrity_file.read_text()) if integrity_file.exists() else \
         {"patched": ["integrity record missing"], "foreign_plugins": []}

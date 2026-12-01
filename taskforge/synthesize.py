@@ -19,7 +19,10 @@ PROMPTS = Path(__file__).parent / "prompts"
 
 
 def test_file_for(profile: Profile, cand: dict) -> str:
-    return f"{profile.test_dir}/test_{slugify(cand['title'], 32).replace('-', '_')}.py"
+    slug = slugify(cand["title"], 32)
+    if profile.language == "python":
+        slug = slug.replace("-", "_")
+    return profile.new_test_path.format(slug=slug)
 
 
 def implement(llm: ClaudeCode, profile: Profile, wt: Path, cand: dict, tag: str):
@@ -35,15 +38,17 @@ def implement(llm: ClaudeCode, profile: Profile, wt: Path, cand: dict, tag: str)
         behaviours="\n".join(f"- {b}" for b in cand["behaviours"]),
         interactions=cand["interactions"], source_dirs=", ".join(profile.source_dirs),
         changelog=profile.changelog or "the changelog", test_file=cand["test_file"],
+        conventions=profile.conventions,
+        changelog_note=(f"Add a changelog entry in `{profile.changelog}` under a new \"Unreleased\" "
+                        "heading at the top." if profile.changelog else "There is no changelog to update."),
         behaviour_change_note=bc_note, test_paths=" ".join(profile.test_paths),
     )
-    return llm.agent(prompt, cwd=wt, tag=tag)
+    return llm.agent(prompt, cwd=wt, tag=tag, extra_tools=profile.agent_commands)
 
 
 def split_change(profile: Profile, wt: Path) -> dict:
     files = changed_files(wt, profile.base_commit)
-    test_prefix = profile.test_dir.rstrip("/") + "/"
-    test_files = [f for f in files if f.startswith(test_prefix) and (wt / f).exists()]
-    solution = diff(wt, profile.base_commit, exclude=[profile.test_dir])
+    test_files = [f for f in files if profile.is_test_file(f) and (wt / f).exists()]
+    solution = diff(wt, profile.base_commit, pathspecs=profile.test_pathspecs())
     hidden = {f: (wt / f).read_text() for f in test_files}
     return {"changed_files": files, "solution_patch": solution, "hidden_tests": hidden}

@@ -120,20 +120,28 @@ def line_mutants(src: str, lineno: int) -> list[tuple[str, str]]:
 
 def generate(worktree: Path, profile: Profile, seed: int = 0) -> list[dict]:
     """Mutants for every source file the reference patch touches (worktree has the patch applied)."""
+    from . import ts_support
+    ts = profile.mutator == "typescript"
+    exts = (".ts", ".tsx", ".mts") if ts else (".py",)
     files = sh(["git", "diff", "--name-only", profile.base_commit, "--", *profile.source_dirs],
                cwd=worktree).stdout.split()
     per_line = []
     for f in files:
-        if not f.endswith(".py") or not (worktree / f).exists():
+        if not f.endswith(exts) or profile.is_test_file(f) or not (worktree / f).exists():
             continue
         src = (worktree / f).read_text()
-        strs = _string_lines(src)
+        skip = ts_support.comment_lines(src) if ts else _string_lines(src)
         for ln in added_lines(worktree, profile.base_commit, f):
-            if ln in strs:
+            if ln in skip:
                 continue
-            muts = line_mutants(src, ln)
+            muts = ts_support.line_mutants(src, ln) if ts else line_mutants(src, ln)
             if muts:
                 per_line.append((f, ln, muts))
+    if ts and per_line:
+        flat = [m for _, _, muts in per_line for m in muts]
+        ok = iter(ts_support.syntax_filter(worktree, [src for _, src in flat]))
+        per_line = [(f, ln, [m for m in muts if next(ok)]) for f, ln, muts in per_line]
+        per_line = [x for x in per_line if x[2]]
     rng = random.Random(seed)
     for _, _, muts in per_line:
         rng.shuffle(muts)
@@ -151,7 +159,7 @@ def generate(worktree: Path, profile: Profile, seed: int = 0) -> list[dict]:
         original = path.read_text()
         try:
             path.write_text(m["source"])
-            m["patch"] = diff(worktree, profile.base_commit, exclude=[profile.test_dir])
+            m["patch"] = diff(worktree, profile.base_commit, pathspecs=profile.test_pathspecs())
             m["original_line"] = original.splitlines()[m["line"] - 1].strip()
             m["mutated_line"] = m["source"].splitlines()[m["line"] - 1].strip()
         finally:

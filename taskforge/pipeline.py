@@ -149,7 +149,8 @@ class Factory:
             if v["ok"] or rnd == REPAIR_ROUNDS:
                 break
             res = self.llm.agent(REPAIR_PROMPT.format(runs=validate.ORACLE_RUNS, issues="\n\n".join(v["issues"])),
-                                 cwd=wt, tag=f"{tag}-{label}-repair{rnd}", resume=st["session"])
+                                 cwd=wt, tag=f"{tag}-{label}-repair{rnd}", resume=st["session"],
+                                 extra_tools=self.p.agent_commands)
             st["session"] = res.session_id or st["session"]
         if not v["ok"]:
             st["reason"] = "validation failed after repairs: " + " | ".join(v["issues"])[:1500]
@@ -167,7 +168,8 @@ class Factory:
         if mrep["score"] is not None and mrep["score"] < MUTATION_TARGET:
             good = (change, v, mrep, new_files)
             res = self.llm.agent(HARDEN_PROMPT.format(survivors=mutation.survivors_prompt(mrep, muts)),
-                                 cwd=wt, tag=f"{tag}-{label}-harden", resume=st["session"])
+                                 cwd=wt, tag=f"{tag}-{label}-harden", resume=st["session"],
+                                 extra_tools=self.p.agent_commands)
             st["session"] = res.session_id or st["session"]
             change2, nf2 = self._snapshot(wt)
             v2 = validate.validate(self.image, self.p, work, change2["solution_patch"], change2["hidden_tests"], nf2)

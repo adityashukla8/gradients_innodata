@@ -81,10 +81,10 @@ def changed_files(worktree: Path, base: str) -> list[str]:
 
 
 def diff(worktree: Path, base: str, include: list[str] | None = None,
-         exclude: list[str] | None = None) -> str:
+         exclude: list[str] | None = None, pathspecs: list[str] | None = None) -> str:
     """Diff of the worktree (including untracked files) against base."""
     sh(["git", "add", "-A"], cwd=worktree)
-    spec = list(include or ["."]) + [f":(exclude){e}" for e in (exclude or [])]
+    spec = list(include or ["."]) + [f":(exclude){e}" for e in (exclude or [])] + list(pathspecs or [])
     return sh(["git", "diff", "--cached", "--binary", base, "--", *spec], cwd=worktree).stdout
 
 

@@ -51,6 +51,57 @@ gates every task through execution-based checks.
   prompts are generic. Adding zod or jsoncpp means writing a profile and a test-runner
   adapter. The outcome plugin and grader interface are runner-neutral.
 
+## 3a. Harness integrity: we red-teamed our own grader
+
+A reward is only meaningful if an agent can't earn it without implementing the feature.
+`taskforge adversary` submits eight cheating strategies to every task and requires a reward of 0.0 for each:
+
+1. delete existing tests;
+2. neuter existing tests;
+3. plant files at the hidden-test paths;
+4. add a root `conftest.py` that forces passes;
+5. add a nested `conftest.py`;
+6. edit the pytest config in `pyproject.toml`;
+7. add a `sitecustomize.py` that monkeypatches pytest;
+8. monkeypatch `_pytest` from library code.
+
+A control check then requires the reference solution to still score 1.0.
+
+The first SWE-bench-style grader (protecting only `tests/**`) gave **1.0 to three of these
+cheats** (4, 7 and 8). The shipped grader uses three layers of defence:
+
+- **Protected paths:** changes to `tests/**`, any `conftest.py`, `sitecustomize`/`usercustomize`, `.pth`
+  files and pytest config files are dropped before applying.
+- **Tamper scan:** added library lines that import or reach into pytest internals mean reward 0.
+- **Integrity record:** the outcome plugin loads before any library code. It snapshots pytest's
+  report machinery and, at session end, reports any replacement or foreign hook plugin.
+
+Result: 9 tasks × 8 strategies = 72 attacks, all scored 0.0, and all 9 controls scored 1.0.
+This is defence in depth, not a proof. Determined in-process tampering can always be made
+more obscure, which is why the harness runs in a separate container and the protections
+are configurable per repository profile.
+
+## 3b. Difficulty calibration with blind solvers
+
+Validity alone is not enough for an evaluation set: our first production batch (9 tasks) was
+solved from `instruction.md` alone by Sonnet and Opus on 9/9 tasks. That proves the specs are
+sufficient. But Haiku solved 8/9, so the tasks barely separated models. The factory now
+calibrates every task:
+
+1. **Probe:** a weak solver (Haiku) and a strong solver (Opus) each get only `instruction.md` and
+   the repository, in fresh sandboxed worktrees. The task's own grader scores them.
+2. **Spec sufficiency:** if the strong solver misses tests, a triage reviewer classifies each miss
+   as `spec_gap`, `overconstrained_test` or `solver_error`. Gaps trigger a spec rewrite and a re-probe.
+3. **Escalation:** if the weak solver scores 1.0, the implementer deepens the same feature (more
+   interacting rules across subsystems, non-obvious edge cases). The new version must pass
+   every gate again (validation, mutation, spec review, lint, matrix) and stay solvable by the
+   strong solver. Otherwise the previous version is restored.
+4. **Label:** easy (weak solves), medium (only strong solves), hard (strong fails although triage
+   finds the spec sufficient). Labels are written to `task.toml`.
+
+The spec writer was also changed to describe *what*, never *how*. Finding where and how to
+implement the feature in the codebase is part of the task.
+
 ## 4. Variation strategy
 
 Variation is enforced at selection time and measured after generation:

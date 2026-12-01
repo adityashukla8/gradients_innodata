@@ -24,9 +24,7 @@ from .util import log, write_json
 
 READ_TOOLS = ["Read", "Glob", "Grep", "Bash(git log:*)", "Bash(git show:*)", "Bash(git grep:*)",
               "Bash(ls:*)"]
-AGENT_TOOLS = ["Read", "Edit", "Write", "Glob", "Grep",
-               "Bash(.venv/bin/python:*)", "Bash(.venv/bin/python -m pytest:*)",
-               "Bash(.venv/bin/pytest:*)", "Bash(git status:*)", "Bash(git diff:*)",
+AGENT_TOOLS = ["Read", "Edit", "Write", "Glob", "Grep", "Bash(git status:*)", "Bash(git diff:*)",
                "Bash(git stash:*)", "Bash(git log:*)", "Bash(git show:*)", "Bash(ls:*)"]
 
 
@@ -130,11 +128,11 @@ class ClaudeCode:
         return res.structured
 
     def agent(self, prompt: str, *, cwd: Path, tag: str, resume: str | None = None,
-              timeout: int = 2700) -> LLMResult:
+              timeout: int = 2700, extra_tools: list[str] | None = None) -> LLMResult:
         # Sandboxed: edits are accepted only inside the worktree (cwd); shell access is
         # limited to the worktree's virtualenv (tests) and read-only/stash git commands.
         cmd = self._base_cmd() + ["--permission-mode", "acceptEdits",
-                                  "--allowedTools", ",".join(AGENT_TOOLS),
+                                  "--allowedTools", ",".join(AGENT_TOOLS + list(extra_tools or [])),
                                   "--disallowedTools", "WebFetch,WebSearch,Agent"]
         if resume:
             cmd += ["--resume", resume]

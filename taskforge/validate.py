@@ -49,7 +49,8 @@ def write_tests_bundle(dest: Path, profile: Profile, hidden: dict[str, str],
         "source_dirs": profile.source_dirs,
         "hidden_test_files": mapping,
         "test_paths": profile.test_paths,
-        "pytest_args": profile.test_args,
+        "pytest_args": profile.test_args if profile.test_runner == "pytest" else [],
+        "runner_args": profile.test_args if profile.test_runner != "pytest" else [],
         "timeout_sec": 900,
     })
     (dest / "fail_to_pass.json").write_text(json.dumps(sorted(f2p), indent=1) + "\n")

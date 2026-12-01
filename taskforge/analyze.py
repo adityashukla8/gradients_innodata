@@ -84,9 +84,13 @@ def render_map(repo_map: dict) -> str:
 
 
 def analyze(root: Path, profile: Profile) -> dict:
-    if profile.language != "python":
-        raise NotImplementedError(f"no analyzer for {profile.language} yet")
-    repo_map = python_map(root, profile)
+    if profile.analyzer == "python":
+        repo_map = python_map(root, profile)
+    elif profile.analyzer == "typescript":
+        from .ts_support import ts_map
+        repo_map = ts_map(root, profile)
+    else:
+        raise NotImplementedError(f"no analyzer for {profile.analyzer}")
     stats = Counter()
     for m in repo_map["modules"]:
         stats["modules"] += 1

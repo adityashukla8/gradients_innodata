@@ -140,7 +140,8 @@ def run(f, cand: dict, wt: Path, work: Path, tag: str, st: dict, rec: dict):
         shutil.rmtree(backup, ignore_errors=True)
         shutil.copytree(st["dest"], backup)
         good = st
-        res = f.llm.agent(ESCALATE_PROMPT, cwd=wt, tag=f"{tag}-escalate", resume=st["session"])
+        res = f.llm.agent(ESCALATE_PROMPT, cwd=wt, tag=f"{tag}-escalate", resume=st["session"],
+                          extra_tools=f.p.agent_commands)
         st2 = f._develop(cand, wt, work, tag, res.session_id or st["session"], rec, "v1")
         keep = False
         if st2["ok"]:

@@ -38,7 +38,8 @@ def solve_one(profile: Profile, repo: RepoManager, image: VerifierImage, task_di
         prompt = Template((PROMPTS / "solve.md").read_text()).substitute(
             test_cmd=profile.host_test_cmd, instruction=(task_dir / "instruction.md").read_text())
         try:
-            res = llm.agent(prompt, cwd=wt, tag=f"solve-{task_dir.name}-{model}")
+            res = llm.agent(prompt, cwd=wt, tag=f"solve-{task_dir.name}-{model}",
+                            extra_tools=profile.agent_commands)
             cost, turns = res.cost_usd, res.turns
         except RuntimeError as e:
             cost, turns = llm.total_cost, None

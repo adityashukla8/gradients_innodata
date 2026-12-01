@@ -22,6 +22,8 @@ install = "pip install --no-cache-dir -e ."
 runner = "pytest"
 paths = ["tests"]
 args = ["-p", "no:randomly"]
+globs = ["tests/*"]                       # files that belong to the test-suite (`*` matches `/`)
+new_test_path = "tests/test_{slug}.py"
 
 [host]
 # How generation agents run the test-suite in their host worktree.
@@ -30,6 +32,7 @@ setup = [
   "uv pip install -q --python .venv/bin/python -e . pytest==9.0.2",
 ]
 test_cmd = ".venv/bin/python -m pytest -q -p no:cacheprovider"
+agent_commands = ["Bash(.venv/bin/python:*)", "Bash(.venv/bin/python -m pytest:*)", "Bash(.venv/bin/pytest:*)"]
 
 [grading]
 # Paths whose changes are discarded before grading (git apply --exclude patterns;
@@ -41,3 +44,8 @@ tamper_patterns = ['(^|\s)(import|from)\s+(_pytest|pytest|pluggy)\b', '\b_pytest
                    'outcome_plugin', '''["']_?pytest["']''']
 # Directories whose conftest.py files are part of the trusted harness.
 conftest_dirs = ["tests"]
+
+[conventions]
+text = """Python, in the project's own style: type hints, docstrings (reStructuredText
+roles as used in the codebase), and a changelog entry. pytest treats warnings as
+errors in this project, so do not use deprecated APIs."""

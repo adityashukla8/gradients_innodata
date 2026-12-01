@@ -7,5 +7,5 @@ WORKDIR /app
 RUN git init -q . && git remote add origin ${repo_url} \
  && git fetch -q --depth 1 origin ${base_commit} && git checkout -q FETCH_HEAD \
  && git remote remove origin
-RUN pip install --no-cache-dir ${dev_requirements} && ${install}
+RUN ${setup}
 COPY . /tests/
