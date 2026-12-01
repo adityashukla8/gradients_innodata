@@ -20,3 +20,11 @@ setsid nohup .venv/bin/python -m taskforge.cli run --profile profiles/zod.toml -
 3. `taskforge harbor runs/zod-r1/dataset` and `taskforge adversary runs/zod-r1/dataset --profile profiles/zod.toml`
 4. `python scripts/assemble_submission.py runs/click-r1 runs/click-r2 runs/zod-r1`, then `make validate`
 5. Final numbers into README / docs / deck.
+
+## After a WSL / laptop restart (current state)
+```bash
+cd hackathons/innodata-task-factory
+setsid nohup python3 scripts/cpu_governor.py > runs/cpu_governor.log 2>&1 < /dev/null &
+setsid nohup scripts/finish_zod.sh > runs/finish_zod.log 2>&1 < /dev/null &
+```
+`finish_zod.sh` re-runs the blind solves (finished ones are skipped), then Harbor, the adversary suite and assembly.
