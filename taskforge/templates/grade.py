@@ -85,7 +85,7 @@ def install_hidden_tests():
 
 def run_pytest(outcome_file):
     env = dict(os.environ, PYTHONPATH=str(TESTS), OUTCOME_JSON=str(outcome_file),
-               PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1",
+               PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", TASK_REPO_DIR=str(REPO),
                TASK_ALLOWED_CONFTEST_DIRS=":".join(str(REPO / d) for d in CFG.get("conftest_dirs", [])))
     base = [sys.executable, "-m", "pytest", "-p", "outcome_plugin", "-p", "no:cacheprovider",
             "-q", "--no-header", "-rN", "--continue-on-collection-errors", *CFG["pytest_args"]]

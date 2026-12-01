@@ -39,15 +39,17 @@ def build_report(run_dir: Path) -> str:
                  f"{'ALL PASS' if matrix.get('all_pass') else 'FAILURES'}")
     L.append("")
     L.append("## Tasks")
-    L.append("| task | axis | change | F2P | P2P | mutation score | spec review | Harbor nop | Harbor oracle |")
-    L.append("|---|---|---|---|---|---|---|---|---|")
-    rows = {r["task"]: r for r in (matrix or {}).get("rows", [])}
+    L.append("| task | axis | change | F2P | P2P | mutation score | spec review | difficulty (weak / strong probe) | Harbor nop | Harbor oracle |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|")
+    rows = {r["task"].split("/")[-1]: r for r in (matrix or {}).get("rows", [])}
     for t in tasks:
         m = t["meta"]
         hr = rows.get(t["id"], {})
         L.append(f"| {t['id']} | {m.get('axis')} | {m.get('change_type')} | {m.get('fail_to_pass_count')} | "
                  f"{m.get('pass_to_pass_count')} | {m.get('mutants_killed')}/{m.get('mutants_total')} "
                  f"({m.get('mutation_score')}) | {'pass' if m.get('spec_review_pass') else 'flagged'} | "
+                 f"{m.get('difficulty', '-')}{' (' + str(m.get('probe_weak_reward')) + ' / ' + str(m.get('probe_strong_reward')) + ')' if 'probe_weak_reward' in m else ''}"
+                 f"{' ↑escalated' if m.get('escalated') else ''} | "
                  f"{hr.get('nop_rewards', '-')} | {hr.get('oracle_rewards', '-')} |")
     if summary.get("results"):
         L += ["", "## All candidates", "| candidate | status | reason |", "|---|---|---|"]

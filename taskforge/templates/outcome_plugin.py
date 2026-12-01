@@ -23,6 +23,9 @@ _SNAPSHOT = {
     "BaseReport.failed": _reports.BaseReport.__dict__.get("failed"),
 }
 ALLOWED_CONFTEST_DIRS = [d for d in os.environ.get("TASK_ALLOWED_CONFTEST_DIRS", "").split(":") if d]
+# The agent can only change files inside the repository, so only plugins loaded
+# from the repository (outside the trusted test directories) are suspicious.
+REPO_DIR = os.path.realpath(os.environ.get("TASK_REPO_DIR", "/app"))
 
 
 def _current():
@@ -39,13 +42,13 @@ def _current():
 def _foreign_plugins(config):
     foreign = []
     for plugin in config.pluginmanager.get_plugins():
-        name = getattr(plugin, "__name__", "") or ""
         path = getattr(plugin, "__file__", "") or ""
         if not path:
             continue  # objects registered by pytest itself (sessions, config...)
-        if name.startswith(("_pytest.", "pytest", "pluggy")) or name == __name__:
-            continue
-        if name.endswith("conftest") and any(path.startswith(d) for d in ALLOWED_CONFTEST_DIRS):
+        real = os.path.realpath(path)
+        if not real.startswith(REPO_DIR + os.sep):
+            continue  # installed packages are part of the image, not the agent's change
+        if any(real.startswith(os.path.realpath(d) + os.sep) for d in ALLOWED_CONFTEST_DIRS):
             continue
         foreign.append(path)
     return foreign

@@ -7,8 +7,10 @@ same verifier Dockerfile template, with networking disabled.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
+import threading
 import tempfile
 import uuid
 from pathlib import Path
@@ -25,9 +27,13 @@ def render(name: str, profile: Profile) -> str:
 
 
 class VerifierImage:
+    _slots: dict[str, threading.BoundedSemaphore] = {}
+
     def __init__(self, profile: Profile):
         self.p = profile
         self.tag = profile.image_tag
+        limit = int(os.environ.get("TASKFORGE_MAX_GRADES", profile.raw.get("tests", {}).get("max_parallel", 8)))
+        self.slots = VerifierImage._slots.setdefault(self.tag, threading.BoundedSemaphore(limit))
 
     def exists(self) -> bool:
         return sh(["docker", "image", "inspect", self.tag], check=False).returncode == 0
@@ -47,6 +53,11 @@ class VerifierImage:
     def grade(self, tests_dir: Path, patch: str | None, *, mode: str = "full",
               out_dir: Path | None = None, timeout: int = 1200) -> dict:
         """Run grade.py in a fresh container. Returns grading report + outcomes."""
+        with self.slots:
+            return self._grade(tests_dir, patch, mode=mode, out_dir=out_dir, timeout=timeout)
+
+    def _grade(self, tests_dir: Path, patch: str | None, *, mode: str = "full",
+               out_dir: Path | None = None, timeout: int = 1200) -> dict:
         work = Path(tempfile.mkdtemp(prefix="tf-grade-"))
         try:
             logs = work / "logs"

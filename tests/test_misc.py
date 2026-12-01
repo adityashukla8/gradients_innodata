@@ -1,0 +1,37 @@
+from pathlib import Path
+
+from taskforge.diversity import jaccard, patch_footprint, tfidf_cosine
+from taskforge.profile import load_profile
+from taskforge.util import slugify
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_slugify_cuts_on_word_boundary():
+    assert slugify("Dotted keys in default_map for nested subcommands", 36) == "dotted-keys-in-default-map-for"
+
+
+def test_tfidf_identical_and_disjoint():
+    m = tfidf_cosine(["parse duration strings", "parse duration strings", "render tables nicely"])
+    assert round(m[0][1], 6) == 1.0 and m[0][2] == 0.0
+
+
+def test_patch_footprint_counts_files_and_functions():
+    p = ("diff --git a/src/x.py b/src/x.py\n--- a/src/x.py\n+++ b/src/x.py\n@@ -1,2 +1,4 @@ def old\n"
+         "+def new_fn(a):\n+    return a\n")
+    fp = patch_footprint(p)
+    assert fp["files"] == ["src/x.py"] and {"old", "new_fn"} <= set(fp["functions"]) and fp["added"] == 2
+
+
+def test_jaccard_bounds():
+    assert jaccard({1, 2}, {1, 2}) == 1.0 and jaccard({1}, {2}) == 0.0
+
+
+def test_profiles_load_and_protect_tests():
+    for name in ("click", "zod"):
+        p = load_profile(ROOT / "profiles" / f"{name}.toml")
+        assert len(p.base_commit) == 40
+        assert p.test_pathspecs()
+    z = load_profile(ROOT / "profiles" / "zod.toml")
+    assert z.is_test_file("packages/zod/src/v4/classic/tests/a.test.ts")
+    assert not z.is_test_file("packages/zod/src/v4/classic/schemas.ts")

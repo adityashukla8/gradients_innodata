@@ -20,6 +20,7 @@ setup = "npm install -g pnpm@10.12.1 && pnpm install --frozen-lockfile --ignore-
 runner = "vitest"
 paths = ["packages/zod"]
 args = []
+max_parallel = 3                          # full vitest runs are memory-hungry
 globs = ["*.test.ts", "*.test-d.ts"]
 new_test_path = "packages/zod/src/v4/classic/tests/{slug}.test.ts"
 
