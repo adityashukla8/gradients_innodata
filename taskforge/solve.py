@@ -29,6 +29,10 @@ PROMPTS = Path(__file__).parent / "prompts"
 def solve_one(profile: Profile, repo: RepoManager, image: VerifierImage, task_dir: Path,
               model: str, work: Path, lock) -> dict:
     out = work / task_dir.name / model
+    done = out / "result.json"
+    if done.exists():  # resumable: keep finished solves
+        import json
+        return json.loads(done.read_text())
     out.mkdir(parents=True, exist_ok=True)
     with lock:
         wt = repo.add_worktree(out / "repo")
