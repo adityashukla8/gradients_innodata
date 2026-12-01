@@ -1,0 +1,13 @@
+<section id="deliverables">
+<p class="eyebrow">Deliverables</p>
+<h2 style="margin-bottom:36px">Everything a judge needs, one command each</h2>
+<div class="row" style="gap:48px; align-items:flex-start">
+<p class="code rise" style="--i:0; width:900px">make setup        # Harbor 0.25 + TaskForge<br>make lint         # harbor lint, every task<br>make validate     # nop 0.0 / oracle 1.0<br>make adversary    # 8 cheats → 0.0<br>make docker-validate   # needs only Docker<br><br>taskforge run --profile profiles/click.toml \<br>    --tasks 5 --harbor   # fresh tasks</p>
+<div class="col rise" style="--i:1; flex:1; gap:18px">
+<div class="card"><h3>Source and samples</h3><p class="body">The factory, profiles, unit tests, and dataset/ with every shipped task package.</p></div>
+<div class="card"><h3>Validation evidence</h3><p class="body">evidence/: Harbor logs, mutation, spec traces, adversary, blind solves, and every LLM prompt.</p></div>
+<div class="card"><h3>Docs and demo</h3><p class="body">TECHNICAL.md, VALIDATION.md (including failure cases and their fixes), and the walkthrough video.</p></div>
+</div>
+</div>
+<aside>This maps one-to-one to the five required deliverables: runnable source, sample outputs, validation evidence, technical explanation, and the walkthrough demo. A judge with only Docker can run make docker-validate.</aside>
+</section>

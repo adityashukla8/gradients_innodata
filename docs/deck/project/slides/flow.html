@@ -1,0 +1,28 @@
+<section id="flow">
+<p class="eyebrow">Process flow</p>
+<h2 style="margin-bottom:36px">One command, ten stages, six gates</h2>
+<div class="row" style="gap:14px; align-items:center">
+<div class="stage rise" style="--i:0; width:250px"><h3>Profile</h3><p>repo, commit, runner</p></div>
+<x-shape kind="arrow-right" style="background:#C9C4B6; width:44px; height:22px"></x-shape>
+<div class="stage rise" style="--i:1; width:250px"><h3>Prepare</h3><p>clone, API map, baseline suite</p></div>
+<x-shape kind="arrow-right" style="background:#C9C4B6; width:44px; height:22px"></x-shape>
+<div class="stage rise" style="--i:2; width:250px"><h3>Ideate</h3><p>8 axes, novelty guard, diversity</p></div>
+<x-shape kind="arrow-right" style="background:#C9C4B6; width:44px; height:22px"></x-shape>
+<div class="stage rise" style="--i:3; width:250px"><h3>Implement</h3><p>sandboxed agent, worktree</p></div>
+<x-shape kind="arrow-right" style="background:#C9C4B6; width:44px; height:22px"></x-shape>
+<div class="stage gate rise" style="--i:4; width:290px"><h3>Validate</h3><p>2 base + 3 oracle runs → F2P / P2P; repair</p></div>
+</div>
+<div class="row" style="gap:14px; align-items:center; margin-top:44px">
+<div class="stage gate rise" style="--i:5; width:290px"><h3>Mutate</h3><p>mutants on added lines; harden tests</p></div>
+<x-shape kind="arrow-right" style="background:#C9C4B6; width:44px; height:22px"></x-shape>
+<div class="stage gate rise" style="--i:6; width:250px"><h3>Spec</h3><p>writer + independent tracer</p></div>
+<x-shape kind="arrow-right" style="background:#C9C4B6; width:44px; height:22px"></x-shape>
+<div class="stage gate rise" style="--i:7; width:250px"><h3>Package</h3><p>Harbor layout, lint, local matrix</p></div>
+<x-shape kind="arrow-right" style="background:#C9C4B6; width:44px; height:22px"></x-shape>
+<div class="stage gate rise" style="--i:8; width:250px"><h3>Calibrate</h3><p>weak + strong blind solvers</p></div>
+<x-shape kind="arrow-right" style="background:#C9C4B6; width:44px; height:22px"></x-shape>
+<div class="stage gate rise" style="--i:9; width:250px"><h3>Harbor</h3><p>nop = 0.0, oracle = 1.0</p></div>
+</div>
+<p style="margin-top:48px; font-size:28px">Orange borders mark the gates. A failure is sent back to the agent with the evidence (repair, harden, spec rewrite, escalation). A task ships only after it passes every gate.</p>
+<aside>Read it left to right, then the second row. The first four stages generate. Everything from Validate onward checks. Each gate either sends the failure back to the coding agent with concrete evidence or rejects the candidate. Candidates are built in parallel, and the pipeline over-provisions so a rejected idea doesn’t cost us the count.</aside>
+</section>

@@ -1,0 +1,20 @@
+<section id="tech" class="alt">
+<p class="eyebrow">Technologies and cost</p>
+<h2 style="margin-bottom:36px">Built from standard parts</h2>
+<div class="row" style="gap:48px; align-items:flex-start">
+<table class="rise" style="--i:0; width:1000px; font-size:26px">
+<tr><th style="width:38%">Component</th><th>Used for</th></tr>
+<tr><td>Python 3.12</td><td>The pipeline (stdlib-only grader inside each task)</td></tr>
+<tr><td>Harbor 0.25.0</td><td>Task format, harbor lint, harbor run (nop / oracle)</td></tr>
+<tr><td>Docker</td><td>Every test execution, with networking off</td></tr>
+<tr><td>Claude Code CLI, headless</td><td>Opus 5.5 generates; Haiku, Sonnet and Opus solve blind</td></tr>
+<tr><td>pytest 9 · vitest</td><td>The repositories’ own test runners</td></tr>
+<tr><td>esbuild</td><td>Syntax check for TypeScript mutants</td></tr>
+</table>
+<div class="col rise" style="--i:1; flex:1">
+<div class="card"><p class="num">~$1</p><p class="label">LLM cost per click task without calibration (list price)</p></div>
+<div class="card"><p class="num">~$5</p><p class="label">per task with blind-solver calibration and escalation</p></div>
+</div>
+</div>
+<aside>Everything runs on one 12-core laptop. All models and tools are declared in docs/TECHNICAL.md, as the rules require. Costs are list price from the CLI’s own accounting, in factory_summary.json for each run.</aside>
+</section>

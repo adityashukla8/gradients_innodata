@@ -1,0 +1,14 @@
+<section id="harbor" class="dark">
+<p class="eyebrow">Evidence · validation matrix</p>
+<h2>Every shipped task: nop 0.0, oracle 1.0, under real harbor run</h2>
+<div class="row" style="margin-top:12px">
+<div class="card rise" style="--i:0"><p class="num">17</p><p class="label">click tasks validated across two runs [+ zod tasks]</p></div>
+<div class="card rise" style="--i:1"><p class="num">36/36</p><p class="label">repeat trials on click-r1 matched (9 tasks × 2 agents × 2 attempts)</p></div>
+<div class="card rise" style="--i:2"><p class="num">0</p><p class="label">harbor lint findings: separate verifier, non-root agent, pinned deps</p></div>
+</div>
+<div class="row" style="margin-top:32px">
+<div class="card rise" style="--i:3"><p class="num">354/383</p><p class="label">mutants killed on click (92%); the survivors are mostly equivalent mutants</p></div>
+<div class="card rise" style="--i:4"><p class="num">0</p><p class="label">manual edits to any generated task; every fix was made in the factory</p></div>
+</div>
+<aside>These are the official checks from the participant guide, run with Harbor 0.25.0: harbor run with the nop agent and with the oracle agent. Every task also passes harbor lint with zero findings. Mutation testing, which the guide strongly recommends, kills 92 percent of mutants, and nearly all survivors are equivalent.</aside>
+</section>

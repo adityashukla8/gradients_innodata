@@ -1,0 +1,12 @@
+<section id="package">
+<p class="eyebrow">Task package · Harbor 0.25.x</p>
+<h2 style="margin-bottom:40px">What every task ships with</h2>
+<div class="row" style="gap:48px; align-items:flex-start">
+<p class="code rise" style="--i:0; width:880px">&lt;task&gt;/<br>  instruction.md<br>  task.toml   base_commit, license, axis,<br>              F2P/P2P, mutation, difficulty<br>  environment/Dockerfile<br>  solution/solve.sh + solution.patch<br>  tests/Dockerfile   (separate verifier)<br>  tests/test.sh → grade.py<br>  tests/fail_to_pass.json<br>  tests/pass_to_pass.json<br>  tests/hidden/</p>
+<div class="col rise" style="--i:1; flex:1; gap:28px">
+<div class="card"><h3>Reward</h3><p class="body">0.0 if any pass_to_pass test fails, or if tampering is detected. Otherwise, the share of fail_to_pass tests that pass.</p></div>
+<div class="card"><h3>Hardened environment</h3><p class="body">A shallow fetch of exactly base_commit, so no newer history is visible. Dependencies pinned from the repo’s lockfile. Non-root agent. harbor lint gives zero findings.</p></div>
+</div>
+</div>
+<aside>This layout follows the participant guide: instruction.md, solution, tests with SWE-bench-style JSON lists, environment, and task.toml with the full 40-character base_commit. The extra metadata in task.toml makes every task traceable to how it was validated.</aside>
+</section>
