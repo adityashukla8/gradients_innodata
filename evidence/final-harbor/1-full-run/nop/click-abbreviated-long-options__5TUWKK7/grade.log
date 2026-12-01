@@ -1,0 +1,717 @@
+no agent changes found; grading the unmodified repository
++ /usr/local/bin/python3 -m pytest -p outcome_plugin -p no:cacheprovider -q --no-header -rN --continue-on-collection-errors -p ...
+FF.F.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.................................. [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+......................................................................x. [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+..sssssssssssssssssssss..................ss............................. [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.............................................s.......................... [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+________________________ test_context_default_is_false _________________________
+
+    def test_context_default_is_false():
+        ctx = click.Context(click.Command("cmd"))
+>       assert ctx.allow_abbreviated_options is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'allow_abbreviated_options'
+
+tests/test_abbreviated_long_options.py:34: AttributeError
+____________________ test_context_parameter_sets_attribute _____________________
+
+    def test_context_parameter_sets_attribute():
+>       ctx = click.Context(click.Command("cmd"), allow_abbreviated_options=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'
+
+tests/test_abbreviated_long_options.py:38: TypeError
+______________ test_disabled_prefix_is_no_such_option[settings1] _______________
+
+runner = <click.testing.CliRunner object at 0x760203dd20c0>
+settings = {'allow_abbreviated_options': False}
+
+    @pytest.mark.parametrize("settings", [{}, {"allow_abbreviated_options": False}])
+    def test_disabled_prefix_is_no_such_option(runner, settings):
+        result = runner.invoke(_make_cli(**settings), ["--verb"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:45: AssertionError
+________________________ test_flag_prefix_resolves[--v] ________________________
+
+runner = <click.testing.CliRunner object at 0x760203dd2840>, arg = '--v'
+
+    @pytest.mark.parametrize("arg", ["--v", "--verb", "--verbos", "--verbose"])
+    def test_flag_prefix_resolves(runner, arg):
+        result = runner.invoke(_make_cli(**ABBREV), [arg])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:62: AssertionError
+______________________ test_flag_prefix_resolves[--verb] _______________________
+
+runner = <click.testing.CliRunner object at 0x760203dd3170>, arg = '--verb'
+
+    @pytest.mark.parametrize("arg", ["--v", "--verb", "--verbos", "--verbose"])
+    def test_flag_prefix_resolves(runner, arg):
+        result = runner.invoke(_make_cli(**ABBREV), [arg])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:62: AssertionError
+_____________________ test_flag_prefix_resolves[--verbos] ______________________
+
+runner = <click.testing.CliRunner object at 0x760203dd37a0>, arg = '--verbos'
+
+    @pytest.mark.parametrize("arg", ["--v", "--verb", "--verbos", "--verbose"])
+    def test_flag_prefix_resolves(runner, arg):
+        result = runner.invoke(_make_cli(**ABBREV), [arg])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:62: AssertionError
+_____________________ test_flag_prefix_resolves[--verbose] _____________________
+
+runner = <click.testing.CliRunner object at 0x760203e2d490>, arg = '--verbose'
+
+    @pytest.mark.parametrize("arg", ["--v", "--verb", "--verbos", "--verbose"])
+    def test_flag_prefix_resolves(runner, arg):
+        result = runner.invoke(_make_cli(**ABBREV), [arg])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:62: AssertionError
+___________________ test_value_option_prefix_resolves[args0] ___________________
+
+runner = <click.testing.CliRunner object at 0x760203e2ddc0>
+args = ['--lev', '3']
+
+    @pytest.mark.parametrize(
+        "args",
+        [["--lev", "3"], ["--lev=3"], ["--l", "3"], ["--l=3"], ["--level=3"]],
+    )
+    def test_value_option_prefix_resolves(runner, args):
+        result = runner.invoke(_make_cli(**ABBREV), args)
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:72: AssertionError
+___________________ test_value_option_prefix_resolves[args1] ___________________
+
+runner = <click.testing.CliRunner object at 0x760203e2e7e0>, args = ['--lev=3']
+
+    @pytest.mark.parametrize(
+        "args",
+        [["--lev", "3"], ["--lev=3"], ["--l", "3"], ["--l=3"], ["--level=3"]],
+    )
+    def test_value_option_prefix_resolves(runner, args):
+        result = runner.invoke(_make_cli(**ABBREV), args)
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:72: AssertionError
+___________________ test_value_option_prefix_resolves[args2] ___________________
+
+runner = <click.testing.CliRunner object at 0x760203e2f500>, args = ['--l', '3']
+
+    @pytest.mark.parametrize(
+        "args",
+        [["--lev", "3"], ["--lev=3"], ["--l", "3"], ["--l=3"], ["--level=3"]],
+    )
+    def test_value_option_prefix_resolves(runner, args):
+        result = runner.invoke(_make_cli(**ABBREV), args)
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:72: AssertionError
+___________________ test_value_option_prefix_resolves[args3] ___________________
+
+runner = <click.testing.CliRunner object at 0x760203e2d040>, args = ['--l=3']
+
+    @pytest.mark.parametrize(
+        "args",
+        [["--lev", "3"], ["--lev=3"], ["--l", "3"], ["--l=3"], ["--level=3"]],
+    )
+    def test_value_option_prefix_resolves(runner, args):
+        result = runner.invoke(_make_cli(**ABBREV), args)
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:72: AssertionError
+___________________ test_value_option_prefix_resolves[args4] ___________________
+
+runner = <click.testing.CliRunner object at 0x760203e2c6e0>
+args = ['--level=3']
+
+    @pytest.mark.parametrize(
+        "args",
+        [["--lev", "3"], ["--lev=3"], ["--l", "3"], ["--l=3"], ["--level=3"]],
+    )
+    def test_value_option_prefix_resolves(runner, args):
+        result = runner.invoke(_make_cli(**ABBREV), args)
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:72: AssertionError
+_______________________ test_multiple_option_with_prefix _______________________
+
+runner = <click.testing.CliRunner object at 0x760203e2ef60>
+
+    def test_multiple_option_with_prefix(runner):
+        @click.command(context_settings=ABBREV)
+        @click.option("--name", multiple=True)
+        def cli(name):
+            click.echo(",".join(name))
+    
+        result = runner.invoke(cli, ["--na", "a", "--nam=b", "--name", "c"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:83: AssertionError
+_____________ test_prefix_of_flag_with_explicit_value_is_rejected ______________
+
+runner = <click.testing.CliRunner object at 0x760203e2c6e0>
+
+    def test_prefix_of_flag_with_explicit_value_is_rejected(runner):
+        result = runner.invoke(_make_cli(**ABBREV), ["--verb=1"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:89: AssertionError
+__________________ test_prefix_of_value_option_missing_value ___________________
+
+runner = <click.testing.CliRunner object at 0x760203e2ed80>
+
+    def test_prefix_of_value_option_missing_value(runner):
+        result = runner.invoke(_make_cli(**ABBREV), ["--lev"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:95: AssertionError
+__________________ test_unmatched_prefix_still_no_such_option __________________
+
+runner = <click.testing.CliRunner object at 0x760203e2f470>
+
+    def test_unmatched_prefix_still_no_such_option(runner):
+        result = runner.invoke(_make_cli(**ABBREV), ["--xyz"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:101: AssertionError
+_______________________ test_boolean_flag_pair_prefixes ________________________
+
+runner = <click.testing.CliRunner object at 0x760203e2c9e0>
+
+    def test_boolean_flag_pair_prefixes(runner):
+        @click.command(context_settings=ABBREV)
+        @click.option("--color/--no-color", default=None)
+        def cli(color):
+            click.echo(repr(color))
+    
+>       assert runner.invoke(cli, ["--col"]).output == "True\n"
+E       AssertionError: assert '' == 'True\n'
+E         
+E         - True
+
+tests/test_abbreviated_long_options.py:111: AssertionError
+___________________________ test_help_option_prefix ____________________________
+
+runner = <click.testing.CliRunner object at 0x760203e2ee70>
+
+    def test_help_option_prefix(runner):
+        result = runner.invoke(_make_cli(**ABBREV), ["--he"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:117: AssertionError
+________________ test_aliases_of_same_option_are_not_ambiguous _________________
+
+runner = <click.testing.CliRunner object at 0x760203dd2090>
+
+    def test_aliases_of_same_option_are_not_ambiguous(runner):
+        @click.command(context_settings=ABBREV)
+        @click.option("--output", "--output-file", "out")
+        def cli(out):
+            click.echo(out)
+    
+        result = runner.invoke(cli, ["--out", "x"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:128: AssertionError
+____________________________ test_exact_match_wins _____________________________
+
+runner = <click.testing.CliRunner object at 0x760203dd3710>
+
+    def test_exact_match_wins(runner):
+        @click.command(context_settings=ABBREV)
+        @click.option("--ver", is_flag=True)
+        @click.option("--verbose", is_flag=True)
+        def cli(ver, verbose):
+            click.echo(f"ver={ver} verbose={verbose}")
+    
+        result = runner.invoke(cli, ["--ver"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:143: AssertionError
+_ test_ambiguous_prefix[decl_order0---ver-Error: Option '--ver' is ambiguous (--verbose, --version).] _
+
+runner = <click.testing.CliRunner object at 0x760203dd30e0>
+decl_order = ['--verbose', '--version'], arg = '--ver'
+message = "Error: Option '--ver' is ambiguous (--verbose, --version)."
+
+    @pytest.mark.parametrize(
+        ("decl_order", "arg", "message"),
+        [
+            (
+                ["--verbose", "--version"],
+                "--ver",
+                "Error: Option '--ver' is ambiguous (--verbose, --version).",
+            ),
+            (
+                ["--version", "--verbose"],
+                "--ver",
+                "Error: Option '--ver' is ambiguous (--verbose, --version).",
+            ),
+            (
+                ["--zeta", "--verbose", "--version"],
+                "--v",
+                "Error: Option '--v' is ambiguous (--verbose, --version).",
+            ),
+        ],
+    )
+    def test_ambiguous_prefix(runner, decl_order, arg, message):
+        @click.command(context_settings=ABBREV)
+        def cli(**kwargs):
+            click.echo("ran")
+    
+        for name in decl_order:
+            cli = click.option(name, is_flag=True)(cli)
+    
+        result = runner.invoke(cli, [arg])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:183: AssertionError
+_ test_ambiguous_prefix[decl_order1---ver-Error: Option '--ver' is ambiguous (--verbose, --version).] _
+
+runner = <click.testing.CliRunner object at 0x760203dd1e80>
+decl_order = ['--version', '--verbose'], arg = '--ver'
+message = "Error: Option '--ver' is ambiguous (--verbose, --version)."
+
+    @pytest.mark.parametrize(
+        ("decl_order", "arg", "message"),
+        [
+            (
+                ["--verbose", "--version"],
+                "--ver",
+                "Error: Option '--ver' is ambiguous (--verbose, --version).",
+            ),
+            (
+                ["--version", "--verbose"],
+                "--ver",
+                "Error: Option '--ver' is ambiguous (--verbose, --version).",
+            ),
+            (
+                ["--zeta", "--verbose", "--version"],
+                "--v",
+                "Error: Option '--v' is ambiguous (--verbose, --version).",
+            ),
+        ],
+    )
+    def test_ambiguous_prefix(runner, decl_order, arg, message):
+        @click.command(context_settings=ABBREV)
+        def cli(**kwargs):
+            click.echo("ran")
+    
+        for name in decl_order:
+            cli = click.option(name, is_flag=True)(cli)
+    
+        result = runner.invoke(cli, [arg])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:183: AssertionError
+_ test_ambiguous_prefix[decl_order2---v-Error: Option '--v' is ambiguous (--verbose, --version).] _
+
+runner = <click.testing.CliRunner object at 0x760203e4a300>
+decl_order = ['--zeta', '--verbose', '--version'], arg = '--v'
+message = "Error: Option '--v' is ambiguous (--verbose, --version)."
+
+    @pytest.mark.parametrize(
+        ("decl_order", "arg", "message"),
+        [
+            (
+                ["--verbose", "--version"],
+                "--ver",
+                "Error: Option '--ver' is ambiguous (--verbose, --version).",
+            ),
+            (
+                ["--version", "--verbose"],
+                "--ver",
+                "Error: Option '--ver' is ambiguous (--verbose, --version).",
+            ),
+            (
+                ["--zeta", "--verbose", "--version"],
+                "--v",
+                "Error: Option '--v' is ambiguous (--verbose, --version).",
+            ),
+        ],
+    )
+    def test_ambiguous_prefix(runner, decl_order, arg, message):
+        @click.command(context_settings=ABBREV)
+        def cli(**kwargs):
+            click.echo("ran")
+    
+        for name in decl_order:
+            cli = click.option(name, is_flag=True)(cli)
+    
+        result = runner.invoke(cli, [arg])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:183: AssertionError
+_______________________ test_ambiguous_prefix_with_value _______________________
+
+runner = <click.testing.CliRunner object at 0x760203e4abd0>
+
+    def test_ambiguous_prefix_with_value(runner):
+        @click.command(context_settings=ABBREV)
+        @click.option("--verbose", is_flag=True)
+        @click.option("--version-name")
+        def cli(verbose, version_name):
+            pass
+    
+        result = runner.invoke(cli, ["--ver=3"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:196: AssertionError
+________________ test_ambiguous_prefix_raises_bad_option_usage _________________
+
+    def test_ambiguous_prefix_raises_bad_option_usage():
+        @click.command(context_settings=ABBREV)
+        @click.option("--verbose", is_flag=True)
+        @click.option("--version-name")
+        def cli(verbose, version_name):
+            pass
+    
+        with pytest.raises(click.BadOptionUsage) as exc_info:
+>           cli.main(["--ver"], standalone_mode=False)
+
+tests/test_abbreviated_long_options.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1559: in main
+    with self.make_context(prog_name, args, **extra) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>, info_name = 'python -m pytest', args = ['--ver']
+parent = None, extra = {'allow_abbreviated_options': True}
+key = 'allow_abbreviated_options', value = True
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -> Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+>       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'
+
+src/click/core.py:1361: TypeError
+________________ test_prefix_matching_after_token_normalization ________________
+
+runner = <click.testing.CliRunner object at 0x760203dd2ae0>
+
+    def test_prefix_matching_after_token_normalization(runner):
+        @click.command(
+            context_settings={**ABBREV, "token_normalize_func": lambda s: s.lower()}
+        )
+        @click.option("--verbose", is_flag=True)
+        def cli(verbose):
+            click.echo(f"verbose={verbose}")
+    
+        result = runner.invoke(cli, ["--VERB"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:230: AssertionError
+__________________ test_single_prefix_long_option_abbreviated __________________
+
+runner = <click.testing.CliRunner object at 0x760203dd3680>
+
+    def test_single_prefix_long_option_abbreviated(runner):
+        @click.command(context_settings=ABBREV)
+        @click.option("-verbose", is_flag=True)
+        def cli(verbose):
+            click.echo(f"verbose={verbose}")
+    
+        result = runner.invoke(cli, ["-verb"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:241: AssertionError
+___________ test_single_char_after_single_prefix_is_not_abbreviation ___________
+
+runner = <click.testing.CliRunner object at 0x760209ff75c0>
+
+    def test_single_char_after_single_prefix_is_not_abbreviation(runner):
+        @click.command(context_settings=ABBREV)
+        @click.option("-verbose", is_flag=True)
+        def cli(verbose):
+            click.echo(f"verbose={verbose}")
+    
+        result = runner.invoke(cli, ["-v"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:252: AssertionError
+____________ test_double_prefix_does_not_match_single_prefix_option ____________
+
+runner = <click.testing.CliRunner object at 0x760203e2ea80>
+
+    def test_double_prefix_does_not_match_single_prefix_option(runner):
+        @click.command(context_settings=ABBREV)
+        @click.option("-verbose", is_flag=True)
+        def cli(verbose):
+            click.echo(f"verbose={verbose}")
+    
+        result = runner.invoke(cli, ["--verb"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:263: AssertionError
+__________________________ test_custom_double_prefix ___________________________
+
+runner = <click.testing.CliRunner object at 0x760203e2eea0>
+
+    def test_custom_double_prefix(runner):
+        @click.command(context_settings=ABBREV)
+        @click.option("++verbose", is_flag=True)
+        def cli(verbose):
+            click.echo(f"verbose={verbose}")
+    
+        result = runner.invoke(cli, ["++verb"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:274: AssertionError
+________________________ test_short_cluster_unaffected _________________________
+
+runner = <click.testing.CliRunner object at 0x760203e2c950>
+
+    def test_short_cluster_unaffected(runner):
+        @click.command(context_settings=ABBREV)
+        @click.option("-a", is_flag=True)
+        @click.option("-b", is_flag=True)
+        @click.option("-c", is_flag=True)
+        @click.option("-abcdef", "long_", is_flag=True)
+        def cli(a, b, c, long_):
+            click.echo(f"a={a} b={b} c={c} long={long_}")
+    
+        result = runner.invoke(cli, ["-abc"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:291: AssertionError
+_______________ test_short_option_with_attached_value_unaffected _______________
+
+runner = <click.testing.CliRunner object at 0x760203e498b0>
+
+    def test_short_option_with_attached_value_unaffected(runner):
+        @click.command(context_settings=ABBREV)
+        @click.option("-n", "--name")
+        @click.option("--number", type=int)
+        def cli(name, number):
+            click.echo(f"name={name} number={number}")
+    
+        result = runner.invoke(cli, ["-nu"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:303: AssertionError
+_____________________ test_setting_inherited_by_subcommand _____________________
+
+runner = <click.testing.CliRunner object at 0x760203e4a1b0>
+
+    def test_setting_inherited_by_subcommand(runner):
+        @click.group(context_settings=ABBREV)
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--verbose", is_flag=True)
+        @click.pass_context
+        def sub(ctx, verbose):
+            click.echo(f"verbose={verbose} inherited={ctx.allow_abbreviated_options}")
+    
+        result = runner.invoke(cli, ["sub", "--verb"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:322: AssertionError
+________________ test_subcommand_can_disable_inherited_setting _________________
+
+runner = <click.testing.CliRunner object at 0x760203e4bc80>
+
+    def test_subcommand_can_disable_inherited_setting(runner):
+        @click.group(context_settings=ABBREV)
+        def cli():
+            pass
+    
+        @cli.command(context_settings={"allow_abbreviated_options": False})
+        @click.option("--verbose", is_flag=True)
+        def sub(verbose):
+            click.echo(f"verbose={verbose}")
+    
+        result = runner.invoke(cli, ["sub", "--verb"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:337: AssertionError
+________________________ test_group_options_abbreviated ________________________
+
+runner = <click.testing.CliRunner object at 0x760203e49cd0>
+
+    def test_group_options_abbreviated(runner):
+        @click.group(context_settings=ABBREV)
+        @click.option("--debug", is_flag=True)
+        def cli(debug):
+            click.echo(f"debug={debug}")
+    
+        @cli.command()
+        def sub():
+            click.echo("sub")
+    
+        result = runner.invoke(cli, ["--deb", "sub"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:352: AssertionError
+____________________ test_subcommand_names_not_abbreviated _____________________
+
+runner = <click.testing.CliRunner object at 0x760203e482c0>
+
+    def test_subcommand_names_not_abbreviated(runner):
+        @click.group(context_settings=ABBREV)
+        def cli():
+            pass
+    
+        @cli.command()
+        def status():
+            click.echo("status")
+    
+        result = runner.invoke(cli, ["stat"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_abbreviated_options'")>.exit_code
+
+tests/test_abbreviated_long_options.py:366: AssertionError
+36 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.75s
+reward=0.0 fail_to_pass=0/36 pass_to_pass_failed=0/2436 patch=empty tamper=0

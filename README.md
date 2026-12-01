@@ -29,6 +29,19 @@ profile ─► prepare ─► ideate ─► ┌───────────
 | [pallets/click](https://github.com/pallets/click) | Python / pytest | `8.5.1` = `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` |
 | [colinhacks/zod](https://github.com/colinhacks/zod) | TypeScript / vitest | `v4.5.4` = `e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653` |
 
+## Results on the shipped dataset
+
+| Check | Result | Evidence |
+|---|---|---|
+| Tasks | **22** (17 click + 5 zod), 8 behaviour axes | `dataset/INDEX.json` |
+| Harbor `nop` / `oracle` | **0.0 / 1.0 on all 22** | `evidence/final-harbor/summary.json` |
+| `harbor lint` | 0 findings | `make lint` |
+| Mutation testing (added lines) | **454 / 492 mutants killed (92%)** | `evidence/<run>/tasks/*/mutation.json` |
+| Cheating strategies | **176 / 176 attacks score 0.0**; 22 / 22 reference solutions score 1.0 | `evidence/<run>/adversary/` |
+| Blind solvers (instruction only) | Opus solves every task; tasks labelled easy / medium by calibration | `evidence/<run>/solve_eval/` |
+
+Details, including every failure and the factory fix it led to: [docs/VALIDATION.md](docs/VALIDATION.md).
+
 ## Quick start
 
 Requirements:

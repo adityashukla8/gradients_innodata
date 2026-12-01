@@ -1,0 +1,632 @@
+no agent changes found; grading the unmodified repository
++ /usr/local/bin/python3 -m pytest -p outcome_plugin -p no:cacheprovider -q --no-header -rN --continue-on-collection-errors -p ...
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+....................................................FFFFFFFF.FFFFFFFFFFF [ 60%]
+FFFFFFFFFFFFFFF........................................................s [ 63%]
+ssssssssssssssssssss..................ss................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+..........................................s............................. [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+..............................................                           [100%]
+=================================== FAILURES ===================================
+_________________________ test_style_link_exact_output _________________________
+
+    def test_style_link_exact_output():
+>       assert click.style("docs", link=URL) == (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "\x1b]8;;https://x.y\x1b\\docs\x1b]8;;\x1b\\"
+        )
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:28: TypeError
+_________________ test_style_link_non_string_text_is_converted _________________
+
+    def test_style_link_non_string_text_is_converted():
+>       assert click.style(42, link=URL) == f"{OPEN}42{CLOSE}"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:34: TypeError
+_____________ test_style_link_url_with_query_and_unicode_preserved _____________
+
+    def test_style_link_url_with_query_and_unicode_preserved():
+        url = "https://example.com/a b?q=1&r=ü#frag"
+>       assert click.style("x", link=url) == f"\x1b]8;;{url}\x1b\\x{CLOSE}"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:39: TypeError
+____________________ test_style_link_with_fg_and_bold_order ____________________
+
+    def test_style_link_with_fg_and_bold_order():
+>       assert click.style("docs", fg="red", bold=True, link=URL) == (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            f"{OPEN}\x1b[31m\x1b[1mdocs\x1b[0m{CLOSE}"
+        )
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:46: TypeError
+________________________ test_style_link_with_bg_order _________________________
+
+    def test_style_link_with_bg_order():
+>       result = click.style("docs", bg="blue", link=URL)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:52: TypeError
+___________________ test_style_link_reset_false_still_closes ___________________
+
+    def test_style_link_reset_false_still_closes():
+>       assert click.style("docs", fg="green", link=URL, reset=False) == (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            f"{OPEN}\x1b[32mdocs{CLOSE}"
+        )
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:60: TypeError
+____________________ test_style_link_only_has_no_reset_code ____________________
+
+    def test_style_link_only_has_no_reset_code():
+>       assert "\x1b[0m" not in click.style("docs", link=URL)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:66: TypeError
+____________________ test_style_link_reset_false_no_styles _____________________
+
+    def test_style_link_reset_false_no_styles():
+>       assert click.style("docs", link=URL, reset=False) == f"{OPEN}docs{CLOSE}"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:71: TypeError
+___________________ test_style_no_link_is_unchanged[kwargs1] ___________________
+
+kwargs = {'link': None}
+
+    @pytest.mark.parametrize("kwargs", [{}, {"link": None}, {"link": ""}])
+    def test_style_no_link_is_unchanged(kwargs):
+>       assert click.style("docs", fg="red", **kwargs) == "\x1b[31mdocs\x1b[0m"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:79: TypeError
+___________________ test_style_no_link_is_unchanged[kwargs2] ___________________
+
+kwargs = {'link': ''}
+
+    @pytest.mark.parametrize("kwargs", [{}, {"link": None}, {"link": ""}])
+    def test_style_no_link_is_unchanged(kwargs):
+>       assert click.style("docs", fg="red", **kwargs) == "\x1b[31mdocs\x1b[0m"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:79: TypeError
+____ test_style_link_control_characters_rejected[https://x.y/\x1b]8;;evil] _____
+
+url = 'https://x.y/\x1b]8;;evil'
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://x.y/\x1b]8;;evil",
+            "https://x.y/\x07",
+            "https://x.y/\n",
+            "https://x.y/\t",
+            "\x00",
+            "https://x.y/\x1f",
+            "https://x.y/\x7f",
+        ],
+    )
+    def test_style_link_control_characters_rejected(url):
+        with pytest.raises(ValueError, match=r"^Invalid hyperlink URL\.$"):
+>           click.style("docs", link=url)
+E           TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:101: TypeError
+________ test_style_link_control_characters_rejected[https://x.y/\x07] _________
+
+url = 'https://x.y/\x07'
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://x.y/\x1b]8;;evil",
+            "https://x.y/\x07",
+            "https://x.y/\n",
+            "https://x.y/\t",
+            "\x00",
+            "https://x.y/\x1f",
+            "https://x.y/\x7f",
+        ],
+    )
+    def test_style_link_control_characters_rejected(url):
+        with pytest.raises(ValueError, match=r"^Invalid hyperlink URL\.$"):
+>           click.style("docs", link=url)
+E           TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:101: TypeError
+_________ test_style_link_control_characters_rejected[https://x.y/\n] __________
+
+url = 'https://x.y/\n'
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://x.y/\x1b]8;;evil",
+            "https://x.y/\x07",
+            "https://x.y/\n",
+            "https://x.y/\t",
+            "\x00",
+            "https://x.y/\x1f",
+            "https://x.y/\x7f",
+        ],
+    )
+    def test_style_link_control_characters_rejected(url):
+        with pytest.raises(ValueError, match=r"^Invalid hyperlink URL\.$"):
+>           click.style("docs", link=url)
+E           TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:101: TypeError
+_________ test_style_link_control_characters_rejected[https://x.y/\t] __________
+
+url = 'https://x.y/\t'
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://x.y/\x1b]8;;evil",
+            "https://x.y/\x07",
+            "https://x.y/\n",
+            "https://x.y/\t",
+            "\x00",
+            "https://x.y/\x1f",
+            "https://x.y/\x7f",
+        ],
+    )
+    def test_style_link_control_characters_rejected(url):
+        with pytest.raises(ValueError, match=r"^Invalid hyperlink URL\.$"):
+>           click.style("docs", link=url)
+E           TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:101: TypeError
+______________ test_style_link_control_characters_rejected[\x00] _______________
+
+url = '\x00'
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://x.y/\x1b]8;;evil",
+            "https://x.y/\x07",
+            "https://x.y/\n",
+            "https://x.y/\t",
+            "\x00",
+            "https://x.y/\x1f",
+            "https://x.y/\x7f",
+        ],
+    )
+    def test_style_link_control_characters_rejected(url):
+        with pytest.raises(ValueError, match=r"^Invalid hyperlink URL\.$"):
+>           click.style("docs", link=url)
+E           TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:101: TypeError
+________ test_style_link_control_characters_rejected[https://x.y/\x1f] _________
+
+url = 'https://x.y/\x1f'
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://x.y/\x1b]8;;evil",
+            "https://x.y/\x07",
+            "https://x.y/\n",
+            "https://x.y/\t",
+            "\x00",
+            "https://x.y/\x1f",
+            "https://x.y/\x7f",
+        ],
+    )
+    def test_style_link_control_characters_rejected(url):
+        with pytest.raises(ValueError, match=r"^Invalid hyperlink URL\.$"):
+>           click.style("docs", link=url)
+E           TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:101: TypeError
+________ test_style_link_control_characters_rejected[https://x.y/\x7f] _________
+
+url = 'https://x.y/\x7f'
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://x.y/\x1b]8;;evil",
+            "https://x.y/\x07",
+            "https://x.y/\n",
+            "https://x.y/\t",
+            "\x00",
+            "https://x.y/\x1f",
+            "https://x.y/\x7f",
+        ],
+    )
+    def test_style_link_control_characters_rejected(url):
+        with pytest.raises(ValueError, match=r"^Invalid hyperlink URL\.$"):
+>           click.style("docs", link=url)
+E           TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:101: TypeError
+_________________ test_secho_link_control_characters_rejected __________________
+
+    def test_secho_link_control_characters_rejected():
+        with pytest.raises(ValueError, match=r"^Invalid hyperlink URL\.$"):
+>           click.secho("docs", link="bad\x1burl", file=io.StringIO(), color=True)
+
+tests/test_terminal_hyperlinks_in_style.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+message = 'docs', file = <_io.StringIO object at 0x72067b4af1c0>, nl = True
+err = False, color = True, styles = {'link': 'bad\x1burl'}
+
+    def secho(
+        message: t.Any | None = None,
+        file: t.IO[t.AnyStr] | None = None,
+        nl: bool = True,
+        err: bool = False,
+        color: bool | None = None,
+        **styles: t.Any,
+    ) -> None:
+        """This function combines :func:`echo` and :func:`style` into one
+        call.  As such the following two calls are the same::
+    
+            click.secho('Hello World!', fg='green')
+            click.echo(click.style('Hello World!', fg='green'))
+    
+        All keyword arguments are forwarded to the underlying functions
+        depending on which one they go with.
+    
+        Non-string types will be converted to :class:`str`. However,
+        :class:`bytes` are passed directly to :meth:`echo` without applying
+        style. If you want to style bytes that represent text, call
+        :meth:`bytes.decode` first.
+    
+        .. versionchanged:: 8.0
+            A non-string ``message`` is converted to a string. Bytes are
+            passed through without style applied.
+    
+        .. versionadded:: 2.0
+        """
+        if message is not None and not isinstance(message, (bytes, bytearray)):
+>           message = style(message, **styles)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: style() got an unexpected keyword argument 'link'
+
+src/click/termui.py:809: TypeError
+______________________ test_unstyle_removes_link[kwargs0] ______________________
+
+kwargs = {}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {},
+            {"fg": "red"},
+            {"fg": "red", "bold": True, "underline": True},
+            {"reset": False},
+            {"fg": (255, 0, 0), "bg": 117},
+        ],
+    )
+    def test_unstyle_removes_link(kwargs):
+>       assert click.unstyle(click.style("docs", link=URL, **kwargs)) == "docs"
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:123: TypeError
+______________________ test_unstyle_removes_link[kwargs1] ______________________
+
+kwargs = {'fg': 'red'}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {},
+            {"fg": "red"},
+            {"fg": "red", "bold": True, "underline": True},
+            {"reset": False},
+            {"fg": (255, 0, 0), "bg": 117},
+        ],
+    )
+    def test_unstyle_removes_link(kwargs):
+>       assert click.unstyle(click.style("docs", link=URL, **kwargs)) == "docs"
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:123: TypeError
+______________________ test_unstyle_removes_link[kwargs2] ______________________
+
+kwargs = {'bold': True, 'fg': 'red', 'underline': True}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {},
+            {"fg": "red"},
+            {"fg": "red", "bold": True, "underline": True},
+            {"reset": False},
+            {"fg": (255, 0, 0), "bg": 117},
+        ],
+    )
+    def test_unstyle_removes_link(kwargs):
+>       assert click.unstyle(click.style("docs", link=URL, **kwargs)) == "docs"
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:123: TypeError
+______________________ test_unstyle_removes_link[kwargs3] ______________________
+
+kwargs = {'reset': False}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {},
+            {"fg": "red"},
+            {"fg": "red", "bold": True, "underline": True},
+            {"reset": False},
+            {"fg": (255, 0, 0), "bg": 117},
+        ],
+    )
+    def test_unstyle_removes_link(kwargs):
+>       assert click.unstyle(click.style("docs", link=URL, **kwargs)) == "docs"
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:123: TypeError
+______________________ test_unstyle_removes_link[kwargs4] ______________________
+
+kwargs = {'bg': 117, 'fg': (255, 0, 0)}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {},
+            {"fg": "red"},
+            {"fg": "red", "bold": True, "underline": True},
+            {"reset": False},
+            {"fg": (255, 0, 0), "bg": 117},
+        ],
+    )
+    def test_unstyle_removes_link(kwargs):
+>       assert click.unstyle(click.style("docs", link=URL, **kwargs)) == "docs"
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:123: TypeError
+_________________ test_unstyle_mixed_text_with_multiple_links __________________
+
+    def test_unstyle_mixed_text_with_multiple_links():
+        text = (
+            "See "
+>           + click.style("docs", link=URL)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            + " and "
+            + click.style("dash", link="https://d.example/x", fg="cyan")
+            + "."
+        )
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:129: TypeError
+___________________ test_unstyle_removes_bel_terminated_link ___________________
+
+    def test_unstyle_removes_bel_terminated_link():
+        text = "\x1b]8;;https://x.y\x07docs\x1b]8;;\x07"
+>       assert click.unstyle(text) == "docs"
+E       AssertionError: assert '\x1b]8;;http...s\x1b]8;;\x07' == 'docs'
+E         
+E         - docs
+E         + ]8;;https://x.ydocs]8;;
+
+tests/test_terminal_hyperlinks_in_style.py:139: AssertionError
+____________________ test_unstyle_removes_link_with_params _____________________
+
+    def test_unstyle_removes_link_with_params():
+        text = "\x1b]8;id=abc;https://x.y\x1b\\docs\x1b]8;;\x1b\\"
+>       assert click.unstyle(text) == "docs"
+E       AssertionError: assert '\x1b]8;id=ab...x1b]8;;\x1b\\' == 'docs'
+E         
+E         - docs
+E         + ]8;id=abc;https://x.y\docs]8;;\
+
+tests/test_terminal_hyperlinks_in_style.py:144: AssertionError
+____________________ test_echo_color_false_writes_text_only ____________________
+
+    def test_echo_color_false_writes_text_only():
+        out = io.StringIO()
+>       click.echo(click.style("docs", link=URL), file=out, color=False)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:152: TypeError
+_______________________ test_echo_color_true_keeps_link ________________________
+
+    def test_echo_color_true_keeps_link():
+        out = io.StringIO()
+>       click.echo(click.style("docs", link=URL), file=out, color=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:158: TypeError
+_______________________ test_echo_to_non_tty_strips_link _______________________
+
+    def test_echo_to_non_tty_strips_link():
+        out = io.StringIO()
+>       click.echo(click.style("docs", link=URL, fg="red"), file=out)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:164: TypeError
+__________________________ test_secho_link_color_true __________________________
+
+    def test_secho_link_color_true():
+        out = io.StringIO()
+>       click.secho("docs", link=URL, fg="red", file=out, color=True)
+
+tests/test_terminal_hyperlinks_in_style.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+message = 'docs', file = <_io.StringIO object at 0x72067b4ae200>, nl = True
+err = False, color = True, styles = {'fg': 'red', 'link': 'https://x.y'}
+
+    def secho(
+        message: t.Any | None = None,
+        file: t.IO[t.AnyStr] | None = None,
+        nl: bool = True,
+        err: bool = False,
+        color: bool | None = None,
+        **styles: t.Any,
+    ) -> None:
+        """This function combines :func:`echo` and :func:`style` into one
+        call.  As such the following two calls are the same::
+    
+            click.secho('Hello World!', fg='green')
+            click.echo(click.style('Hello World!', fg='green'))
+    
+        All keyword arguments are forwarded to the underlying functions
+        depending on which one they go with.
+    
+        Non-string types will be converted to :class:`str`. However,
+        :class:`bytes` are passed directly to :meth:`echo` without applying
+        style. If you want to style bytes that represent text, call
+        :meth:`bytes.decode` first.
+    
+        .. versionchanged:: 8.0
+            A non-string ``message`` is converted to a string. Bytes are
+            passed through without style applied.
+    
+        .. versionadded:: 2.0
+        """
+        if message is not None and not isinstance(message, (bytes, bytearray)):
+>           message = style(message, **styles)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: style() got an unexpected keyword argument 'link'
+
+src/click/termui.py:809: TypeError
+_________________________ test_secho_link_color_false __________________________
+
+    def test_secho_link_color_false():
+        out = io.StringIO()
+>       click.secho("docs", link=URL, fg="red", file=out, color=False)
+
+tests/test_terminal_hyperlinks_in_style.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+message = 'docs', file = <_io.StringIO object at 0x72067b4ac400>, nl = True
+err = False, color = False, styles = {'fg': 'red', 'link': 'https://x.y'}
+
+    def secho(
+        message: t.Any | None = None,
+        file: t.IO[t.AnyStr] | None = None,
+        nl: bool = True,
+        err: bool = False,
+        color: bool | None = None,
+        **styles: t.Any,
+    ) -> None:
+        """This function combines :func:`echo` and :func:`style` into one
+        call.  As such the following two calls are the same::
+    
+            click.secho('Hello World!', fg='green')
+            click.echo(click.style('Hello World!', fg='green'))
+    
+        All keyword arguments are forwarded to the underlying functions
+        depending on which one they go with.
+    
+        Non-string types will be converted to :class:`str`. However,
+        :class:`bytes` are passed directly to :meth:`echo` without applying
+        style. If you want to style bytes that represent text, call
+        :meth:`bytes.decode` first.
+    
+        .. versionchanged:: 8.0
+            A non-string ``message`` is converted to a string. Bytes are
+            passed through without style applied.
+    
+        .. versionadded:: 2.0
+        """
+        if message is not None and not isinstance(message, (bytes, bytearray)):
+>           message = style(message, **styles)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: style() got an unexpected keyword argument 'link'
+
+src/click/termui.py:809: TypeError
+______________________ test_secho_link_through_cli_runner ______________________
+
+    def test_secho_link_through_cli_runner():
+        @click.command()
+        def cli():
+            click.secho("docs", link=URL)
+    
+        runner = CliRunner()
+>       assert runner.invoke(cli).output == "docs\n"
+E       AssertionError: assert '' == 'docs\n'
+E         
+E         - docs
+
+tests/test_terminal_hyperlinks_in_style.py:189: AssertionError
+_____________________ test_help_layout_ignores_link_width ______________________
+
+    def test_help_layout_ignores_link_width():
+        formatter = click.HelpFormatter(width=60)
+        formatter.write_dl(
+            [
+>               (click.style("--docs", link=URL, fg="red"), "Read the docs."),
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                ("--other", "Something else."),
+            ]
+        )
+E       TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:200: TypeError
+______________________ test_wrap_text_ignores_link_width _______________________
+
+    def test_wrap_text_ignores_link_width():
+>       linked = " ".join(click.style("word", link=URL) for _ in range(6))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_terminal_hyperlinks_in_style.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <range_iterator object at 0x72067b6036f0>
+
+>   linked = " ".join(click.style("word", link=URL) for _ in range(6))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: style() got an unexpected keyword argument 'link'
+
+tests/test_terminal_hyperlinks_in_style.py:210: TypeError
+34 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.35s
+reward=0.0 fail_to_pass=0/34 pass_to_pass_failed=0/2435 patch=empty tamper=0

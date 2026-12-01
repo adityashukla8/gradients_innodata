@@ -1,0 +1,60 @@
+{
+  "reward": 0.0,
+  "mode": "full",
+  "agent_patch": "applied",
+  "tamper_detected": [],
+  "fail_to_pass": {
+    "total": 41,
+    "passed": 41,
+    "outcomes": {
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::allowEmpty: true passes empty pieces to the item": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::array checks also apply to the array being encoded": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::array checks apply to the decoded array": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::async item schemas work with parseAsync and throw on sync parse": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::custom error applies to invalid_type and empty-piece issues": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::custom separator and per-item transforms": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::empty input decodes to an empty array": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::empty pieces are rejected with too_small at their index by default": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::empty separator throws at construction": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::encode runs items backwards and joins with the separator verbatim": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::encode validates elements and reports their index": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::input is string, output is an array of the item output": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::item failures are reported at the element index": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::non-string input 5 fails with invalid_type at the root": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::non-string input [\"a\"] fails with invalid_type at the root": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::non-string input null fails with invalid_type at the root": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::non-string input undefined fails with invalid_type at the root": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::paths nest under an enclosing object key": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::splits on comma and trims pieces by default": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts allowEmpty: true passes empty pieces to the item": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts array checks also apply to the array being encoded": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts array checks apply to the decoded array": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts async item schemas work with parseAsync and throw on sync parse": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts custom error applies to invalid_type and empty-piece issues": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts custom separator and per-item transforms": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts empty input decodes to an empty array": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts empty pieces are rejected with too_small at their index by default": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts empty separator throws at construction": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts encode runs items backwards and joins with the separator verbatim": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts encode validates elements and reports their index": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts input is string, output is an array of the item output": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts item failures are reported at the element index": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts non-string input %j fails with invalid_type at the root": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts paths nest under an enclosing object key": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts splits on comma and trims pieces by default": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts toJSONSchema emits a string for input and an item array for output": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts trim: false keeps surrounding whitespace": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::src/v4/classic/tests/z-delimited-string-array-codec.test.ts zod/mini exposes delimited with the same behavior": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::toJSONSchema emits a string for input and an item array for output": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::trim: false keeps surrounding whitespace": "passed",
+      "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts::zod/mini exposes delimited with the same behavior": "passed"
+    }
+  },
+  "pass_to_pass": {
+    "total": 4094,
+    "failed_count": 1,
+    "failed": [
+      "packages/zod/src/v4/classic/tests/to-json-schema.test.ts::a registry of records with numeric keys converts in linear time"
+    ]
+  }
+}

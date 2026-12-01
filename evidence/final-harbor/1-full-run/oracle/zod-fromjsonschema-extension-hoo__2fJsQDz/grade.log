@@ -1,0 +1,13 @@
++ git apply --whitespace=nowarn --exclude=*.test.ts --exclude=*.test-d.ts --exclude=*vitest.config.* --exclude=*vitest.*.config.* --exclude=*vitest.root.* --exclude=*vitest.workspace.* --exclude=scripts/* --exclude=package.json --exclude=*/package.json ...
++ git add -A 
++ git diff --cached HEAD 
++ git reset -q 
++ npx vitest run --reporter=json --outputFile=/logs/verifier/outcomes.vitest.json --maxWorkers=3 packages/zod/src/v4 
+[33mTesting types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.[39m
+[33mTesting types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.[39m
+[33mTesting types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.[39m
+JSON report written to /logs/verifier/outcomes.vitest.json
+reward=1.0 fail_to_pass=38/38 pass_to_pass_failed=0/4096 patch=applied tamper=0

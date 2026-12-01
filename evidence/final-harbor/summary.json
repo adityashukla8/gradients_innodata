@@ -1,0 +1,517 @@
+{
+ "final": {
+  "click-abbreviated-long-options": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-accept-negative-numbers-as-values": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-bytesize-parameter-type-for-human": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-clirunner-shell-completion-helper": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-command-aliases": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-conditionally-required-options": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-config-file-option-populating": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-defaults-derived-from-another": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-duration-parameter-type": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-environment-file-as-envvar-source": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-group-before-subcommand-hook": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-limit-prompt-retry-attempts": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-multi-line-prompt-input": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-option-groups-in-help-output": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-recursive-help-page-export": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-registry-for-mapping-python-types-to": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "click-terminal-hyperlinks-in-style": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "zod-fromjsonschema-extension-hooks-for": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "zod-prettifyerror-options-grouping-union": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "zod-registry-fallback-chain-z-registry": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "zod-z-delimited-string-array-codec-with": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "zod-z-totypescript-render-a-schema-as-a": {
+   "nop": 0.0,
+   "oracle": 1.0
+  }
+ },
+ "all_trials": {
+  "click-abbreviated-long-options": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-accept-negative-numbers-as-values": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-bytesize-parameter-type-for-human": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-clirunner-shell-completion-helper": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-command-aliases": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-conditionally-required-options": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-config-file-option-populating": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-defaults-derived-from-another": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-duration-parameter-type": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-environment-file-as-envvar-source": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-group-before-subcommand-hook": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-limit-prompt-retry-attempts": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": null,
+     "exception": "VerifierTimeoutError"
+    },
+    {
+     "run": "3-rerun-click-limit-prompt-retry-attempts",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    },
+    {
+     "run": "3-rerun-click-limit-prompt-retry-attempts",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-multi-line-prompt-input": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-option-groups-in-help-output": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-recursive-help-page-export": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-registry-for-mapping-python-types-to": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "click-terminal-hyperlinks-in-style": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "zod-fromjsonschema-extension-hooks-for": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    },
+    {
+     "run": "4-rerun-zod-fromjsonschema-extension-hooks-for",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    },
+    {
+     "run": "4-rerun-zod-fromjsonschema-extension-hooks-for",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "zod-prettifyerror-options-grouping-union": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    },
+    {
+     "run": "2-rerun-zod-prettifyerror-options-grouping-union.frozen",
+     "reward": 0.0,
+     "exception": null
+    },
+    {
+     "run": "5-rerun-zod-prettifyerror-options-grouping-union",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    },
+    {
+     "run": "2-rerun-zod-prettifyerror-options-grouping-union.frozen",
+     "reward": 0.0,
+     "exception": null
+    },
+    {
+     "run": "5-rerun-zod-prettifyerror-options-grouping-union",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "zod-registry-fallback-chain-z-registry": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    },
+    {
+     "run": "6-rerun-zod-registry-fallback-chain-z-registry",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    },
+    {
+     "run": "6-rerun-zod-registry-fallback-chain-z-registry",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "zod-z-delimited-string-array-codec-with": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    },
+    {
+     "run": "7-rerun-zod-z-delimited-string-array-codec-with",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    },
+    {
+     "run": "7-rerun-zod-z-delimited-string-array-codec-with",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  },
+  "zod-z-totypescript-render-a-schema-as-a": {
+   "nop": [
+    {
+     "run": "1-full-run",
+     "reward": 0.0,
+     "exception": null
+    },
+    {
+     "run": "8-rerun-zod-z-totypescript-render-a-schema-as-a",
+     "reward": 0.0,
+     "exception": null
+    }
+   ],
+   "oracle": [
+    {
+     "run": "1-full-run",
+     "reward": 1.0,
+     "exception": null
+    },
+    {
+     "run": "8-rerun-zod-z-totypescript-render-a-schema-as-a",
+     "reward": 1.0,
+     "exception": null
+    }
+   ]
+  }
+ },
+ "tasks_passing": 22
+}

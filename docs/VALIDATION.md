@@ -12,6 +12,12 @@ Each check is listed with what it proves and where its raw output lives.
 | click-r1 | 9 | 2 | all 0.0 (18 trials) | all 1.0 (18 trials) | ALL PASS |
 | click-r2 | 8 | 1 | all 0.0 | all 1.0 | ALL PASS |
 | zod-r1 | 5 | 1 | all 0.0 | all 1.0 | ALL PASS |
+| **final, shipped `dataset/`** | **22** | 1 (+ re-runs) | **all 0.0** | **all 1.0** | **ALL PASS** |
+
+The final check ran on the shipped 22-task dataset on a shared, heavily loaded machine. Three trials
+needed attention, and each led to a factory fix listed in §7: a timing-sensitive upstream test, a verifier
+timeout during a CPU pause, and a container frozen by our own CPU governor. Every trial, including the
+failed ones, is kept in `evidence/final-harbor/` (`summary.json` lists all 58).
 
 Raw data:
 - `evidence/<run>/harbor/matrix.json`;

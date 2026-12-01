@@ -1,0 +1,51 @@
+{
+  "reward": 1.0,
+  "mode": "full",
+  "agent_patch": "applied",
+  "tamper_detected": [],
+  "fail_to_pass": {
+    "total": 34,
+    "passed": 34,
+    "outcomes": {
+      "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_false_writes_text_only": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_true_keeps_link": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_echo_to_non_tty_strips_link": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_help_layout_ignores_link_width": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_false": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_true": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_control_characters_rejected": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_through_cli_runner": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[\\x00]": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\n]": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\t]": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x07]": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x1b]8;;evil]": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x1f]": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x7f]": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_exact_output": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_non_string_text_is_converted": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_only_has_no_reset_code": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_no_styles": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_still_closes": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_url_with_query_and_unicode_preserved": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_bg_order": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_fg_and_bold_order": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_no_link_is_unchanged[kwargs1]": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_no_link_is_unchanged[kwargs2]": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_mixed_text_with_multiple_links": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_removes_bel_terminated_link": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_removes_link[kwargs0]": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_removes_link[kwargs1]": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_removes_link[kwargs2]": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_removes_link[kwargs3]": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_removes_link[kwargs4]": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_removes_link_with_params": "passed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_wrap_text_ignores_link_width": "passed"
+    }
+  },
+  "pass_to_pass": {
+    "total": 2435,
+    "failed_count": 0,
+    "failed": []
+  }
+}
