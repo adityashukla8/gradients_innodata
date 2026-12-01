@@ -46,6 +46,7 @@ change is kept only if it re-validates.
 |---|---|
 | click-r1 | 177 / 191 (92.7%) |
 | click-r2 | 177 / 192 (92.2%) |
+| zod-r1 | 100 / 109 (91.7%) |
 
 Survivors are mostly equivalent or boundary-equivalent mutants (for example `len(k) > len(p)` →
 `>=` where `startswith` already implies the boundary). Per-mutant records: `evidence/<run>/tasks/<task>/mutation.json`.
