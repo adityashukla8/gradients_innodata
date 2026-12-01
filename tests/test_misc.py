@@ -35,3 +35,13 @@ def test_profiles_load_and_protect_tests():
     z = load_profile(ROOT / "profiles" / "zod.toml")
     assert z.is_test_file("packages/zod/src/v4/classic/tests/a.test.ts")
     assert not z.is_test_file("packages/zod/src/v4/classic/schemas.ts")
+
+
+def test_every_test_file_is_protected_from_agent_patches(tmp_path):
+    import json
+    from taskforge.validate import write_tests_bundle
+    from fnmatch import fnmatch
+    z = load_profile(ROOT / "profiles" / "zod.toml")
+    cfg = json.loads((write_tests_bundle(tmp_path, z, {}, [], []) / "grading.json").read_text())
+    for path in ("packages/zod/src/v4/mini/tests/x.test.ts", "packages/zod/src/v4/classic/tests/y.test.ts"):
+        assert any(fnmatch(path, g) for g in cfg["protected_paths"]), path

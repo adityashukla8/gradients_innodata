@@ -125,7 +125,7 @@ def refresh_task(task_dir: Path, profile: Profile) -> None:
     (tests / "Dockerfile").write_text(render("verifier.Dockerfile", profile))
     (task_dir / "environment" / "Dockerfile").write_text(render("env.Dockerfile", profile))
     cfg = json.loads((tests / "grading.json").read_text())
-    cfg.update({"protected_paths": [f"{profile.test_dir}/*", *profile.protected_paths],
+    cfg.update({"protected_paths": [*profile.test_globs, *profile.protected_paths],
                 "tamper_patterns": profile.tamper_patterns,
                 "conftest_dirs": profile.conftest_dirs})
     (tests / "grading.json").write_text(json.dumps(cfg, indent=2) + "\n")

@@ -85,3 +85,26 @@ def evaluate(profile: Profile, root: Path, dataset: Path, models: list[str], out
     report = {"dataset": str(dataset), "models": models, "by_model": by_model, "results": results}
     write_json(out / "solve_eval.json", report)
     return report
+
+
+def relabel(dataset: Path, report: dict, weak: str, strong: str, profile) -> list[dict]:
+    """Rewrite each task's probe rewards and difficulty label from a blind-solve report."""
+    from .package import task_toml
+    changes = []
+    for task_dir in sorted(p.parent for p in dataset.glob("*/task.toml")):
+        res = {r["model"]: r for r in report["results"] if r["task"] == task_dir.name}
+        if weak not in res or strong not in res:
+            continue
+        data = tomllib.loads((task_dir / "task.toml").read_text())
+        meta = dict(data["metadata"])
+        for k in ("repo", "repo_name", "base_commit", "base_ref", "license", "language", "test_runner",
+                  "generator"):
+            meta.pop(k, None)
+        w, s = res[weak]["reward"], res[strong]["reward"]
+        label = "easy" if w == 1.0 else ("medium" if s == 1.0 else "hard-or-underspecified")
+        meta.update(probe_weak_model=weak, probe_weak_reward=w, probe_strong_model=strong,
+                    probe_strong_reward=s, difficulty=label)
+        meta["title"] = data.get("task", {}).get("description", task_dir.name)
+        (task_dir / "task.toml").write_text(task_toml(profile, task_dir.name, meta))
+        changes.append({"task": task_dir.name, "weak": w, "strong": s, "difficulty": label})
+    return changes

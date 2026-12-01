@@ -54,6 +54,11 @@ def cmd_solve(a):
     for r in rep["results"]:
         print(f"{r['task']:<48} {r['model']:<8} reward={r['reward']} f2p={r['f2p_passed']}/{r['f2p_total']}")
     print(json.dumps(rep["by_model"], indent=2))
+    if a.relabel:
+        from .solve import relabel
+        weak, strong = a.relabel.split(",")
+        for c in relabel(dataset, rep, weak, strong, load_profile(a.profile)):
+            print("relabel", c)
 
 
 def cmd_adversary(a):
@@ -124,6 +129,8 @@ def main(argv=None):
     s.add_argument("--models", default="haiku,sonnet,opus")
     s.add_argument("--workers", type=int, default=3)
     s.add_argument("--out", default=None)
+    s.add_argument("--relabel", default=None, metavar="WEAK,STRONG",
+                   help="rewrite difficulty labels in task.toml from these two models' results")
     s.set_defaults(fn=cmd_solve)
     ad = sub.add_parser("adversary", help="check that cheating strategies earn reward 0")
     ad.add_argument("dataset", help="a task dir or a dataset dir")
