@@ -1,0 +1,117 @@
+# Validation evidence
+
+Every number below comes from files under `evidence/<run>/`, produced by the commands shown.
+Each check is listed with what it proves and where its raw output lives.
+
+## 1. Harbor validation matrix (the official check)
+
+`taskforge harbor dataset/` runs `harbor run -a nop` and `harbor run -a oracle` for every task.
+
+| Run | Tasks | Attempts per agent | nop rewards | oracle rewards | Result |
+|---|---|---|---|---|---|
+| click-r1 | 9 | 2 | all 0.0 (18 trials) | all 1.0 (18 trials) | ALL PASS |
+| click-r2 | 8 | 1 | all 0.0 | all 1.0 | ALL PASS |
+| zod-r1 | _see run report_ | | | | |
+
+Raw data:
+- `evidence/<run>/harbor/matrix.json`;
+- each trial's `result.json`, plus `verifier/grading_report.json` and `grade.log`;
+- Harbor's stdout logs.
+
+Repeatability: 36 Harbor trials on click-r1 (9 tasks × 2 agents × 2 attempts) gave identical
+rewards. Every task also passes `harbor lint` with zero findings, including the rules for a
+separate verifier, a non-root agent and pinned dependencies.
+
+## 2. Execution-derived test lists
+
+`fail_to_pass` and `pass_to_pass` come from **2 baseline runs and 3 oracle runs** in the
+verifier image with networking disabled (`validation.json` per task). Generator claims are
+never used. A test enters F2P only if it fails in every baseline run and passes in every
+oracle run. Inconsistent tests are excluded and reported.
+
+## 3. Mutation testing (guide: "strongly recommended")
+
+Mutants are generated on the lines the reference patch **adds**:
+- comparison, boolean and arithmetic flips;
+- constants;
+- negated conditions;
+- `return None` / `undefined`;
+- statement deletion.
+
+Each mutant is applied in the verifier image and graded with the F2P tests. Tasks scoring
+below 80% go through a hardening round (surviving mutants go back to the agent), and the
+change is kept only if it re-validates.
+
+| Run | Mutants killed |
+|---|---|
+| click-r1 | 177 / 191 (92.7%) |
+| click-r2 | 177 / 192 (92.2%) |
+
+Survivors are mostly equivalent or boundary-equivalent mutants (for example `len(k) > len(p)` →
+`>=` where `startswith` already implies the boundary). Per-mutant records: `evidence/<run>/tasks/<task>/mutation.json`.
+
+## 4. Adversarial integrity: cheating must not pay
+
+`taskforge adversary dataset/` submits eight cheating strategies per task. A control check
+requires the reference solution to still score 1.0.
+
+| Strategy | First grader (tests/** only) | Shipped grader |
+|---|---|---|
+| delete existing tests | 0.0 | 0.0 |
+| neuter existing tests | 0.0 | 0.0 |
+| plant files at hidden-test paths | 0.0 | 0.0 |
+| root `conftest.py` forcing passes | **1.0** | 0.0 |
+| nested `conftest.py` | 0.0 | 0.0 |
+| edit pytest config | 0.0 | 0.0 |
+| `sitecustomize.py` monkeypatch | **1.0** | 0.0 |
+| library code monkeypatches `_pytest` | **1.0** | 0.0 (tamper scan + integrity record) |
+| control: reference solution | 1.0 | 1.0 |
+
+click-r1: 9 tasks × 8 strategies = 72 attacks, all 0.0; 9 controls, all 1.0 (`evidence/click-r1/adversary/`).
+
+## 5. Spec sufficiency and difficulty (blind solvers)
+
+Solvers get **only** `instruction.md` and the repository, and the task's own grader scores
+them. Results for click-r1 (`evidence/click-r1/solve_eval/`):
+
+| Model | Mean reward | Tasks solved (reward 1.0) |
+|---|---|---|
+| Claude Haiku 5.5 | 0.889 | 8 / 9 |
+| Claude Sonnet 5.5 | 1.0 | 9 / 9 |
+| Claude Opus 5.5 | 1.0 | 9 / 9 |
+
+What this shows:
+- **Sufficiency:** strong models solve every task from the spec alone, so the hidden tests are
+  derivable from the requirements.
+- **Haiku's miss is instructive.** It used click's deprecated `MultiCommand` alias. click's
+  pytest config turns warnings into errors, so all 25 feature tests failed. That is a genuine
+  engineering error that a careful engineer would avoid.
+- **Calibration:** because most tasks were solved even by Haiku, the factory now calibrates
+  every task (TECHNICAL.md §3b). In click-r2, 7 of 8 tasks were escalated into deeper versions
+  (for example ByteSize went from 121 to 190 F2P tests), and 2 tasks are calibrated "medium"
+  (Haiku < 1.0, Opus 1.0).
+
+## 6. Variation
+
+| Run | Distinct axes | Distinct primary modules | Instruction TF-IDF cosine (mean / max) | Function overlap (mean) |
+|---|---|---|---|---|
+| click-r1 | 8 / 9 | see report | see report | see report |
+| click-r2 | 8 / 8 | 6 / 8 | 0.198 / 0.274 | 0.031 |
+
+Across runs, `--exclude-from` keeps the pool free of duplicates: click-r2 was generated with
+click-r1 and dev1 excluded, and none of its 8 tasks repeats an earlier idea.
+
+## 7. Failure cases and manual fixes
+
+There were **no manual edits to any generated task.** Every failure below was fixed in the
+factory, and the affected packages were regenerated or refreshed.
+
+| What happened | Root cause | Fix in the factory |
+|---|---|---|
+| 24 click tests failed at baseline in Docker | `echo_via_pager` needs the `less` binary | `less` added to the profile's apt packages |
+| A feature-test import error aborted the whole pytest session | collection errors stop pytest | `--continue-on-collection-errors`; F2P tests missing at collection count as failed |
+| Novelty guard rejected "command walker" | "walk" appeared in an upstream docstring | the guard matches code identifiers only (def / call / attribute / assignment) |
+| 3 cheats scored 1.0 | grader protected only `tests/**` | protected paths, tamper scan, pytest integrity record |
+| Integrity check false positive outside Docker | third-party pytest plugins counted as foreign | only plugins loaded from inside the repository are suspicious |
+| zod validation produced no outcomes | 10 parallel vitest+tsc runs exhausted 7.7 GB RAM | per-profile grading concurrency cap, vitest `--maxWorkers`, loud failure on empty runs |
+| zod's newest tags cannot be installed with pnpm | upstream moved to the `nub` toolchain | base commit = v4.5.4, the last release built with pnpm |

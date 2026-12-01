@@ -50,6 +50,7 @@ class RepoManager:
         if dest.exists():
             self.remove_worktree(dest)
         dest.parent.mkdir(parents=True, exist_ok=True)
+        sh(["git", "worktree", "prune"], cwd=self.mirror, check=False)  # drop stale registrations
         sh(["git", "worktree", "add", "-q", "--detach", str(dest), self.p.base_commit],
            cwd=self.mirror)
         # keep tool-local files out of diffs
