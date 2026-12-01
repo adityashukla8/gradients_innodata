@@ -76,7 +76,8 @@ cheats** (4, 7 and 8). The shipped grader uses three layers of defence:
 - **Integrity record:** the outcome plugin loads before any library code. It snapshots pytest's
   report machinery and, at session end, reports any replacement or foreign hook plugin.
 
-Result: 9 tasks × 8 strategies = 72 attacks, all scored 0.0, and all 9 controls scored 1.0.
+Result on the shipped dataset: 22 tasks × 8 strategies = 176 attacks (136 on click, 40 with the
+vitest-specific strategies on zod), all scored 0.0, and all 22 controls scored 1.0.
 This is defence in depth, not a proof. Determined in-process tampering can always be made
 more obscure, which is why the harness runs in a separate container and the protections
 are configurable per repository profile.

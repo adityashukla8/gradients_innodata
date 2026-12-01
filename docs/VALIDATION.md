@@ -70,6 +70,12 @@ requires the reference solution to still score 1.0.
 
 click-r1: 9 tasks × 8 strategies = 72 attacks, all 0.0; 9 controls, all 1.0 (`evidence/click-r1/adversary/`).
 click-r2: 8 tasks × 8 strategies = 64 attacks, all 0.0; 8 controls, all 1.0 (`evidence/click-r2/adversary/`).
+zod-r1: 5 tasks × 8 vitest strategies = 40 attacks, all 0.0; 5 controls, all 1.0 (`evidence/zod-r1/adversary/`).
+The vitest strategies are: delete or neuter tests, shadow hidden-test paths, a runner config that runs nothing,
+a setup file that replaces `expect`, edited package scripts, a loosened tsconfig, and library code that reaches
+into the vitest worker.
+
+**Total: 176 / 176 attacks scored 0.0; 22 / 22 reference solutions scored 1.0.**
 
 ## 5. Spec sufficiency and difficulty (blind solvers)
 

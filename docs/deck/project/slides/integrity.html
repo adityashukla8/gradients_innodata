@@ -13,8 +13,8 @@
 <tr><td>Control: reference solution</td><td>1.0</td><td>1.0</td></tr>
 </table>
 <div class="col rise" style="--i:1; flex:1">
-<div class="card"><p class="num">136/136</p><p class="label">attacks on 17 click tasks scored 0.0, and all 17 reference solutions scored 1.0</p></div>
-<p style="font-size:26px">Defense in depth: protected paths, a tamper scan of the applied change, and an integrity record written by a plugin that loads before any library code. zod has its own 8 vitest strategies.</p>
+<div class="card"><p class="num">176/176</p><p class="label">attacks on all 22 tasks scored 0.0 (136 on click, 40 on zod), and all 22 reference solutions scored 1.0</p></div>
+<p style="font-size:26px">Defense in depth: protected paths, a tamper scan of the applied change, and an integrity record written by a plugin that loads before any library code. zod gets 8 vitest-specific cheats: setup files, runner config, package scripts, tsconfig, reaching into the vitest worker.</p>
 </div>
 </div>
 <aside>A grader in the SWE-bench style protects only the tests directory. We wrote eight cheats an agent could try and ran them against every task. Three of them scored a perfect 1.0 without implementing anything. The shipped grader closes all three. This is the evidence for “test suite integrity” in the judging criteria.</aside>
