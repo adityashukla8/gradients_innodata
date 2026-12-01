@@ -3,7 +3,8 @@
 Every INTERVAL seconds: measure total CPU use, subtract this project's own use,
 and give this project's processes and containers the cores left after
 capping the whole machine at 75%. When fewer than one core is left,
-our processes are paused (SIGSTOP / docker pause) until other work finishes. Our processes = descendants of any process whose
+our processes are paused (SIGSTOP) and running containers throttled to 0.5 core
+until other work finishes. Our processes = descendants of any process whose
 command line contains 'taskforge' or 'finish_zod'; our containers = names
 starting with 'tf-grade-' or containing 'zod-' / 'click-'.
 """
@@ -75,8 +76,10 @@ def set_paused(pids, cids, paused):
             os.kill(p, sig)
         except OSError:
             pass
+    # Never freeze running containers: Harbor execs into them (artifact collection) and frozen
+    # tests overrun their per-test timeouts. Throttle them to half a core instead.
     for c in cids:
-        subprocess.run(["docker", "pause" if paused else "unpause", c], capture_output=True)
+        subprocess.run(["docker", "update", "--cpus", "0.5" if paused else "0", c], capture_output=True)
 
 
 def main():
