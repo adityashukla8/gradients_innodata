@@ -11,7 +11,7 @@ Each check is listed with what it proves and where its raw output lives.
 |---|---|---|---|---|---|
 | click-r1 | 9 | 2 | all 0.0 (18 trials) | all 1.0 (18 trials) | ALL PASS |
 | click-r2 | 8 | 1 | all 0.0 | all 1.0 | ALL PASS |
-| zod-r1 | _see run report_ | | | | |
+| zod-r1 | 5 | 1 | all 0.0 | all 1.0 | ALL PASS |
 
 Raw data:
 - `evidence/<run>/harbor/matrix.json`;
@@ -91,6 +91,17 @@ What this shows:
   every task (TECHNICAL.md §3b). In click-r2, 7 of 8 tasks were escalated into deeper versions
   (for example ByteSize went from 121 to 190 F2P tests), and 2 tasks are calibrated "medium"
   (Haiku < 1.0, Opus 1.0).
+
+Results for zod-r1 (`evidence/zod-r1/solve_eval/`), after the protected-path fix:
+
+| Model | Mean reward | Tasks solved (reward 1.0) |
+|---|---|---|
+| Claude Haiku 5.5 | 1.0 | 5 / 5 |
+| Claude Sonnet 5.5 | 0.998 | 4 / 5 (83/84 on `z.toTypeScript`) |
+| Claude Opus 5.5 | 1.0 | 5 / 5 |
+
+All five zod tasks are labelled "easy": current frontier models solve typical zod feature
+work from the spec alone. The labels state that plainly instead of inflating difficulty.
 
 ## 6. Variation
 
