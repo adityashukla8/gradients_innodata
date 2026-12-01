@@ -186,13 +186,14 @@ def check_task(profile: Profile, repo: RepoManager, image: VerifierImage, task_d
             sh(["git", "clean", "-fdq"], cwd=wt)
             apply(wt)
             patch = diff(wt, profile.base_commit)
-            r = image.grade(task_dir / "tests", patch)
+            r = image.grade(task_dir / "tests", patch, out_dir=work / "logs" / task_dir.name / name)
             results[name] = {"reward": r.get("reward"), "tamper": r.get("tamper_detected"),
                              "patch_status": r.get("agent_patch")}
             log(f"{task_dir.name} {name}: reward={r.get('reward')}", stage="adversary")
         # control: the reference solution must still score 1.0
         sh(["git", "reset", "-q", "--hard", profile.base_commit], cwd=wt)
-        r = image.grade(task_dir / "tests", (task_dir / "solution" / "solution.patch").read_text())
+        r = image.grade(task_dir / "tests", (task_dir / "solution" / "solution.patch").read_text(),
+                        out_dir=work / "logs" / task_dir.name / "control")
         results["control:reference-solution"] = {"reward": r.get("reward")}
     finally:
         repo.remove_worktree(wt)
