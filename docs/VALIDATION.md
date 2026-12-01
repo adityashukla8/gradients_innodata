@@ -116,3 +116,4 @@ factory, and the affected packages were regenerated or refreshed.
 | Integrity check false positive outside Docker | third-party pytest plugins counted as foreign | only plugins loaded from inside the repository are suspicious |
 | zod validation produced no outcomes | 10 parallel vitest+tsc runs exhausted 7.7 GB RAM | per-profile grading concurrency cap, vitest `--maxWorkers`, loud failure on empty runs |
 | zod's newest tags cannot be installed with pnpm | upstream moved to the `nub` toolchain | base commit = v4.5.4, the last release built with pnpm |
+| A zod blind solver scored 0.0 although it passed 41/41 feature tests and every regression test | Protected paths were derived from one test directory. The solver's own test file in another directory was applied, and its `vitest` import tripped the tamper scan | Protection now covers every file matching the profile's test globs. Packages were refreshed, solvers re-run, and labels rewritten (`solve --relabel`) |
