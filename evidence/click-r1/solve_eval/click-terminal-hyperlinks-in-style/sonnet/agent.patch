@@ -1,0 +1,69 @@
+diff --git a/src/click/_compat.py b/src/click/_compat.py
+index 8507a50..e347300 100644
+--- a/src/click/_compat.py
++++ b/src/click/_compat.py
+@@ -16,7 +16,10 @@ WIN = sys.platform.startswith("win")
+ # intermediate bytes (0x20-0x2F), then a final byte (0x40-0x7E). Broader than the
+ # SGR codes Click emits, so foreign sequences (colon-delimited true-color, mouse
+ # reporting) are stripped too.
+-_ansi_re = re.compile(r"\033\[[0-?]*[ -/]*[@-~]")
++_ansi_re = re.compile(
++    r"\033\[[0-?]*[ -/]*[@-~]"
++    r"|\033\]8;[^;\x07\x1b]*;[^\x07\x1b]*(?:\033\\|\x07)"
++)
+ 
+ 
+ def _make_text_stream(
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..2e5f15c 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -651,6 +651,7 @@ def style(
+     reverse: bool | None = None,
+     strikethrough: bool | None = None,
+     reset: bool = True,
++    link: str | None = None,
+ ) -> str:
+     """Styles a text with ANSI styles and returns the new string.  By
+     default the styling is self contained which means that at the end
+@@ -712,6 +713,11 @@ def style(
+     :param reset: by default a reset-all code is added at the end of the
+                   string which means that styles do not carry over.  This
+                   can be disabled to compose styles.
++    :param link: if provided, wrap the text in an OSC 8 terminal hyperlink
++        to this URL.
++
++    .. versionchanged:: 8.6.0
++        Added the ``link`` parameter.
+ 
+     .. versionchanged:: 8.5.0
+         All invalid color values raise :exc:`ValueError`. 256-color index
+@@ -735,8 +741,14 @@ def style(
+     if not isinstance(text, str):
+         text = str(text)
+ 
++    if link and any(ord(c) < 32 or ord(c) == 127 for c in link):
++        raise ValueError("Invalid hyperlink URL.")
++
+     bits = []
+ 
++    if link:
++        bits.append(f"\033]8;;{link}\033\\")
++
+     if fg is not None:
+         bits.append(f"\033[{_interpret_color(fg)}m")
+ 
+@@ -759,9 +771,12 @@ def style(
+         bits.append(f"\033[{7 if reverse else 27}m")
+     if strikethrough is not None:
+         bits.append(f"\033[{9 if strikethrough else 29}m")
++    has_style = len(bits) > (1 if link else 0)
+     bits.append(text)
+-    if reset:
++    if reset and (has_style or not link):
+         bits.append(_ansi_reset_all)
++    if link:
++        bits.append("\033]8;;\033\\")
+     return "".join(bits)
+ 
+ 

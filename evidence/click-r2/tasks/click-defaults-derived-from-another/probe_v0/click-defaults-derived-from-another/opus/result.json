@@ -1,0 +1,12 @@
+{
+  "task": "click-defaults-derived-from-another",
+  "model": "opus",
+  "reward": 1.0,
+  "f2p_passed": 70,
+  "f2p_total": 70,
+  "p2p_failed": 0,
+  "missed_tests": [],
+  "cost_usd": 1.247,
+  "turns": 38,
+  "patch_lines": 313
+}

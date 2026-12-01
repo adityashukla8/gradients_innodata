@@ -1,0 +1,446 @@
+{
+  "tasks": [
+    {
+      "id": "click-accept-negative-numbers-as-values",
+      "axis": "behaviour-change",
+      "primary_module": "src/click/parser.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/core.py",
+        "src/click/parser.py",
+        "src/click/shell_completion.py"
+      ],
+      "functions": [
+        "Command",
+        "Context",
+        "Copyright",
+        "_OptionParser",
+        "_is_incomplete_argument",
+        "_is_negative_number",
+        "_looks_like_option",
+        "_negative_number_error",
+        "_process_args_for_args",
+        "_start_of_option",
+        "from"
+      ],
+      "added": 132,
+      "removed": 6
+    },
+    {
+      "id": "click-bytesize-parameter-type-for-human",
+      "axis": "value-types",
+      "primary_module": "src/click/types.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/__init__.py",
+        "src/click/core.py",
+        "src/click/types.py"
+      ],
+      "functions": [
+        "ByteSize",
+        "ByteSizeInfoDict",
+        "FileInfoDict",
+        "Option",
+        "UUIDParameterType",
+        "__init__",
+        "__repr__",
+        "_convert_bound",
+        "_describe_range",
+        "_multiplier",
+        "_parse",
+        "convert",
+        "from",
+        "get_metavar",
+        "import",
+        "shell_complete",
+        "to_info_dict"
+      ],
+      "added": 305,
+      "removed": 1
+    },
+    {
+      "id": "click-clirunner-shell-completion-helper",
+      "axis": "developer-tooling",
+      "primary_module": "src/click/testing.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/testing.py"
+      ],
+      "functions": [
+        "CliRunner",
+        "complete",
+        "if"
+      ],
+      "added": 210,
+      "removed": 0
+    },
+    {
+      "id": "click-command-aliases",
+      "axis": "presentation",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/core.py"
+      ],
+      "functions": [
+        "Command",
+        "Group",
+        "__repr__",
+        "_check_alias_conflicts",
+        "_complete_visible_commands",
+        "_drop_aliases",
+        "_get_command_aliases",
+        "_live_alias",
+        "_register_aliases",
+        "to_info_dict"
+      ],
+      "added": 185,
+      "removed": 8
+    },
+    {
+      "id": "click-config-file-option-populating",
+      "axis": "configuration",
+      "primary_module": "src/click/decorators.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/__init__.py",
+        "src/click/decorators.py"
+      ],
+      "functions": [
+        "_load_config_file",
+        "_merge_default_maps",
+        "_prepare_config",
+        "callback",
+        "config_option",
+        "from",
+        "help_option",
+        "load_one"
+      ],
+      "added": 317,
+      "removed": 0
+    },
+    {
+      "id": "click-defaults-derived-from-another",
+      "axis": "cross-constraints",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/core.py"
+      ],
+      "functions": [
+        "Argument",
+        "Command",
+        "Context",
+        "Option",
+        "Parameter",
+        "_check_default_from",
+        "_default_from_hint",
+        "_derived_default",
+        "_derives_default",
+        "_find_default_from_source",
+        "_order_by_default_from",
+        "iter_params_for_processing",
+        "visit"
+      ],
+      "added": 267,
+      "removed": 6
+    },
+    {
+      "id": "click-multi-line-prompt-input",
+      "axis": "io-interaction",
+      "primary_module": "src/click/termui.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/core.py",
+        "src/click/termui.py"
+      ],
+      "functions": [
+        "Option",
+        "Parameter",
+        "_build_prompt",
+        "_first_line_preview",
+        "_format_default",
+        "_format_multiline_default",
+        "_split_default_map_string",
+        "_split_multiline_value",
+        "from",
+        "prompt",
+        "read_value",
+        "resolve_envvar_value",
+        "value_is_missing"
+      ],
+      "added": 159,
+      "removed": 7
+    },
+    {
+      "id": "click-registry-for-mapping-python-types-to",
+      "axis": "extension-hooks",
+      "primary_module": "src/click/types.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/__init__.py",
+        "src/click/types.py"
+      ],
+      "functions": [
+        "Tuple",
+        "_convert_tuple_annotation",
+        "_guess_type",
+        "_lookup_registered_type",
+        "cli",
+        "convert_type",
+        "from",
+        "get_registered_type",
+        "register_type",
+        "unregister_type"
+      ],
+      "added": 232,
+      "removed": 4
+    }
+  ],
+  "distinct_axes": 8,
+  "distinct_primary_modules": 6,
+  "pairs": [
+    {
+      "a": "click-accept-negative-numbers-as-values",
+      "b": "click-bytesize-parameter-type-for-human",
+      "instruction_cosine": 0.226,
+      "file_jaccard": 0.2,
+      "function_jaccard": 0.037,
+      "test_api_jaccard": 0.246
+    },
+    {
+      "a": "click-accept-negative-numbers-as-values",
+      "b": "click-clirunner-shell-completion-helper",
+      "instruction_cosine": 0.191,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.165
+    },
+    {
+      "a": "click-accept-negative-numbers-as-values",
+      "b": "click-command-aliases",
+      "instruction_cosine": 0.225,
+      "file_jaccard": 0.333,
+      "function_jaccard": 0.05,
+      "test_api_jaccard": 0.188
+    },
+    {
+      "a": "click-accept-negative-numbers-as-values",
+      "b": "click-config-file-option-populating",
+      "instruction_cosine": 0.214,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.056,
+      "test_api_jaccard": 0.112
+    },
+    {
+      "a": "click-accept-negative-numbers-as-values",
+      "b": "click-defaults-derived-from-another",
+      "instruction_cosine": 0.256,
+      "file_jaccard": 0.333,
+      "function_jaccard": 0.091,
+      "test_api_jaccard": 0.183
+    },
+    {
+      "a": "click-accept-negative-numbers-as-values",
+      "b": "click-multi-line-prompt-input",
+      "instruction_cosine": 0.206,
+      "file_jaccard": 0.25,
+      "function_jaccard": 0.043,
+      "test_api_jaccard": 0.1
+    },
+    {
+      "a": "click-accept-negative-numbers-as-values",
+      "b": "click-registry-for-mapping-python-types-to",
+      "instruction_cosine": 0.192,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.05,
+      "test_api_jaccard": 0.141
+    },
+    {
+      "a": "click-bytesize-parameter-type-for-human",
+      "b": "click-clirunner-shell-completion-helper",
+      "instruction_cosine": 0.187,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.157
+    },
+    {
+      "a": "click-bytesize-parameter-type-for-human",
+      "b": "click-command-aliases",
+      "instruction_cosine": 0.158,
+      "file_jaccard": 0.333,
+      "function_jaccard": 0.08,
+      "test_api_jaccard": 0.195
+    },
+    {
+      "a": "click-bytesize-parameter-type-for-human",
+      "b": "click-config-file-option-populating",
+      "instruction_cosine": 0.198,
+      "file_jaccard": 0.25,
+      "function_jaccard": 0.042,
+      "test_api_jaccard": 0.067
+    },
+    {
+      "a": "click-bytesize-parameter-type-for-human",
+      "b": "click-defaults-derived-from-another",
+      "instruction_cosine": 0.181,
+      "file_jaccard": 0.333,
+      "function_jaccard": 0.034,
+      "test_api_jaccard": 0.191
+    },
+    {
+      "a": "click-bytesize-parameter-type-for-human",
+      "b": "click-multi-line-prompt-input",
+      "instruction_cosine": 0.172,
+      "file_jaccard": 0.25,
+      "function_jaccard": 0.071,
+      "test_api_jaccard": 0.088
+    },
+    {
+      "a": "click-bytesize-parameter-type-for-human",
+      "b": "click-registry-for-mapping-python-types-to",
+      "instruction_cosine": 0.191,
+      "file_jaccard": 0.667,
+      "function_jaccard": 0.038,
+      "test_api_jaccard": 0.214
+    },
+    {
+      "a": "click-clirunner-shell-completion-helper",
+      "b": "click-command-aliases",
+      "instruction_cosine": 0.172,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.187
+    },
+    {
+      "a": "click-clirunner-shell-completion-helper",
+      "b": "click-config-file-option-populating",
+      "instruction_cosine": 0.199,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.149
+    },
+    {
+      "a": "click-clirunner-shell-completion-helper",
+      "b": "click-defaults-derived-from-another",
+      "instruction_cosine": 0.189,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.208
+    },
+    {
+      "a": "click-clirunner-shell-completion-helper",
+      "b": "click-multi-line-prompt-input",
+      "instruction_cosine": 0.157,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.16
+    },
+    {
+      "a": "click-clirunner-shell-completion-helper",
+      "b": "click-registry-for-mapping-python-types-to",
+      "instruction_cosine": 0.147,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.142
+    },
+    {
+      "a": "click-command-aliases",
+      "b": "click-config-file-option-populating",
+      "instruction_cosine": 0.229,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.132
+    },
+    {
+      "a": "click-command-aliases",
+      "b": "click-defaults-derived-from-another",
+      "instruction_cosine": 0.215,
+      "file_jaccard": 1.0,
+      "function_jaccard": 0.045,
+      "test_api_jaccard": 0.141
+    },
+    {
+      "a": "click-command-aliases",
+      "b": "click-multi-line-prompt-input",
+      "instruction_cosine": 0.146,
+      "file_jaccard": 0.5,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.14
+    },
+    {
+      "a": "click-command-aliases",
+      "b": "click-registry-for-mapping-python-types-to",
+      "instruction_cosine": 0.204,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.135
+    },
+    {
+      "a": "click-config-file-option-populating",
+      "b": "click-defaults-derived-from-another",
+      "instruction_cosine": 0.274,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.16
+    },
+    {
+      "a": "click-config-file-option-populating",
+      "b": "click-multi-line-prompt-input",
+      "instruction_cosine": 0.176,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.05,
+      "test_api_jaccard": 0.133
+    },
+    {
+      "a": "click-config-file-option-populating",
+      "b": "click-registry-for-mapping-python-types-to",
+      "instruction_cosine": 0.182,
+      "file_jaccard": 0.333,
+      "function_jaccard": 0.059,
+      "test_api_jaccard": 0.066
+    },
+    {
+      "a": "click-defaults-derived-from-another",
+      "b": "click-multi-line-prompt-input",
+      "instruction_cosine": 0.27,
+      "file_jaccard": 0.5,
+      "function_jaccard": 0.083,
+      "test_api_jaccard": 0.192
+    },
+    {
+      "a": "click-defaults-derived-from-another",
+      "b": "click-registry-for-mapping-python-types-to",
+      "instruction_cosine": 0.223,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.173
+    },
+    {
+      "a": "click-multi-line-prompt-input",
+      "b": "click-registry-for-mapping-python-types-to",
+      "instruction_cosine": 0.176,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.045,
+      "test_api_jaccard": 0.113
+    }
+  ],
+  "summary": {
+    "instruction_cosine": {
+      "mean": 0.198,
+      "max": 0.274
+    },
+    "file_jaccard": {
+      "mean": 0.189,
+      "max": 1.0
+    },
+    "function_jaccard": {
+      "mean": 0.031,
+      "max": 0.091
+    },
+    "test_api_jaccard": {
+      "mean": 0.153,
+      "max": 0.246
+    }
+  }
+}

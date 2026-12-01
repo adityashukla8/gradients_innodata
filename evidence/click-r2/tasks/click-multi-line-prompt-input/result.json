@@ -1,0 +1,170 @@
+{
+  "task_id": "click-multi-line-prompt-input",
+  "candidate": {
+    "title": "Multi-line prompt input",
+    "axis": "io-interaction",
+    "change_type": "new-feature",
+    "primary_module": "src/click/termui.py",
+    "other_modules": [
+      "src/click/core.py"
+    ],
+    "summary": "Add `multiline: bool = False` to `click.prompt` and Option. When it is on, the prompt reads lines until an empty line or EOF, joins them with `\\n`, then runs the usual type conversion, confirmation and default handling on the joined text.",
+    "user_story": "Commit-message-like inputs, descriptions or pasted PEM blocks can't be entered with a single-line prompt, and opening an editor is too heavy for scripts and CI.",
+    "public_api": [
+      "click.prompt(multiline=...)",
+      "Option.multiline",
+      "click.option(multiline=...)"
+    ],
+    "behaviours": [
+      "With input `'line1\\nline2\\n\\n'`, `prompt('Desc', multiline=True)` returns `'line1\\nline2'`. The prompt text, `Desc (end with an empty line): `, is shown once, and continuation lines show no prompt.",
+      "EOF after at least one line ends input normally. EOF before any line raises Abort, the same as a single-line prompt.",
+      "An immediate empty line with a default returns the default. Without a default, the prompt repeats, the same as an empty single-line answer.",
+      "Type conversion applies to the joined text. On a conversion error, the error is shown and the whole multi-line prompt starts again.",
+      "`multiline=True` combined with `hide_input=True` raises TypeError (`\"'multiline' cannot be used with 'hide_input'.\"`), both in prompt and at Option declaration.",
+      "With confirmation_prompt, the repeat is also read in multiline mode and compared as joined text.",
+      "As an Option, `prompt=True, multiline=True` uses this flow, and CliRunner echoes the input lines as it does for normal prompts."
+    ],
+    "interactions": "Builds on prompt's prompt_func/visible_prompt_func loop, Abort-on-EOF handling, confirmation flow, Option.prompt_for_value and CliRunner input echoing.",
+    "difficulty": "medium",
+    "cid": "c14",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "multiline"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_multi_line_prompt_input.py",
+    "task_id": "click-multi-line-prompt-input"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "v0-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 32,
+        "pass_to_pass": 2435,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\ntests/test_multi_line_prompt_input.py::test_multiline_defaults_to_false"
+      ]
+    },
+    {
+      "stage": "v1-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 75,
+        "pass_to_pass": 2439,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\ntests/test_multi_line_prompt_input.py::test_default_map_without_multiline_still_whitespace_split\ntests/test_multi_line_prompt_input.py::test_envvar_multiple_without_multiline_still_whitespace_split\ntests/test_multi_line_prompt_input.py::test_multiline_defaults_to_false\ntests/test_multi_line_prompt_input.py::test_multiple_without_multiline_unchanged\ntests/test_multi_line_prompt_input.py::test_single_line_prompt_default_preview_unchanged"
+      ]
+    },
+    {
+      "stage": "v1-harden-validate",
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 80,
+        "pass_to_pass": 2439,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\ntests/test_multi_line_prompt_input.py::test_default_map_without_multiline_still_whitespace_split\ntests/test_multi_line_prompt_input.py::test_envvar_multiple_without_multiline_still_whitespace_split\ntests/test_multi_line_prompt_input.py::test_multiline_defaults_to_false\ntests/test_multi_line_prompt_input.py::test_multiple_without_multiline_unchanged\ntests/test_multi_line_prompt_input.py::test_single_line_prompt_default_preview_unchanged"
+      ]
+    }
+  ],
+  "implement_summary": "I added `multiline` to `click.prompt` and `click.Option`. The full test suite passes (2467 passed, 24 skipped, 1 xfailed). With the source changes set aside, 32 of the 33 new tests fail. The one that still passes checks that `multiline` is off by default, so it's meant to pass on the old code too. The changes are restored and the temporary stash entry is dropped. No linters or type checker are installed in `.venv`, so those weren't run; I only checked that the test file's lines stay within 88 characters.\n\n## Public interface\n- `click.prompt(text, default=None, hide_input=False, confirmation_prompt=False, type=None, value_proc=None, prompt_suffix=\": \", show_default=True, err=False, show_choices=True, multiline: bool = False)`. The new parameter is the last keyword, and both typing overloads have it too.\n- `click.Option(..., hide_input=False, multiline: bool = False, is_flag=None, ...)`, with a public `Option.multiline: bool` attribute. `click.option(..., multiline=True)` passes it through, and `prompt_for_value` hands it to `prompt()`.\n- `multiline` is not added to `to_info_dict()`, the same as `hide_input`.\n- Docstrings carry `.. versionchanged:: 8.6.0`, and `CHANGES.md` has a new `## Unreleased` entry.\n\n## Behaviour rules\n1. **Prompt text:** the hint `\" (end with an empty line)\"` goes in front of `prompt_suffix`, so it comes after any choices or default:\n   - `Desc (end with an empty line): `\n   - `Desc [x] (end with an empty line): `\n   - `Desc (a, b) (end with an empty line): `\n   - with `prompt_suffix=\"> \"`: `Desc (end with an empty line)> `\n\n   The prompt is shown once. Continuation lines are read with an empty prompt, and `CliRunner` echoes each one.\n2. **End of input:** lines are read until an exactly empty line, then joined with `\"\\n\"`. A line of only spaces is kept as content. Lines after the empty line are left for the next read.\n3. **EOF:** EOF after at least one line ends the input normally. EOF on the first line raises `Abort`. Ctrl+C at any point raises `Abort`.\n4. **Empty first line:** returns the default if there is one; otherwise the prompt repeats.\n5. **Type conversion:** `type` or `value_proc` runs on the joined text. If conversion fails, it prints `Error: \u2026` and the whole multi-line prompt starts again.\n6. **Confirmation:** the repeat is read in multiline mode, with the hint added (`Repeat for confirmation (end with an empty line): `), and compared as joined text. On a mismatch it prints `Error: The two entered values do not match.` and starts again.\n7. **With `hide_input`:** raises `TypeError(\"'multiline' cannot be used with 'hide_input'.\")` from `prompt()`, and from `Option` when it is declared (including `password_option(multiline=True)`). For `Option` the check is in `_validate`, like the other declaration checks, so it is skipped under `python -O`.\n8. **Default off:** with `multiline=False`, behaviour is unchanged.\n\n**Design choice:** if a default is used and confirmation is on, you have to type the default again at the confirmation prompt. Single-line prompts already work this way, so I kept multiline the same instead of changing it.\n\n## Exact strings the tests assert\n- `\" (end with an empty line)\"` inside the full prompts listed in rule 1\n- `Repeat for confirmation (end with an empty line): ` and `Again (end with an empty line): ` (custom confirmation text)\n- `'multiline' cannot be used with 'hide_input'.`\n- Existing messages: `Error: '1\\n2' is not a valid integer.`, `Error: 'x' is not a valid integer.`, `Error: The two entered values do not match.`, `Aborted!`\n\nThe tests are in `tests/test_multi_line_prompt_input.py`. The only other files changed are `src/click/termui.py`, `src/click/core.py` and `CHANGES.md`.",
+  "mutation": {
+    "total": 24,
+    "killed": 21,
+    "score": 0.875
+  },
+  "mutation_initial": {
+    "total": 24,
+    "killed": 18,
+    "score": 0.75
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 22,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "Multi-line prompts are a long-standing request for click. Making prompted `multiple` options work, which currently fail with 'Value must be an iterable.', is a real gap. Splitting envvar and default_map values on line breaks is a reasonable extension of the same idea. The scope is large but holds together."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 80,
+    "pass_to_pass": 2439,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_multi_line_prompt_input.py"
+  ],
+  "new_test_files": [
+    "tests/test_multi_line_prompt_input.py"
+  ],
+  "calibration": {
+    "probe_weak_model": "haiku",
+    "probe_weak_reward": 1.0,
+    "probe_strong_model": "opus",
+    "probe_strong_reward": 1.0,
+    "difficulty": "easy",
+    "spec_sufficiency": "sufficient",
+    "history": [
+      {
+        "stage": "v0-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "32/32"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "32/32"
+        }
+      },
+      {
+        "stage": "v1-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "80/80"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "80/80"
+        }
+      }
+    ]
+  },
+  "seconds": 1387
+}

@@ -1,0 +1,15 @@
+{
+  "task": "click-clirunner-shell-completion-helper",
+  "model": "haiku",
+  "reward": 0.979381,
+  "f2p_passed": 95,
+  "f2p_total": 97,
+  "p2p_failed": 0,
+  "missed_tests": [
+    "tests/test_clirunner_shell_completion.py::test_custom_completion_class_registered_under_other_name",
+    "tests/test_clirunner_shell_completion.py::test_custom_completion_class_via_add_completion_class"
+  ],
+  "cost_usd": 0.045,
+  "turns": 24,
+  "patch_lines": 383
+}

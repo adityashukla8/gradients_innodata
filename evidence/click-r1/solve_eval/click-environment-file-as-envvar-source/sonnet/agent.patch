@@ -1,0 +1,161 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..d6aff97 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -46,6 +46,7 @@ from .utils import _make_default_short_help
+ from .utils import _PacifyFlushWrapper
+ from .utils import echo
+ from .utils import make_str
++from .utils import parse_env_file
+ 
+ if t.TYPE_CHECKING:
+     from typing_extensions import Self
+@@ -336,12 +337,44 @@ class Context:
+     auto_envvar_prefix: str | None
+     color: bool | None
+     show_default: bool | None
++    env_file: str | os.PathLike[str] | None
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+     _param_default_explicit: dict[str, bool]
+     _exit_stack: ExitStack
+ 
++    def _lookup_env(self, name: str) -> str | None:
++        """Look up ``name`` in ``os.environ``, falling back to ``env_file``."""
++        rv = os.environ.get(name)
++
++        if rv is not None or self.env_file is None:
++            return rv
++
++        return self._get_env_file_values().get(name)
++
++    def _get_env_file_values(self) -> dict[str, str]:
++        # Reuse the values parsed by the closest ancestor sharing our file.
++        ctx: Context = self
++        while (
++            ctx.parent is not None
++            and ctx.parent.env_file is not None
++            and ctx.parent.env_file == self.env_file
++        ):
++            ctx = ctx.parent
++
++        if ctx._env_file_values is None:
++            assert ctx.env_file is not None
++            try:
++                ctx._env_file_values = parse_env_file(ctx.env_file)
++            except UsageError as e:
++                if e.ctx is None:
++                    e.ctx = self
++                raise
++
++        self._env_file_values = ctx._env_file_values
++        return ctx._env_file_values
++
+     def __init__(
+         self,
+         command: Command,
+@@ -360,6 +393,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        env_file: str | os.PathLike[str] | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +541,14 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        if env_file is None and parent is not None:
++            env_file = parent.env_file
++
++        #: Path of a dotenv-style file used as a fallback source of
++        #: environment variables.
++        self.env_file = env_file
++        self._env_file_values: dict[str, str] | None = None
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+@@ -2728,13 +2770,13 @@ class Parameter(ABC):
+             return None
+ 
+         if isinstance(self.envvar, str):
+-            rv = os.environ.get(self.envvar)
++            rv = ctx._lookup_env(self.envvar)
+ 
+             if rv:
+                 return rv
+         else:
+             for envvar in self.envvar:
+-                rv = os.environ.get(envvar)
++                rv = ctx._lookup_env(envvar)
+ 
+                 # Return the first non-empty value of the list of environment variables.
+                 if rv:
+@@ -3569,7 +3611,7 @@ class Option(Parameter):
+ 
+         if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:
+             envvar = f"{ctx.auto_envvar_prefix}_{self.name.upper()}"
+-            rv = os.environ.get(envvar)
++            rv = ctx._lookup_env(envvar)
+ 
+             if rv:
+                 return rv
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..8b280fb 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -469,6 +469,51 @@ def format_filename(
+     return filename
+ 
+ 
++def parse_env_file(path: str | os.PathLike[str]) -> dict[str, str]:
++    """Parse a dotenv-style file into a dictionary. A missing file yields an
++    empty dictionary.
++
++    :raises UsageError: if a line is malformed.
++    """
++    from .exceptions import UsageError
++
++    try:
++        with open(path, encoding="utf-8") as f:
++            lines = f.read().splitlines()
++    except FileNotFoundError:
++        return {}
++
++    rv: dict[str, str] = {}
++
++    for lineno, raw in enumerate(lines, 1):
++        line = raw.strip()
++
++        if not line or line.startswith("#"):
++            continue
++
++        if line.startswith("export "):
++            line = line[7:]
++
++        key, sep, value = line.partition("=")
++        key = key.strip()
++
++        if not sep or not key:
++            raise UsageError(
++                _("Invalid line {n} in environment file '{path}'.").format(
++                    n=lineno, path=format_filename(path)
++                )
++            )
++
++        value = value.strip()
++
++        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
++            value = value[1:-1]
++
++        rv[key] = value
++
++    return rv
++
++
+ def get_app_dir(app_name: str, roaming: bool = True, force_posix: bool = False) -> str:
+     r"""Returns the config folder for the application.  The default behavior
+     is to return whatever is most appropriate for the operating system.

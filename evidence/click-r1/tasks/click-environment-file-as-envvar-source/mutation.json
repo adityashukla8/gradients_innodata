@@ -1,0 +1,460 @@
+{
+  "total": 24,
+  "killed": 20,
+  "score": 0.833,
+  "mutants": [
+    {
+      "file": "src/click/utils.py",
+      "line": 706,
+      "operator": "`or` -> `and`",
+      "original_line": "if not sep or not key:",
+      "mutated_line": "if not sep and not key:",
+      "id": "m00",
+      "reward": 0.882353,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_malformed_env_file_fails_command",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_malformed_line[# comment\\nGOOD=1\\nBAD LINE\\n-3]",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_malformed_line[A=1\\n=value\\n-2]",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_malformed_line[NOEQUALS\\n-1]"
+      ]
+    },
+    {
+      "file": "src/click/utils.py",
+      "line": 690,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return {}",
+      "mutated_line": "return None",
+      "id": "m01",
+      "reward": 0.941176,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_missing_file_is_ignored",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_missing_file_returns_empty"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 813,
+      "operator": "`is not` -> `is`",
+      "original_line": "if self.parent is not None and self.parent.env_file is self.env_file:",
+      "mutated_line": "if self.parent is None and self.parent.env_file is self.env_file:",
+      "id": "m02",
+      "reward": 0.470588,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_argument_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_auto_envvar_prefix_from_file",
+        "tests/test_environment_file_as_envvar.py::test_empty_file_value_is_treated_as_unset",
+        "tests/test_environment_file_as_envvar.py::test_env_file_accepts_pathlike",
+        "tests/test_environment_file_as_envvar.py::test_env_file_passed_to_main",
+        "tests/test_environment_file_as_envvar.py::test_env_file_read_once_per_root_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_with_multiple_envvar_names",
+        "tests/test_environment_file_as_envvar.py::test_explicit_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default_map_and_default[-'from-map' DEFAULT_MAP\\n]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 2803,
+      "operator": "statement deleted",
+      "original_line": "rv = ctx._lookup_envvar(envvar)",
+      "mutated_line": "pass",
+      "id": "m03",
+      "reward": 0.970588,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_env_file_with_multiple_envvar_names"
+      ]
+    },
+    {
+      "file": "src/click/utils.py",
+      "line": 715,
+      "operator": "constant 0 -> 1",
+      "original_line": "if len(value) >= 2 and value[0] == value[-1] and value[0] in \"'\\\"\":",
+      "mutated_line": "if len(value) >= 2 and value[1] == value[-1] and value[0] in \"'\\\"\":",
+      "id": "m04",
+      "reward": 0.852941,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_multiple_option_splits_file_value",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_basic_syntax",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_values[KEY=\"  padded  \"-  padded  ]",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_values[KEY=\"'\"-']",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_values[KEY='with # hash'-with # hash]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 811,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return {}",
+      "mutated_line": "return None",
+      "id": "m05",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 814,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return self.parent._get_env_file_values()",
+      "mutated_line": "return None",
+      "id": "m06",
+      "reward": 0.911765,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_auto_envvar_prefix_from_file",
+        "tests/test_environment_file_as_envvar.py::test_env_file_inherited_by_sub_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_read_once_per_root_context"
+      ]
+    },
+    {
+      "file": "src/click/utils.py",
+      "line": 694,
+      "operator": "constant 1 -> 2",
+      "original_line": "for lineno, raw_line in enumerate(lines, 1):",
+      "mutated_line": "for lineno, raw_line in enumerate(lines, 2):",
+      "id": "m07",
+      "reward": 0.882353,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_malformed_env_file_fails_command",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_malformed_line[# comment\\nGOOD=1\\nBAD LINE\\n-3]",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_malformed_line[A=1\\n=value\\n-2]",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_malformed_line[NOEQUALS\\n-1]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 2797,
+      "operator": "statement deleted",
+      "original_line": "rv = ctx._lookup_envvar(self.envvar)",
+      "mutated_line": "pass",
+      "id": "m08",
+      "reward": 0.470588,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_argument_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_empty_file_value_is_treated_as_unset",
+        "tests/test_environment_file_as_envvar.py::test_env_file_accepts_pathlike",
+        "tests/test_environment_file_as_envvar.py::test_env_file_inherited_by_sub_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_passed_to_main",
+        "tests/test_environment_file_as_envvar.py::test_env_file_read_once_per_root_context",
+        "tests/test_environment_file_as_envvar.py::test_explicit_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default_map_and_default[-'from-map' DEFAULT_MAP\\n]",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default_map_and_default[CLICK_ENVFILE_TEST_NAME=from-file\\n-'from-file' ENVIRONMENT\\n]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 832,
+      "operator": "statement deleted",
+      "original_line": "rv = os.environ.get(name)",
+      "mutated_line": "pass",
+      "id": "m09",
+      "reward": 0.382353,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_argument_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_auto_envvar_prefix_from_file",
+        "tests/test_environment_file_as_envvar.py::test_empty_file_value_is_treated_as_unset",
+        "tests/test_environment_file_as_envvar.py::test_env_file_accepts_pathlike",
+        "tests/test_environment_file_as_envvar.py::test_env_file_inherited_by_sub_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_passed_to_main",
+        "tests/test_environment_file_as_envvar.py::test_env_file_read_once_per_root_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_with_multiple_envvar_names",
+        "tests/test_environment_file_as_envvar.py::test_explicit_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 820,
+      "operator": "`is` -> `is not`",
+      "original_line": "if e.ctx is None:",
+      "mutated_line": "if e.ctx is not None:",
+      "id": "m10",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 810,
+      "operator": "`is` -> `is not`",
+      "original_line": "if self.env_file is None:",
+      "mutated_line": "if self.env_file is not None:",
+      "id": "m11",
+      "reward": 0.529412,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_argument_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_auto_envvar_prefix_from_file",
+        "tests/test_environment_file_as_envvar.py::test_env_file_accepts_pathlike",
+        "tests/test_environment_file_as_envvar.py::test_env_file_inherited_by_sub_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_passed_to_main",
+        "tests/test_environment_file_as_envvar.py::test_env_file_read_once_per_root_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_with_multiple_envvar_names",
+        "tests/test_environment_file_as_envvar.py::test_explicit_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default_map_and_default[CLICK_ENVFILE_TEST_NAME=from-file\\n-'from-file' ENVIRONMENT\\n]"
+      ]
+    },
+    {
+      "file": "src/click/utils.py",
+      "line": 716,
+      "operator": "constant 1 -> 2",
+      "original_line": "value = value[1:-1]",
+      "mutated_line": "value = value[2:-1]",
+      "id": "m12",
+      "reward": 0.852941,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_multiple_option_splits_file_value",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_basic_syntax",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_values[KEY=\"  padded  \"-  padded  ]",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_values[KEY=\"'\"-']",
+        "tests/test_environment_file_as_envvar.py::test_parse_env_file_values[KEY='with # hash'-with # hash]"
+      ]
+    },
+    {
+      "file": "src/click/utils.py",
+      "line": 718,
+      "operator": "statement deleted",
+      "original_line": "rv[key] = value",
+      "mutated_line": "pass",
+      "id": "m13",
+      "reward": 0.352941,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_argument_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_auto_envvar_prefix_from_file",
+        "tests/test_environment_file_as_envvar.py::test_env_file_accepts_pathlike",
+        "tests/test_environment_file_as_envvar.py::test_env_file_inherited_by_sub_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_passed_to_main",
+        "tests/test_environment_file_as_envvar.py::test_env_file_read_once_per_root_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_with_multiple_envvar_names",
+        "tests/test_environment_file_as_envvar.py::test_explicit_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default_map_and_default[CLICK_ENVFILE_TEST_NAME=from-file\\n-'from-file' ENVIRONMENT\\n]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 822,
+      "operator": "statement deleted",
+      "original_line": "e.cmd = self.command",
+      "mutated_line": "pass",
+      "id": "m14",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/utils.py",
+      "line": 700,
+      "operator": "negated `if` condition",
+      "original_line": "if line.startswith((\"export \", \"export\\t\")):",
+      "mutated_line": "if not (line.startswith((\"export \", \"export\\t\"))):",
+      "id": "m15",
+      "reward": 0.294118,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_argument_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_auto_envvar_prefix_from_file",
+        "tests/test_environment_file_as_envvar.py::test_env_file_accepts_pathlike",
+        "tests/test_environment_file_as_envvar.py::test_env_file_inherited_by_sub_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_passed_to_main",
+        "tests/test_environment_file_as_envvar.py::test_env_file_read_once_per_root_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_with_multiple_envvar_names",
+        "tests/test_environment_file_as_envvar.py::test_explicit_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default_map_and_default[CLICK_ENVFILE_TEST_NAME=from-file\\n-'from-file' ENVIRONMENT\\n]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 816,
+      "operator": "`is` -> `is not`",
+      "original_line": "if self._env_file_values is None:",
+      "mutated_line": "if self._env_file_values is not None:",
+      "id": "m16",
+      "reward": 0.411765,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_argument_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_auto_envvar_prefix_from_file",
+        "tests/test_environment_file_as_envvar.py::test_empty_file_value_is_treated_as_unset",
+        "tests/test_environment_file_as_envvar.py::test_env_file_accepts_pathlike",
+        "tests/test_environment_file_as_envvar.py::test_env_file_inherited_by_sub_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_passed_to_main",
+        "tests/test_environment_file_as_envvar.py::test_env_file_read_once_per_root_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_with_multiple_envvar_names",
+        "tests/test_environment_file_as_envvar.py::test_explicit_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 821,
+      "operator": "statement deleted",
+      "original_line": "e.ctx = self",
+      "mutated_line": "pass",
+      "id": "m17",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 834,
+      "operator": "negated `if` condition",
+      "original_line": "if rv is None:",
+      "mutated_line": "if not (rv is None):",
+      "id": "m18",
+      "reward": 0.470588,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_argument_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_auto_envvar_prefix_from_file",
+        "tests/test_environment_file_as_envvar.py::test_env_file_accepts_pathlike",
+        "tests/test_environment_file_as_envvar.py::test_env_file_inherited_by_sub_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_passed_to_main",
+        "tests/test_environment_file_as_envvar.py::test_env_file_read_once_per_root_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_with_multiple_envvar_names",
+        "tests/test_environment_file_as_envvar.py::test_explicit_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default_map_and_default[CLICK_ENVFILE_TEST_NAME=from-file\\n-'from-file' ENVIRONMENT\\n]"
+      ]
+    },
+    {
+      "file": "src/click/utils.py",
+      "line": 695,
+      "operator": "statement deleted",
+      "original_line": "line = raw_line.strip()",
+      "mutated_line": "pass",
+      "id": "m19",
+      "reward": 0.176471,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_argument_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_auto_envvar_prefix_from_file",
+        "tests/test_environment_file_as_envvar.py::test_empty_file_value_is_treated_as_unset",
+        "tests/test_environment_file_as_envvar.py::test_env_file_accepts_pathlike",
+        "tests/test_environment_file_as_envvar.py::test_env_file_inherited_by_sub_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_passed_to_main",
+        "tests/test_environment_file_as_envvar.py::test_env_file_read_once_per_root_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_with_multiple_envvar_names",
+        "tests/test_environment_file_as_envvar.py::test_explicit_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default"
+      ]
+    },
+    {
+      "file": "src/click/utils.py",
+      "line": 720,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return rv",
+      "mutated_line": "return None",
+      "id": "m20",
+      "reward": 0.264706,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_argument_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_auto_envvar_prefix_from_file",
+        "tests/test_environment_file_as_envvar.py::test_empty_file_value_is_treated_as_unset",
+        "tests/test_environment_file_as_envvar.py::test_env_file_accepts_pathlike",
+        "tests/test_environment_file_as_envvar.py::test_env_file_inherited_by_sub_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_passed_to_main",
+        "tests/test_environment_file_as_envvar.py::test_env_file_read_once_per_root_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_with_multiple_envvar_names",
+        "tests/test_environment_file_as_envvar.py::test_explicit_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default"
+      ]
+    },
+    {
+      "file": "src/click/utils.py",
+      "line": 688,
+      "operator": "statement deleted",
+      "original_line": "lines = f.read().splitlines()",
+      "mutated_line": "pass",
+      "id": "m21",
+      "reward": 0.147059,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_argument_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_auto_envvar_prefix_from_file",
+        "tests/test_environment_file_as_envvar.py::test_empty_file_value_is_treated_as_unset",
+        "tests/test_environment_file_as_envvar.py::test_env_file_accepts_pathlike",
+        "tests/test_environment_file_as_envvar.py::test_env_file_inherited_by_sub_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_passed_to_main",
+        "tests/test_environment_file_as_envvar.py::test_env_file_read_once_per_root_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_with_multiple_envvar_names",
+        "tests/test_environment_file_as_envvar.py::test_explicit_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_file_overrides_default"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 823,
+      "operator": "statement deleted",
+      "original_line": "raise",
+      "mutated_line": "pass",
+      "id": "m22",
+      "reward": 0.970588,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_malformed_env_file_fails_command"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 532,
+      "operator": "statement deleted",
+      "original_line": "self.env_file = env_file",
+      "mutated_line": "pass",
+      "id": "m23",
+      "reward": 0.382353,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_environment_file_as_envvar.py::test_argument_envvar_from_file",
+        "tests/test_environment_file_as_envvar.py::test_auto_envvar_prefix_from_file",
+        "tests/test_environment_file_as_envvar.py::test_default_env_file_is_none",
+        "tests/test_environment_file_as_envvar.py::test_empty_file_value_is_treated_as_unset",
+        "tests/test_environment_file_as_envvar.py::test_env_file_accepts_pathlike",
+        "tests/test_environment_file_as_envvar.py::test_env_file_inherited_by_sub_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_passed_to_main",
+        "tests/test_environment_file_as_envvar.py::test_env_file_read_once_per_root_context",
+        "tests/test_environment_file_as_envvar.py::test_env_file_with_multiple_envvar_names",
+        "tests/test_environment_file_as_envvar.py::test_explicit_envvar_from_file"
+      ]
+    }
+  ]
+}

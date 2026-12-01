@@ -1,0 +1,404 @@
+no agent changes found; grading the unmodified repository
++ /usr/local/bin/python3 -m pytest -p outcome_plugin -p no:cacheprovider -q --no-header -rN --continue-on-collection-errors -p ...
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+..........................................FFFFFFFFFFFFFFFFFFFFFFFFF..... [ 57%]
+........................................................................ [ 60%]
+.............................................................sssssssssss [ 63%]
+ssssssssss..................ss.......................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+................................s....................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+....................................                                     [100%]
+=================================== FAILURES ===================================
+_____________________________ test_flat_group_keys _____________________________
+
+    def test_flat_group_keys():
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command()
+        def b():
+            pass
+    
+        @cli.command()
+        def a():
+            pass
+    
+>       pages = CliRunner().collect_help(cli)
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:62: AttributeError
+________________________ test_nested_depth_first_order _________________________
+
+    def test_nested_depth_first_order():
+>       pages = CliRunner().collect_help(make_tree())
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:67: AttributeError
+___________________ test_follows_custom_list_commands_order ____________________
+
+    def test_follows_custom_list_commands_order():
+        class Ordered(click.Group):
+            def list_commands(self, ctx):
+                return list(self.commands)
+    
+        @click.group(cls=Ordered)
+        def cli():
+            pass
+    
+        @cli.command()
+        def zeta():
+            pass
+    
+        @cli.command()
+        def alpha():
+            pass
+    
+>       pages = CliRunner().collect_help(cli)
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:88: AttributeError
+_____________________ test_single_command_returns_one_page _____________________
+
+    def test_single_command_returns_one_page():
+        @click.command()
+        def tool():
+            """A tool."""
+    
+>       pages = CliRunner().collect_help(tool)
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:97: AttributeError
+___________________ test_value_matches_help_invocation[cli] ____________________
+
+path = 'cli'
+
+    @pytest.mark.parametrize(
+        "path", ["cli", "cli a", "cli a leaf", "cli b"], ids=lambda p: p.replace(" ", "-")
+    )
+    def test_value_matches_help_invocation(path):
+        runner = CliRunner()
+        cli = make_tree()
+>       pages = runner.collect_help(cli)
+                ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:111: AttributeError
+__________________ test_value_matches_help_invocation[cli-a] ___________________
+
+path = 'cli a'
+
+    @pytest.mark.parametrize(
+        "path", ["cli", "cli a", "cli a leaf", "cli b"], ids=lambda p: p.replace(" ", "-")
+    )
+    def test_value_matches_help_invocation(path):
+        runner = CliRunner()
+        cli = make_tree()
+>       pages = runner.collect_help(cli)
+                ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:111: AttributeError
+________________ test_value_matches_help_invocation[cli-a-leaf] ________________
+
+path = 'cli a leaf'
+
+    @pytest.mark.parametrize(
+        "path", ["cli", "cli a", "cli a leaf", "cli b"], ids=lambda p: p.replace(" ", "-")
+    )
+    def test_value_matches_help_invocation(path):
+        runner = CliRunner()
+        cli = make_tree()
+>       pages = runner.collect_help(cli)
+                ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:111: AttributeError
+__________________ test_value_matches_help_invocation[cli-b] ___________________
+
+path = 'cli b'
+
+    @pytest.mark.parametrize(
+        "path", ["cli", "cli a", "cli a leaf", "cli b"], ids=lambda p: p.replace(" ", "-")
+    )
+    def test_value_matches_help_invocation(path):
+        runner = CliRunner()
+        cli = make_tree()
+>       pages = runner.collect_help(cli)
+                ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:111: AttributeError
+______________________ test_usage_lines_contain_full_path ______________________
+
+    def test_usage_lines_contain_full_path():
+>       pages = CliRunner().collect_help(make_tree())
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:118: AttributeError
+_______________________ test_uses_runner_terminal_width ________________________
+
+    def test_uses_runner_terminal_width():
+        @click.command(help="word " * 60)
+        def cli():
+            pass
+    
+        runner = CliRunner()
+>       pages = runner.collect_help(cli)
+                ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:129: AttributeError
+_______________________ test_color_matches_invoke[False] _______________________
+
+color = False
+
+    @pytest.mark.parametrize("color", [False, True])
+    def test_color_matches_invoke(color):
+        @click.command(help=click.style("Styled help.", fg="red"))
+        def cli():
+            pass
+    
+        runner = CliRunner()
+>       pages = runner.collect_help(cli, color=color)
+                ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:141: AttributeError
+_______________________ test_color_matches_invoke[True] ________________________
+
+color = True
+
+    @pytest.mark.parametrize("color", [False, True])
+    def test_color_matches_invoke(color):
+        @click.command(help=click.style("Styled help.", fg="red"))
+        def cli():
+            pass
+    
+        runner = CliRunner()
+>       pages = runner.collect_help(cli, color=color)
+                ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:141: AttributeError
+________________________ test_color_default_strips_ansi ________________________
+
+    def test_color_default_strips_ansi():
+        @click.command(help=click.style("Styled help.", fg="red"))
+        def cli():
+            pass
+    
+>       pages = CliRunner().collect_help(cli)
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:151: AttributeError
+___________________________ test_env_overrides_apply ___________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73efc7e1e1b0>
+
+    def test_env_overrides_apply(monkeypatch):
+        import os
+    
+        monkeypatch.delenv("COLLECT_HELP_NOTE", raising=False)
+    
+        class EnvHelp(click.Command):
+            def format_epilog(self, ctx, formatter):
+                formatter.write_paragraph()
+                formatter.write_text(os.environ.get("COLLECT_HELP_NOTE", "unset"))
+    
+        cli = EnvHelp("cli")
+        runner = CliRunner(env={"COLLECT_HELP_NOTE": "from runner"})
+>       assert runner.collect_help(cli)["cli"].endswith("from runner\n")
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:168: AttributeError
+________________________ test_hidden_skipped_by_default ________________________
+
+    def test_hidden_skipped_by_default():
+>       pages = CliRunner().collect_help(make_hidden_tree())
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:204: AttributeError
+_____________________ test_hidden_included_when_requested ______________________
+
+    def test_hidden_included_when_requested():
+>       pages = CliRunner().collect_help(make_hidden_tree(), include_hidden=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:209: AttributeError
+_____________________ test_hidden_root_is_always_included ______________________
+
+    def test_hidden_root_is_always_included():
+        @click.group(hidden=True)
+        def cli():
+            pass
+    
+        @cli.command()
+        def sub():
+            pass
+    
+>       assert list(CliRunner().collect_help(cli)) == ["cli", "cli sub"]
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:228: AttributeError
+___________________ test_prog_name_overrides_keys_and_usage ____________________
+
+    def test_prog_name_overrides_keys_and_usage():
+        runner = CliRunner()
+        cli = make_tree()
+>       pages = runner.collect_help(cli, prog_name="tool")
+                ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:237: AttributeError
+__________________ test_default_prog_name_for_unnamed_command __________________
+
+    def test_default_prog_name_for_unnamed_command():
+        cli = click.Group()
+        cli.add_command(click.Command("sub"))
+>       pages = CliRunner().collect_help(cli)
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:247: AttributeError
+______________ test_default_prog_name_uses_get_default_prog_name _______________
+
+    def test_default_prog_name_uses_get_default_prog_name():
+        class Runner(CliRunner):
+            def get_default_prog_name(self, cli):
+                return "custom"
+    
+>       pages = Runner().collect_help(make_tree())
+                ^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Runner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:257: AttributeError
+_______________________ test_missing_command_is_skipped ________________________
+
+    def test_missing_command_is_skipped():
+        class Lazy(click.Group):
+            def list_commands(self, ctx):
+                return ["ghost", *super().list_commands(ctx)]
+    
+            def get_command(self, ctx, cmd_name):
+                if cmd_name == "ghost":
+                    return None
+                return super().get_command(ctx, cmd_name)
+    
+        @click.group(cls=Lazy)
+        def cli():
+            pass
+    
+        @cli.command()
+        def real():
+            pass
+    
+>       pages = CliRunner().collect_help(cli)
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:283: AttributeError
+_____________________ test_help_rendering_error_propagates _____________________
+
+    def test_help_rendering_error_propagates():
+        class Broken(click.Command):
+            def format_help(self, ctx, formatter):
+                raise RuntimeError("cannot render")
+    
+        @click.group()
+        def cli():
+            pass
+    
+        cli.add_command(Broken("bad"))
+    
+        with pytest.raises(RuntimeError, match="cannot render"):
+>           CliRunner().collect_help(cli)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:302: AttributeError
+_______________ test_error_propagates_even_with_catch_exceptions _______________
+
+    def test_error_propagates_even_with_catch_exceptions():
+        @click.command()
+        def cli():
+            pass
+    
+        def boom(ctx):
+            raise ValueError("boom")
+    
+        cli.get_help = boom
+    
+        with pytest.raises(ValueError, match="boom"):
+>           CliRunner(catch_exceptions=True).collect_help(cli)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:316: AttributeError
+____________________ test_does_not_invoke_command_callbacks ____________________
+
+    def test_does_not_invoke_command_callbacks():
+        calls = []
+>       pages = CliRunner().collect_help(make_tree(calls))
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:324: AttributeError
+_______________________ test_required_params_do_not_fail _______________________
+
+    def test_required_params_do_not_fail():
+        @click.group()
+        @click.option("--token", required=True)
+        def cli(token):
+            raise AssertionError("callback must not run")
+    
+        @cli.command()
+        @click.argument("src")
+        @click.argument("dst")
+        def copy(src, dst):
+            raise AssertionError("callback must not run")
+    
+>       pages = CliRunner().collect_help(cli)
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'collect_help'
+
+tests/test_recursive_help_page_export.py:341: AttributeError
+25 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 13.68s
+reward=0.0 fail_to_pass=0/25 pass_to_pass_failed=0/2434 patch=empty tamper=0

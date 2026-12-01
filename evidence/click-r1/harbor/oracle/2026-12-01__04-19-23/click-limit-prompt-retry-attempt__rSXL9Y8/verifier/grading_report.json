@@ -1,0 +1,48 @@
+{
+  "reward": 1.0,
+  "mode": "full",
+  "agent_patch": "applied",
+  "tamper_detected": [],
+  "fail_to_pass": {
+    "total": 31,
+    "passed": 31,
+    "outcomes": {
+      "tests/test_limit_prompt_retry_attempts.py::test_abort_raised_directly": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_confirmation_match_on_last_attempt": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_default_used_within_limit": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_empty_confirmation_does_not_count": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_empty_input_between_failures_does_not_count": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_empty_input_does_not_count": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_explicit_none_is_unlimited": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_limit_applies_to_err_stream": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[1]": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[2]": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[3]": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[5]": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_option_confirmation_mismatch_aborts": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_option_exceeding_attempts_aborts": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_option_invalid_prompt_max_attempts[-3]": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_option_invalid_prompt_max_attempts[0]": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_option_not_prompted_when_value_given": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_option_stores_prompt_max_attempts": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_option_valid_on_last_attempt": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_prompt_invalid_max_attempts[-10]": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_prompt_invalid_max_attempts[-1]": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_prompt_invalid_max_attempts[0]": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_two_invalid_answers_abort": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_valid_on_last_attempt[1]": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_valid_on_last_attempt[2]": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_valid_on_last_attempt[3]": "passed",
+      "tests/test_limit_prompt_retry_attempts.py::test_value_proc_errors_count": "passed"
+    }
+  },
+  "pass_to_pass": {
+    "total": 2436,
+    "failed_count": 0,
+    "failed": []
+  }
+}

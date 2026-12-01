@@ -1,0 +1,232 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..a57e690 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,10 @@
++## Unreleased
++
++- Add the `required_if` parameter to {class}`Option`. It takes a mapping of
++  parameter names to expected values and makes the option required only when
++  every condition holds. Referenced parameters are processed first, and the
++  error message explains the condition. Add {meth}`Option.required_if_met`.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..27f7f1c 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -171,6 +171,58 @@ def iter_params_for_processing(
+     return sorted(declaration_order, key=sort_key)
+ 
+ 
++def _order_for_required_if(
++    ordered: list[Parameter], declared: cabc.Sequence[Parameter]
++) -> list[Parameter]:
++    """Validate ``required_if`` references and move referenced parameters so they
++    are processed before the options that reference them. The relative order of
++    the remaining parameters is preserved.
++    """
++    if not any(getattr(p, "required_if", None) for p in declared):
++        return ordered
++
++    by_name: dict[str, list[Parameter]] = {}
++    for param in ordered:
++        if param.name is not None:
++            by_name.setdefault(param.name, []).append(param)
++
++    for param in declared:
++        required_if = getattr(param, "required_if", None)
++        if not required_if:
++            continue
++        for ref in required_if:
++            if ref not in by_name:
++                raise TypeError(
++                    f"Option {param.name!r} references unknown parameter {ref!r}"
++                    " in 'required_if'."
++                )
++
++    result: list[Parameter] = []
++    done: set[int] = set()
++    visiting: set[int] = set()
++
++    def visit(param: Parameter) -> None:
++        if id(param) in done:
++            return
++        visiting.add(id(param))
++        for ref in getattr(param, "required_if", None) or ():
++            for dep in by_name[ref]:
++                if id(dep) in visiting:
++                    raise TypeError(
++                        f"Option {param.name!r} has a cyclic 'required_if'"
++                        f" reference to parameter {ref!r}."
++                    )
++                visit(dep)
++        visiting.discard(id(param))
++        done.add(id(param))
++        result.append(param)
++
++    for param in ordered:
++        visit(param)
++
++    return result
++
++
+ class ParameterSource(enum.IntEnum):
+     """This is an :class:`~enum.IntEnum` that indicates the source of a
+     parameter's value.
+@@ -1371,7 +1423,11 @@ class Command:
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
+-        for param in iter_params_for_processing(param_order, self.get_params(ctx)):
++        params = self.get_params(ctx)
++        ordered = iter_params_for_processing(param_order, params)
++        ordered = _order_for_required_if(ordered, params)
++
++        for param in ordered:
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+@@ -2664,6 +2720,8 @@ class Parameter(ABC):
+         if self.required and self.value_is_missing(value):
+             raise MissingParameter(ctx=ctx, param=self)
+ 
++        self._check_required_if(ctx, value)
++
+         if self.callback is not None:
+             # Legacy case: UNSET is not exposed directly to the callback, but converted
+             # to None.
+@@ -2699,6 +2757,12 @@ class Parameter(ABC):
+ 
+         return value
+ 
++    def _check_required_if(self, ctx: Context, value: t.Any) -> None:
++        """Hook for conditionally required parameters. Does nothing by default.
++
++        :meta private:
++        """
++
+     def resolve_envvar_value(self, ctx: Context) -> str | None:
+         """Returns the value found in the environment variable(s) attached to this
+         parameter.
+@@ -2932,8 +2996,15 @@ class Option(Parameter):
+                                context.
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
++    :param required_if: A mapping of parameter names to expected values. The
++        option is required only when every referenced parameter's final value
++        equals its expected value. Referenced parameters are processed first.
++        Cannot be combined with ``required=True``.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
++    .. versionchanged:: 8.6.0
++        Added the ``required_if`` parameter.
++
+     .. versionchanged:: 8.4.0
+         Non-basic ``flag_value`` types (not ``str``, ``int``, ``float``, or
+         ``bool``) are passed through unchanged instead of being stringified.
+@@ -2999,8 +3070,15 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        required_if: cabc.Mapping[str, t.Any] | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        if required_if is not None:
++            if not required_if:
++                raise TypeError("'required_if' must not be empty.")
++            if attrs.get("required"):
++                raise TypeError("'required' and 'required_if' cannot be combined.")
++
+         super().__init__(
+             param_decls,
+             type=type,
+@@ -3054,9 +3132,63 @@ class Option(Parameter):
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
+ 
++        self.required_if: dict[str, t.Any] | None = (
++            dict(required_if) if required_if is not None else None
++        )
++
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+ 
++    def required_if_met(self, ctx: Context) -> bool:
++        """Return ``True`` if every condition in :attr:`required_if` holds against
++        the values in :attr:`Context.params`. A missing or unset entry compares as
++        ``None``. Always ``False`` when :attr:`required_if` is not set.
++        """
++        if not self.required_if:
++            return False
++
++        for name, expected in self.required_if.items():
++            actual = ctx.params.get(name)
++            if actual is UNSET:
++                actual = None
++            if not actual == expected:
++                return False
++
++        return True
++
++    def _required_if_hint(self, ctx: Context) -> str:
++        assert self.required_if is not None
++        params = {}
++        for param in ctx.command.get_params(ctx):
++            if param.name is not None:
++                params.setdefault(param.name, param)
++
++        parts = []
++        for name, expected in self.required_if.items():
++            ref = params.get(name)
++            if ref is None:
++                hint = f"'{name}'"
++            elif isinstance(ref, Option):
++                # Never include the env var suffix for referenced options.
++                hint = Parameter.get_error_hint(ref, ctx)
++            else:
++                hint = ref.get_error_hint(ctx)
++            parts.append(f"{hint} is {expected!r}")
++
++        return _("required when {conditions}").format(
++            conditions=" and ".join(parts)
++        )
++
++    def _check_required_if(self, ctx: Context, value: t.Any) -> None:
++        if (
++            self.required_if
++            and not self.required
++            and self.value_is_missing(value)
++            and self.required_if_met(ctx)
++        ):
++            hint = f"{self.get_error_hint(ctx)} ({self._required_if_hint(ctx)})"
++            raise MissingParameter(ctx=ctx, param=self, param_hint=hint)
++
+     @property
+     def is_bool_flag(self) -> bool:
+         """``True`` when this option is a flag with a boolean type.
+@@ -3674,6 +3806,7 @@ class Option(Parameter):
+             and self.prompt is not None
+             and (self.required or self.prompt_required)
+             and not ctx.resilient_parsing
++            and (not self.required_if or self.required_if_met(ctx))
+         ):
+             value = self.prompt_for_value(ctx)
+             source = ParameterSource.PROMPT
+@@ -3683,7 +3816,13 @@ class Option(Parameter):
+     def process_value(self, ctx: Context, value: t.Any) -> t.Any:
+         # process_value has to be overridden on Options in order to capture
+         # `value == UNSET` cases before `type_cast_value()` gets called.
+-        if self.is_flag and not self.required and self.is_bool_flag and value is UNSET:
++        if (
++            self.is_flag
++            and not self.required
++            and self.is_bool_flag
++            and value is UNSET
++            and not self.required_if_met(ctx)
++        ):
+             value = False
+ 
+             if self.callback is not None:

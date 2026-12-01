@@ -1,0 +1,51 @@
+{
+  "reward": 0.0,
+  "mode": "full",
+  "agent_patch": "empty",
+  "tamper_detected": [],
+  "fail_to_pass": {
+    "total": 34,
+    "passed": 0,
+    "outcomes": {
+      "tests/test_environment_file_as_envvar.py::test_argument_envvar_from_file": "failed",
+      "tests/test_environment_file_as_envvar.py::test_auto_envvar_prefix_from_file": "failed",
+      "tests/test_environment_file_as_envvar.py::test_command_line_overrides_file": "failed",
+      "tests/test_environment_file_as_envvar.py::test_default_env_file_is_none": "failed",
+      "tests/test_environment_file_as_envvar.py::test_empty_file_value_is_treated_as_unset": "failed",
+      "tests/test_environment_file_as_envvar.py::test_env_file_accepts_pathlike": "failed",
+      "tests/test_environment_file_as_envvar.py::test_env_file_inherited_by_sub_context": "failed",
+      "tests/test_environment_file_as_envvar.py::test_env_file_passed_to_main": "failed",
+      "tests/test_environment_file_as_envvar.py::test_env_file_read_once_per_root_context": "failed",
+      "tests/test_environment_file_as_envvar.py::test_env_file_with_multiple_envvar_names": "failed",
+      "tests/test_environment_file_as_envvar.py::test_explicit_envvar_from_file": "failed",
+      "tests/test_environment_file_as_envvar.py::test_file_overrides_default": "failed",
+      "tests/test_environment_file_as_envvar.py::test_file_overrides_default_map_and_default[-'from-map' DEFAULT_MAP\\n]": "failed",
+      "tests/test_environment_file_as_envvar.py::test_file_overrides_default_map_and_default[CLICK_ENVFILE_TEST_NAME=from-file\\n-'from-file' ENVIRONMENT\\n]": "failed",
+      "tests/test_environment_file_as_envvar.py::test_flag_from_file": "failed",
+      "tests/test_environment_file_as_envvar.py::test_malformed_env_file_fails_command": "failed",
+      "tests/test_environment_file_as_envvar.py::test_missing_file_is_ignored": "failed",
+      "tests/test_environment_file_as_envvar.py::test_multiple_option_splits_file_value": "failed",
+      "tests/test_environment_file_as_envvar.py::test_nargs_option_splits_file_value": "failed",
+      "tests/test_environment_file_as_envvar.py::test_parse_env_file_basic_syntax": "failed",
+      "tests/test_environment_file_as_envvar.py::test_parse_env_file_malformed_line[# comment\\nGOOD=1\\nBAD LINE\\n-3]": "failed",
+      "tests/test_environment_file_as_envvar.py::test_parse_env_file_malformed_line[A=1\\n=value\\n-2]": "failed",
+      "tests/test_environment_file_as_envvar.py::test_parse_env_file_malformed_line[NOEQUALS\\n-1]": "failed",
+      "tests/test_environment_file_as_envvar.py::test_parse_env_file_missing_file_returns_empty": "failed",
+      "tests/test_environment_file_as_envvar.py::test_parse_env_file_values[KEY=\"  padded  \"-  padded  ]": "failed",
+      "tests/test_environment_file_as_envvar.py::test_parse_env_file_values[KEY=\"\"-]": "failed",
+      "tests/test_environment_file_as_envvar.py::test_parse_env_file_values[KEY=\"'\"-']": "failed",
+      "tests/test_environment_file_as_envvar.py::test_parse_env_file_values[KEY='with # hash'-with # hash]": "failed",
+      "tests/test_environment_file_as_envvar.py::test_parse_env_file_values[KEY=value-value]": "failed",
+      "tests/test_environment_file_as_envvar.py::test_parse_env_file_values[export KEY=value-value]": "failed",
+      "tests/test_environment_file_as_envvar.py::test_path_multiple_splits_with_os_pathsep": "failed",
+      "tests/test_environment_file_as_envvar.py::test_real_auto_envvar_takes_precedence": "failed",
+      "tests/test_environment_file_as_envvar.py::test_real_environment_takes_precedence": "failed",
+      "tests/test_environment_file_as_envvar.py::test_sub_context_can_override_env_file": "failed"
+    }
+  },
+  "pass_to_pass": {
+    "total": 2434,
+    "failed_count": 0,
+    "failed": []
+  }
+}

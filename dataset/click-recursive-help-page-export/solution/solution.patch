@@ -1,0 +1,96 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..4f64390 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,10 @@
++## Unreleased
++
++- Add {meth}`CliRunner.collect_help`, which returns the rendered help page of a
++  command and of every nested subcommand, keyed by command path such as
++  `"cli sub leaf"`, without invoking any command callback. Hidden commands are
++  skipped unless `include_hidden=True`.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..828c180 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -737,6 +737,76 @@ class CliRunner:
+             exc_info=exc_info,  # type: ignore
+         )
+ 
++    def collect_help(
++        self,
++        cli: Command,
++        include_hidden: bool = False,
++        prog_name: str | None = None,
++        *,
++        env: cabc.Mapping[str, str | None] | None = None,
++        color: bool = False,
++    ) -> dict[str, str]:
++        """Render the help page of ``cli`` and of every subcommand reachable
++        from it, without invoking any command callback.
++
++        The result maps each command path, such as ``"cli sub leaf"``, to the
++        text that invoking that path with ``--help`` would print, including
++        the trailing newline. Paths are listed depth-first, starting with the
++        root, with subcommands in :meth:`Group.list_commands` order.
++
++        Contexts are created with ``resilient_parsing=True`` and no
++        arguments, inside :meth:`isolation`, so the terminal width and color
++        handling are the same as for :meth:`invoke`. Exceptions raised while
++        creating a context or rendering help propagate to the caller.
++
++        :param cli: The root command to export.
++        :param include_hidden: Also export commands marked ``hidden``, and
++            their subcommands. The root command is always exported.
++        :param prog_name: The name of the root command, used as the first
++            word of every key and in usage lines. Defaults to
++            :meth:`get_default_prog_name`.
++        :param env: The environment overrides, as for :meth:`invoke`.
++        :param color: Whether the output keeps color codes, as for
++            :meth:`invoke`.
++
++        .. versionadded:: 8.6
++        """
++        from .core import Context
++        from .core import Group
++        from .utils import echo
++
++        if prog_name is None:
++            prog_name = self.get_default_prog_name(cli)
++
++        pages: dict[str, str] = {}
++
++        def render(ctx: Context) -> str:
++            buffer = io.StringIO()
++            echo(ctx.get_help(), file=buffer, color=ctx.color)
++            return buffer.getvalue()
++
++        def walk(cmd: Command, name: str, path: str, parent: Context | None) -> None:
++            with cmd.make_context(
++                name, [], parent=parent, resilient_parsing=True
++            ) as ctx:
++                pages[path] = render(ctx)
++
++                if not isinstance(cmd, Group):
++                    return
++
++                for sub_name in cmd.list_commands(ctx):
++                    sub = cmd.get_command(ctx, sub_name)
++
++                    if sub is None or (sub.hidden and not include_hidden):
++                        continue
++
++                    walk(sub, sub_name, f"{path} {sub_name}", ctx)
++
++        with self.isolation(env=env, color=color):
++            walk(cli, prog_name, prog_name, None)
++
++        return pages
++
+     @contextlib.contextmanager
+     def isolated_filesystem(
+         self, temp_dir: str | os.PathLike[str] | None = None

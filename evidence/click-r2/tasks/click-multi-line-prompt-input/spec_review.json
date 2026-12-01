@@ -1,0 +1,547 @@
+{
+  "review": {
+    "pass": true,
+    "traceability": [
+      {
+        "test": "test_confirmation_custom_text",
+        "requirements": [
+          6,
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_confirmation_matching_multiline",
+        "requirements": [
+          6,
+          2,
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_confirmation_mismatch_restarts",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_confirmation_with_default",
+        "requirements": [
+          6,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_conversion_error_restarts_whole_prompt",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_goes_through_conversion",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_map_in_nested_group",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_map_single_value_multiline_kept_verbatim",
+        "requirements": [
+          14,
+          16
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_map_single_value_multiline_prompt_default",
+        "requirements": [
+          14,
+          8,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_map_string_split_on_lines_without_prompt",
+        "requirements": [
+          14,
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_map_string_used_as_prompt_default",
+        "requirements": [
+          14,
+          8,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_empty_first_line_returns_default",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_empty_first_line_without_default_repeats",
+        "requirements": [
+          4,
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_auto_prefix_split_on_lines",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_blank_lines_falls_back_to_default_without_prompt",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_multiple_nargs_one_group_per_line",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_multiple_split_on_lines",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_nargs_single_line_is_one_value",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_nargs_split_on_lines",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_only_blank_lines_counts_as_unset[kwargs0]",
+        "requirements": [
+          13,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_only_blank_lines_counts_as_unset[kwargs1]",
+        "requirements": [
+          13,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_single_value_kept_verbatim",
+        "requirements": [
+          13,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_whitespace_only_line_is_a_value",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_eof_after_lines_ends_input[line1-line1]",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_eof_after_lines_ends_input[line1\\nline2\\n-line1\\nline2]",
+        "requirements": [
+          5,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_eof_before_any_line_aborts[kwargs0]",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_eof_before_any_line_aborts[kwargs1]",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_and_prompt_preview_agree_for_option",
+        "requirements": [
+          15,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_shows_first_line_of_multiline_default",
+        "requirements": [
+          15,
+          16
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_keyboard_interrupt_aborts[0]",
+        "requirements": [
+          5,
+          3,
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_keyboard_interrupt_aborts[1]",
+        "requirements": [
+          5,
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_keyboard_interrupt_aborts[2]",
+        "requirements": [
+          5,
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_lines_after_terminator_are_not_consumed",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_lines_joined_until_empty_line",
+        "requirements": [
+          2,
+          3,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_nargs_option_bad_group_restarts",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_nargs_option_splits_each_line_on_whitespace",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_option_command_line_not_prompted",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_option_confirmation_compares_joined_text",
+        "requirements": [
+          12,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_option_one_value_per_line",
+        "requirements": [
+          12,
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_option_sequence_default",
+        "requirements": [
+          12,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_option_type_applies_per_line",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_option_without_default_repeats_then_aborts",
+        "requirements": [
+          4,
+          5,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nargs_option_one_value_per_line",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nargs_option_tuple_default_preview",
+        "requirements": [
+          12,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nargs_option_wrong_line_count_restarts[3 values]",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nargs_option_wrong_line_count_restarts[1 value]",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_option_multiline_attribute_default",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_option_multiline_command_line_value_not_prompted",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_option_multiline_confirmation",
+        "requirements": [
+          10,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_option_multiline_default_and_type",
+        "requirements": [
+          10,
+          4,
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_option_multiline_eof_aborts",
+        "requirements": [
+          10,
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_option_multiline_with_flag_raises[kwargs0-3]",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_option_multiline_with_hide_input_raises",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_option_prompt_multiline_echoes_input",
+        "requirements": [
+          10,
+          2,
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_password_option_with_multiline_raises",
+        "requirements": [
+          9,
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_prompt_custom_show_default_string_unchanged",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_prompt_default_preview[all params]",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_prompt_format[kwargs0-4]",
+        "requirements": [
+          2,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_prompt_multiline_string_default_returned_verbatim",
+        "requirements": [
+          4,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_prompt_multiline_with_hide_input_raises",
+        "requirements": [
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_prompt_required_false[args0-2]",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_prompt_text_shown_once",
+        "requirements": [
+          2,
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_secondary_bool_flag_multiline_raises",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_single_line_then_empty_line",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_type_conversion_on_joined_text",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_whitespace_only_line_does_not_terminate",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      }
+    ],
+    "solution_leak": {
+      "leak": false,
+      "details": "The document describes behaviour you can observe: prompt text, joining, splitting rules and error messages. It names `click.termui.visible_prompt_func`, which is a public module attribute that tests and users already monkeypatch, so naming it is reasonable. It does not mention any private helpers from the reference patch (`_first_line_preview`, `_format_multiline_default`, `_split_multiline_value`, `_split_default_map_string`) and does not include code bodies."
+    },
+    "typos": [],
+    "realism": {
+      "score": 4,
+      "comment": "Multi-line prompts are a long-standing request for click. Making prompted `multiple` options work, which currently fail with 'Value must be an iterable.', is a real gap. Splitting envvar and default_map values on line breaks is a reasonable extension of the same idea. The scope is large but holds together."
+    },
+    "test_quality": {
+      "ok": true,
+      "comment": "The tests are deterministic and go through public APIs: CliRunner, click.prompt, click.Option and the parameter source. The KeyboardInterrupt test monkeypatches `click.termui.visible_prompt_func` and checks that continuation lines use the prompt string \"\". Rule 3 requires exactly that, so the check is backed by the spec. Exact-output assertions only use text the document defines. Tests that already pass at the base commit (regressions for single-line and non-multiline behaviour) are correctly left out of fail_to_pass.",
+      "overconstraining_tests": []
+    },
+    "structured_data_schema": {
+      "applicable": false,
+      "ok": true
+    },
+    "untested_requirements": [
+      "Rule 5/6: a KeyboardInterrupt or EOF on a continuation line of the confirmation prompt is not tested.",
+      "Rule 8: a string default that contains only '\\r' line breaks (e.g. 'a\\rb') is not tested in the prompt or in --help.",
+      "Rule 13: the '\\r\\n' and blank-line handling for multiple+nargs envvar groups is only partly tested."
+    ],
+    "fixes": [
+      "Optional: add a test where the confirmation prompt gets KeyboardInterrupt or EOF partway through and must raise Abort (rule 5 applied to rule 6).",
+      "Optional: add a preview test for a default that contains only '\\r' line breaks, e.g. 'a\\rb' -> '[a...]', to cover the '\\r' case in rules 8 and 15."
+    ]
+  },
+  "history": [
+    {
+      "round": 0,
+      "pass": true,
+      "uncovered": 0,
+      "untraced": 22,
+      "leak": false,
+      "typos": 0,
+      "realism": 4
+    }
+  ],
+  "pass": true
+}

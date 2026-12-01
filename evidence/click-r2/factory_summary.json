@@ -1,0 +1,400 @@
+{
+  "run_id": "click-r2",
+  "profile": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/profiles/click.toml",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "accepted": [
+    "click-command-aliases",
+    "click-bytesize-parameter-type-for-human",
+    "click-config-file-option-populating",
+    "click-multi-line-prompt-input",
+    "click-clirunner-shell-completion-helper",
+    "click-accept-negative-numbers-as-values",
+    "click-registry-for-mapping-python-types-to",
+    "click-defaults-derived-from-another"
+  ],
+  "results": [
+    {
+      "task_id": "click-command-aliases",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 574,
+      "mutation": {
+        "total": 24,
+        "killed": 22,
+        "score": 0.917
+      },
+      "counts": {
+        "fail_to_pass": 46,
+        "pass_to_pass": 2436,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "calibration": {
+        "probe_weak_model": "haiku",
+        "probe_weak_reward": 0.978261,
+        "probe_strong_model": "opus",
+        "probe_strong_reward": 1.0,
+        "difficulty": "medium",
+        "spec_sufficiency": "sufficient",
+        "history": [
+          {
+            "stage": "v0-probe",
+            "haiku": {
+              "reward": 0.978261,
+              "f2p": "45/46"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "46/46"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "task_id": "click-bytesize-parameter-type-for-human",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 1095,
+      "mutation": {
+        "total": 24,
+        "killed": 23,
+        "score": 0.958
+      },
+      "counts": {
+        "fail_to_pass": 190,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "calibration": {
+        "probe_weak_model": "haiku",
+        "probe_weak_reward": 1.0,
+        "probe_strong_model": "opus",
+        "probe_strong_reward": 1.0,
+        "difficulty": "easy",
+        "spec_sufficiency": "sufficient",
+        "history": [
+          {
+            "stage": "v0-probe",
+            "haiku": {
+              "reward": 1.0,
+              "f2p": "121/121"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "121/121"
+            }
+          },
+          {
+            "stage": "v1-probe",
+            "haiku": {
+              "reward": 1.0,
+              "f2p": "190/190"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "190/190"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "task_id": "click-config-file-option-populating",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 1201,
+      "mutation": {
+        "total": 24,
+        "killed": 21,
+        "score": 0.875
+      },
+      "counts": {
+        "fail_to_pass": 82,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "calibration": {
+        "probe_weak_model": "haiku",
+        "probe_weak_reward": 1.0,
+        "probe_strong_model": "opus",
+        "probe_strong_reward": 1.0,
+        "difficulty": "easy",
+        "spec_sufficiency": "sufficient",
+        "history": [
+          {
+            "stage": "v0-probe",
+            "haiku": {
+              "reward": 1.0,
+              "f2p": "47/47"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "47/47"
+            }
+          },
+          {
+            "stage": "v1-probe",
+            "haiku": {
+              "reward": 1.0,
+              "f2p": "82/82"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "82/82"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "task_id": "click-multi-line-prompt-input",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 1387,
+      "mutation": {
+        "total": 24,
+        "killed": 21,
+        "score": 0.875
+      },
+      "counts": {
+        "fail_to_pass": 80,
+        "pass_to_pass": 2439,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "calibration": {
+        "probe_weak_model": "haiku",
+        "probe_weak_reward": 1.0,
+        "probe_strong_model": "opus",
+        "probe_strong_reward": 1.0,
+        "difficulty": "easy",
+        "spec_sufficiency": "sufficient",
+        "history": [
+          {
+            "stage": "v0-probe",
+            "haiku": {
+              "reward": 1.0,
+              "f2p": "32/32"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "32/32"
+            }
+          },
+          {
+            "stage": "v1-probe",
+            "haiku": {
+              "reward": 1.0,
+              "f2p": "80/80"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "80/80"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "task_id": "click-clirunner-shell-completion-helper",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 1241,
+      "mutation": {
+        "total": 24,
+        "killed": 24,
+        "score": 1.0
+      },
+      "counts": {
+        "fail_to_pass": 97,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "calibration": {
+        "probe_weak_model": "haiku",
+        "probe_weak_reward": 0.979381,
+        "probe_strong_model": "opus",
+        "probe_strong_reward": 1.0,
+        "difficulty": "medium",
+        "spec_sufficiency": "sufficient",
+        "history": [
+          {
+            "stage": "v0-probe",
+            "haiku": {
+              "reward": 1.0,
+              "f2p": "52/52"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "52/52"
+            }
+          },
+          {
+            "stage": "v1-probe",
+            "haiku": {
+              "reward": 0.979381,
+              "f2p": "95/97"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "97/97"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "task_id": "click-accept-negative-numbers-as-values",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 1176,
+      "mutation": {
+        "total": 24,
+        "killed": 20,
+        "score": 0.833
+      },
+      "counts": {
+        "fail_to_pass": 66,
+        "pass_to_pass": 2437,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "calibration": {
+        "probe_weak_model": "haiku",
+        "probe_weak_reward": 1.0,
+        "probe_strong_model": "opus",
+        "probe_strong_reward": 1.0,
+        "difficulty": "easy",
+        "spec_sufficiency": "sufficient",
+        "history": [
+          {
+            "stage": "v0-probe",
+            "haiku": {
+              "reward": 1.0,
+              "f2p": "39/39"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "39/39"
+            }
+          },
+          {
+            "stage": "v1-probe",
+            "haiku": {
+              "reward": 1.0,
+              "f2p": "66/66"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "66/66"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "task_id": "click-registry-for-mapping-python-types-to",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 987,
+      "mutation": {
+        "total": 24,
+        "killed": 23,
+        "score": 0.958
+      },
+      "counts": {
+        "fail_to_pass": 97,
+        "pass_to_pass": 2437,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "calibration": {
+        "probe_weak_model": "haiku",
+        "probe_weak_reward": 1.0,
+        "probe_strong_model": "opus",
+        "probe_strong_reward": 1.0,
+        "difficulty": "easy",
+        "spec_sufficiency": "sufficient",
+        "history": [
+          {
+            "stage": "v0-probe",
+            "haiku": {
+              "reward": 1.0,
+              "f2p": "46/46"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "46/46"
+            }
+          },
+          {
+            "stage": "v1-probe",
+            "haiku": {
+              "reward": 1.0,
+              "f2p": "97/97"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "97/97"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "task_id": "click-defaults-derived-from-another",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 1742,
+      "mutation": {
+        "total": 24,
+        "killed": 23,
+        "score": 0.958
+      },
+      "counts": {
+        "fail_to_pass": 93,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "calibration": {
+        "probe_weak_model": "haiku",
+        "probe_weak_reward": 1.0,
+        "probe_strong_model": "opus",
+        "probe_strong_reward": 1.0,
+        "difficulty": "easy",
+        "spec_sufficiency": "sufficient",
+        "history": [
+          {
+            "stage": "v0-probe",
+            "haiku": {
+              "reward": 1.0,
+              "f2p": "70/70"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "70/70"
+            }
+          },
+          {
+            "stage": "v1-probe",
+            "haiku": {
+              "reward": 1.0,
+              "f2p": "93/93"
+            },
+            "opus": {
+              "reward": 1.0,
+              "f2p": "93/93"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "llm_calls": 51,
+  "llm_cost_usd": 36.79
+}

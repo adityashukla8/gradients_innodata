@@ -1,0 +1,42 @@
+{
+  "reward": 0.0,
+  "mode": "full",
+  "agent_patch": "empty",
+  "tamper_detected": [],
+  "fail_to_pass": {
+    "total": 25,
+    "passed": 0,
+    "outcomes": {
+      "tests/test_recursive_help_page_export.py::test_color_default_strips_ansi": "failed",
+      "tests/test_recursive_help_page_export.py::test_color_matches_invoke[False]": "failed",
+      "tests/test_recursive_help_page_export.py::test_color_matches_invoke[True]": "failed",
+      "tests/test_recursive_help_page_export.py::test_default_prog_name_for_unnamed_command": "failed",
+      "tests/test_recursive_help_page_export.py::test_default_prog_name_uses_get_default_prog_name": "failed",
+      "tests/test_recursive_help_page_export.py::test_does_not_invoke_command_callbacks": "failed",
+      "tests/test_recursive_help_page_export.py::test_env_overrides_apply": "failed",
+      "tests/test_recursive_help_page_export.py::test_error_propagates_even_with_catch_exceptions": "failed",
+      "tests/test_recursive_help_page_export.py::test_flat_group_keys": "failed",
+      "tests/test_recursive_help_page_export.py::test_follows_custom_list_commands_order": "failed",
+      "tests/test_recursive_help_page_export.py::test_help_rendering_error_propagates": "failed",
+      "tests/test_recursive_help_page_export.py::test_hidden_included_when_requested": "failed",
+      "tests/test_recursive_help_page_export.py::test_hidden_root_is_always_included": "failed",
+      "tests/test_recursive_help_page_export.py::test_hidden_skipped_by_default": "failed",
+      "tests/test_recursive_help_page_export.py::test_missing_command_is_skipped": "failed",
+      "tests/test_recursive_help_page_export.py::test_nested_depth_first_order": "failed",
+      "tests/test_recursive_help_page_export.py::test_prog_name_overrides_keys_and_usage": "failed",
+      "tests/test_recursive_help_page_export.py::test_required_params_do_not_fail": "failed",
+      "tests/test_recursive_help_page_export.py::test_single_command_returns_one_page": "failed",
+      "tests/test_recursive_help_page_export.py::test_usage_lines_contain_full_path": "failed",
+      "tests/test_recursive_help_page_export.py::test_uses_runner_terminal_width": "failed",
+      "tests/test_recursive_help_page_export.py::test_value_matches_help_invocation[cli-a-leaf]": "failed",
+      "tests/test_recursive_help_page_export.py::test_value_matches_help_invocation[cli-a]": "failed",
+      "tests/test_recursive_help_page_export.py::test_value_matches_help_invocation[cli-b]": "failed",
+      "tests/test_recursive_help_page_export.py::test_value_matches_help_invocation[cli]": "failed"
+    }
+  },
+  "pass_to_pass": {
+    "total": 2434,
+    "failed_count": 0,
+    "failed": []
+  }
+}

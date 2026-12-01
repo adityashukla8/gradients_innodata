@@ -1,0 +1,12 @@
+{
+  "task": "click-option-groups-in-help-output",
+  "model": "opus",
+  "reward": 1.0,
+  "f2p_passed": 20,
+  "f2p_total": 20,
+  "p2p_failed": 0,
+  "missed_tests": [],
+  "cost_usd": 0.374,
+  "turns": 20,
+  "patch_lines": 117
+}

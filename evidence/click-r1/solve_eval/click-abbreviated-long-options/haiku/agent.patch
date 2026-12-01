@@ -1,0 +1,141 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..3512772 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,12 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add the `allow_abbreviated_options` context setting, which lets users type any
++  unambiguous prefix of a long option, such as `--verb` for `--verbose`. It is off
++  by default and can be turned off in a subcommand. An ambiguous prefix raises
++  {exc}`BadOptionUsage`. Exact option names and short options are unaffected.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..442d268 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -280,6 +280,10 @@ class Context:
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+         specific command.
++    :param allow_abbreviated_options: Allow any unambiguous prefix of a
++        long option name to be used, such as ``--verb`` for ``--verbose``.
++        If this value is not set, it defaults to the value from the parent
++        context, or ``False``.
+ 
+     .. versionchanged:: 8.2
+         The ``protected_args`` attribute is deprecated and will be removed in
+@@ -336,6 +340,7 @@ class Context:
+     auto_envvar_prefix: str | None
+     color: bool | None
+     show_default: bool | None
++    allow_abbreviated_options: bool
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+@@ -360,6 +365,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        allow_abbreviated_options: bool | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +513,18 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        if allow_abbreviated_options is None:
++            allow_abbreviated_options = (
++                parent.allow_abbreviated_options if parent is not None else False
++            )
++
++        #: Allow any unambiguous prefix of a long option name to be used
++        #: on the command line, for example ``--verb`` for ``--verbose``.
++        #: Off by default.
++        #:
++        #: .. versionadded:: 8.6
++        self.allow_abbreviated_options: bool = allow_abbreviated_options
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..c6d7ef2 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -253,9 +253,14 @@ class _OptionParser:
+         #: after shifting all the unknown options into the resulting args.
+         self.ignore_unknown_options: bool = False
+ 
++        #: When set, a long option token that matches no option exactly
++        #: may be an unambiguous prefix of a long option name.
++        self.allow_abbreviated_options: bool = False
++
+         if ctx is not None:
+             self.allow_interspersed_args = ctx.allow_interspersed_args
+             self.ignore_unknown_options = ctx.ignore_unknown_options
++            self.allow_abbreviated_options = ctx.allow_abbreviated_options
+ 
+         self._short_opt: dict[str, _Option] = {}
+         self._long_opt: dict[str, _Option] = {}
+@@ -360,11 +365,53 @@ class _OptionParser:
+         # *empty* -- still a subset of [arg0, ..., arg(i-1)], but
+         # not a very interesting subset!
+ 
++    def _resolve_abbreviation(self, opt: str) -> str | None:
++        """Return the long option name that the (normalized) token ``opt``
++        abbreviates, or ``None`` if it abbreviates nothing or abbreviations
++        are disabled. Raises :class:`BadOptionUsage` if the token is
++        ambiguous between different options.
++        """
++        if not self.allow_abbreviated_options:
++            return None
++
++        prefix, value = _split_opt(opt)
++
++        # Short options are never abbreviations: a single prefix character
++        # followed by one character, or a cluster/value whose first two
++        # characters are an existing short option, is handled as before.
++        if len(prefix) == 1 and (len(value) <= 1 or opt[:2] in self._short_opt):
++            return None
++
++        matches = sorted(name for name in self._long_opt if name.startswith(opt))
++
++        if not matches:
++            return None
++
++        owners = {self._long_opt[name] for name in matches}
++
++        if len(owners) > 1:
++            raise BadOptionUsage(
++                opt,
++                _("Option {name!r} is ambiguous ({names}).").format(
++                    name=opt, names=", ".join(matches)
++                ),
++                ctx=self.ctx,
++            )
++
++        # Several names of the same option: prefer the shortest one so that
++        # messages refer to the most concise spelling.
++        return min(matches, key=lambda name: (len(name), name))
++
+     def _match_long_opt(
+         self, opt: str, explicit_value: str | None, state: _ParsingState
+     ) -> None:
+         if opt not in self._long_opt:
+-            raise NoSuchOption(opt, possibilities=self._long_opt, ctx=self.ctx)
++            resolved = self._resolve_abbreviation(opt)
++
++            if resolved is None:
++                raise NoSuchOption(opt, possibilities=self._long_opt, ctx=self.ctx)
++
++            opt = resolved
+ 
+         option = self._long_opt[opt]
+         if option.takes_value:

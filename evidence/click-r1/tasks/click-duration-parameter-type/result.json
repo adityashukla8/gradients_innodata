@@ -1,0 +1,124 @@
+{
+  "task_id": "click-duration-parameter-type",
+  "candidate": {
+    "title": "Duration parameter type",
+    "axis": "value-types",
+    "change_type": "new-feature",
+    "primary_module": "src/click/types.py",
+    "other_modules": [
+      "src/click/__init__.py"
+    ],
+    "summary": "Add click.Duration, a ParamType converting strings such as '90s', '1h30m', '2d', '1.5h' into datetime.timedelta, with optional min/max bounds and a default unit for bare numbers.",
+    "user_story": "CLI authors repeatedly hand-roll parsing for --timeout/--retention options; a built-in type with consistent errors and help metavar removes boilerplate.",
+    "public_api": [
+      "click.Duration",
+      "Duration.__init__(min=None, max=None, default_unit='s')",
+      "Duration.name == 'duration'"
+    ],
+    "behaviours": [
+      "'90s' -> timedelta(seconds=90); '1h30m' -> timedelta(hours=1, minutes=30); '2d' -> timedelta(days=2); supported units are ms, s, m, h, d, w (case-insensitive) and components must appear in strictly decreasing unit order",
+      "A bare number such as '45' or '2.5' uses default_unit: Duration(default_unit='m') converts '45' to timedelta(minutes=45); default_unit not in the supported units raises ValueError in __init__",
+      "A timedelta value passed from Python (e.g. as default) is returned unchanged",
+      "Invalid input like '1x', '', 'h', '1m1h' (wrong order) or '1h1h' (repeated unit) fails with BadParameter message \"'<value>' is not a valid duration.\"",
+      "With min/max (timedelta) set, an out-of-range value fails with message \"<value> is not in the range <min>..<max>.\" style matching IntRange wording, using str(timedelta) for bounds; bounds are inclusive",
+      "get_metavar returns 'DURATION'; to_info_dict includes 'min', 'max', 'default_unit'",
+      "Negative values such as '-5s' are rejected as invalid durations"
+    ],
+    "interactions": "Plugs into ParamType.convert/fail, help metavar rendering, to_info_dict, and default/envvar conversion via type_cast_value.",
+    "difficulty": "medium",
+    "cid": "c00",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "Duration",
+        "default_unit",
+        "duration"
+      ],
+      "already_in_base": {
+        "__init__": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_compat.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_termui_impl.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_winconsole.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/exceptions.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/formatting.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/parser.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/shell_completion.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/testing.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/utils.py"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "test_file": "tests/test_duration_parameter_type.py",
+    "task_id": "click-duration-parameter-type"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 79,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    }
+  ],
+  "implement_summary": "I've added `click.Duration`. The full suite passes with it (2513 passed, 24 skipped, 1 xfailed). With the source changes stashed and only the test file kept, all 79 new tests fail. I restored the changes afterwards and dropped only my own tagged stash entry. Ruff and mypy aren't installed in `.venv`, so no lint or type check was run.\n\n**Changed files:** `src/click/types.py` (the new class), `src/click/__init__.py` (export), `CHANGES.md` (new `## Unreleased` entry) and `tests/test_duration_parameter_type.py`.\n\n## Public interface\n```python\nclass click.Duration(click.ParamType[datetime.timedelta]):\n    name = \"duration\"\n    min: timedelta | None\n    max: timedelta | None\n    default_unit: str            # stored lowercased\n    def __init__(self, min: timedelta | None = None, max: timedelta | None = None,\n                 default_unit: str = \"s\") -> None\n    def convert(self, value, param, ctx) -> timedelta\n    def get_metavar(self, param, ctx) -> str        # always \"DURATION\"\n    def to_info_dict(self) -> DurationInfoDict      # adds \"min\", \"max\", \"default_unit\"\n```\n\n## Behaviour rules\n- **Components:** a duration is one or more parts, each a number followed by a unit. A number is digits with an optional fractional part (`1.5`); `.5` and `1.` are invalid.\n- **Units:** `w`, `d`, `h`, `m`, `s` and `ms`, matched case-insensitively.\n- **Order:** units must go strictly from largest to smallest, so a wrong order (`1m1h`) and a repeated unit (`1h1h`) are both invalid.\n- **Whitespace:** spaces around the value are ignored; spaces inside it (`1h 30m`) are invalid.\n- **Bare numbers:** a number without a unit (`45`, `2.5`) uses `default_unit`. So `Duration(default_unit=\"m\")` turns `\"45\"` into 45 minutes.\n- **Bad `default_unit`:** a value that isn't one of the six units raises `ValueError` in `__init__`, with the message: `default_unit must be one of 'ms', 's', 'm', 'h', 'd', 'w', got '<x>'.` The tests don't check this text.\n- **timedelta values:** a `timedelta` is returned as the same object. I chose to still check it against `min`/`max`, the way `IntRange` checks its defaults.\n- **Other Python values:** anything else that isn't a string (e.g. `default=5`) is turned into a string and parsed.\n- **Rejected input:** negative values (`-5s`), `+5s`, `''`, `'h'`, `'1x'`, `inf`/`nan` and values too large for a `timedelta` all fail as invalid durations.\n- **Bounds:** `min` and `max` are inclusive, and the error message follows the `IntRange` wording, using `str(timedelta)`.\n- **Defaults and environment variables:** these are converted through the normal option machinery, and `--help` shows `--timeout DURATION`.\n\n## Exact messages the tests assert\n- Invalid input: `\"{value!r} is not a valid duration.\"`, for example `'1m1h' is not a valid duration.` or, for the Python value -5, `-5 is not a valid duration.`\n- Out of range, both bounds: `2:00:00 is not in the range 0:00:01<=x<=1:00:00.`\n- Out of range, minimum only: `0:00:30 is not in the range x>=0:01:00.`\n- Out of range, maximum only: `2 days, 0:00:00 is not in the range x<=1 day, 0:00:00.`\n- On the command line, these appear after `Invalid value for '--timeout': `.\n- `to_info_dict()` for the default type: `{\"param_type\": \"Duration\", \"name\": \"duration\", \"min\": None, \"max\": None, \"default_unit\": \"s\"}`\n\nThe changelog entry says `.. versionadded:: 8.6`, which is my guess at the next version number.",
+  "mutation_initial": {
+    "total": 24,
+    "killed": 21,
+    "score": 0.875
+  },
+  "mutation": {
+    "total": 24,
+    "killed": 21,
+    "score": 0.875
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 62,
+        "leak": false,
+        "typos": 0,
+        "realism": 5
+      }
+    ],
+    "realism": {
+      "score": 5,
+      "comment": "A duration/timedelta parameter type is a common and plausible Click feature request. It follows the existing DateTime/IntRange patterns (range wording, info dict, metavar, fail())."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 79,
+    "pass_to_pass": 2434,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_duration_parameter_type.py"
+  ],
+  "new_test_files": [
+    "tests/test_duration_parameter_type.py"
+  ],
+  "seconds": 320
+}

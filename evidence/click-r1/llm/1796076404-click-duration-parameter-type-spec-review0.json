@@ -1,0 +1,238 @@
+{
+  "tag": "click-duration-parameter-type-spec-review0",
+  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/tasks/click-duration-parameter-type/repo",
+  "cmd": [
+    "claude",
+    "-p",
+    "--output-format",
+    "..."
+  ],
+  "prompt": "You are a strict reviewer of a coding-task package built from **click**.\nAn engineer receives only `instruction.md` and the repository at the base commit;\nhidden tests check their implementation. Files in the current directory:\n- requirement document: `.taskforge/instruction.md`\n- reference implementation (hidden): `.taskforge/solution.patch`\n- hidden tests: `tests/test_duration_parameter_type.py`\n- tests that must pass (fail_to_pass): `.taskforge/fail_to_pass.json`\n\nReview the package against each criterion and return the JSON schema given:\n\n1. `traceability`: for EVERY test in fail_to_pass.json, cite the requirement\n   number(s) that make its expected outcome derivable. Mark `covered: false` if\n   a competent engineer following the document could reasonably implement\n   something different that fails this test (unspecified name, default, error\n   type, message text, ordering, formatting detail, edge case...).\n2. `behavior_in_tests`: important required behaviour described in the document\n   but not tested.\n3. `solution_leak`: does the document give away the implementation (code bodies,\n   private helper names, step-by-step algorithm beyond observable behaviour)?\n4. `typos`: typos in names, paths, commands or identifiers.\n5. `structured_data_schema`: if structured output is expected, is the exact\n   format normative?\n6. `realism`: is this a realistic feature request for this project?\n7. `test_quality`: are tests well structured, deterministic, testing public\n   behaviour only (no private internals that would reject a valid alternative\n   implementation)?\n\nSet `pass` true only if every fail_to_pass test is covered and there is no\nsolution leak, no typo, and no test that would reject a valid implementation.\nFor each problem give a concrete, actionable fix (document wording, or a test\nthat over-constrains the implementation).\n",
+  "result": "{\"pass\":true,\"traceability\":[{\"test\":\"test_name_and_default_attributes\",\"requirements\":[2,3],\"covered\":true},{\"test\":\"test_exported_from_types_module\",\"requirements\":[1],\"covered\":true},{\"test\":\"test_parses_unit_strings[*] (14 cases: 90s, 1h30m, 2d, 1.5h, 500ms, 3w, 10m, 1w2d3h4m5s6ms, 1m30s500ms, 0s, 2D, 1H30M, 250MS, '  90s  ')\",\"requirements\":[4],\"covered\":true},{\"test\":\"test_parses_on_command_line\",\"requirements\":[4,8],\"covered\":true},{\"test\":\"test_bare_number_uses_default_unit[*] (8 cases incl. uppercase 'M')\",\"requirements\":[2,4],\"covered\":true},{\"test\":\"test_explicit_unit_overrides_default_unit\",\"requirements\":[4],\"covered\":true},{\"test\":\"test_invalid_default_unit_raises_value_error[*] (x, '', sec, minutes, y)\",\"requirements\":[2],\"covered\":true},{\"test\":\"test_number_default_is_parsed_with_default_unit\",\"requirements\":[5,8],\"covered\":true},{\"test\":\"test_timedelta_value_returned_unchanged\",\"requirements\":[5],\"covered\":true},{\"test\":\"test_timedelta_default_returned_unchanged\",\"requirements\":[5,8],\"covered\":true},{\"test\":\"test_string_default_is_converted\",\"requirements\":[8],\"covered\":true},{\"test\":\"test_envvar_is_converted\",\"requirements\":[8],\"covered\":true},{\"test\":\"test_invalid_strings_fail[*] (22 cases: 1x, '', '   ', h, ms, 1m1h, 1s1m, 1ms1s, 1h1h, 1s1s, -5s, -5, +5s, '1h 30m', 1.h, .5h, 1,5h, abc, 1hh, 1h30, inf, nan)\",\"requirements\":[4,6],\"covered\":true},{\"test\":\"test_invalid_string_on_command_line[*] (1m1h, 1h1h, -5s, 1x)\",\"requirements\":[6,8],\"covered\":true},{\"test\":\"test_negative_number_default_fails\",\"requirements\":[5,6],\"covered\":true},{\"test\":\"test_overflowing_value_fails\",\"requirements\":[6],\"covered\":true},{\"test\":\"test_bounds_are_inclusive[*] (1s, 30m, 1h)\",\"requirements\":[7],\"covered\":true},{\"test\":\"test_out_of_range_fails[*] (4 cases: both bounds, min only, max only)\",\"requirements\":[7],\"covered\":true},{\"test\":\"test_out_of_range_on_command_line\",\"requirements\":[7,8],\"covered\":true},{\"test\":\"test_timedelta_default_is_range_checked\",\"requirements\":[5,7],\"covered\":true},{\"test\":\"test_min_max_attributes_stored\",\"requirements\":[2],\"covered\":true},{\"test\":\"test_get_metavar\",\"requirements\":[9],\"covered\":true},{\"test\":\"test_help_shows_metavar\",\"requirements\":[9],\"covered\":true},{\"test\":\"test_to_info_dict[*] (2 cases)\",\"requirements\":[10],\"covered\":true},{\"test\":\"test_option_info_dict_includes_type\",\"requirements\":[10],\"covered\":true}],\"untested_requirements\":[\"Req 2: storing min/max 'unchanged' is only checked with ==, not identity (minor).\",\"Req 4: non-ASCII digits (e.g. Arabic-Indic digits) are not tested, though the spec requires ASCII digits only.\",\"Req 5: non-string, non-int input (e.g. a float such as 2.5) going through str() is not tested.\",\"Req 2: uppercase multi-letter default_unit such as 'MS' is not tested (only 'M' and 'H' are).\"],\"solution_leak\":{\"leak\":false,\"details\":\"The document only describes observable behaviour: the grammar, error messages, the range-string format and the info dict. It does not mention the private helpers (_parse, _describe_range, _DURATION_UNITS, the regexes) and gives no code bodies. self.fail is Click's public ParamType API.\"},\"typos\":[],\"structured_data_schema\":{\"applicable\":true,\"ok\":true,\"details\":\"The to_info_dict() output says 'exactly' and lists its keys and values, including the lowercased default_unit. Error message templates and range formats are given verbatim with examples.\"},\"realism\":{\"score\":5,\"comment\":\"A duration/timedelta parameter type is a common and plausible Click feature request. It follows the existing DateTime/IntRange patterns (range wording, info dict, metavar, fail()).\"},\"test_quality\":{\"ok\":true,\"comment\":\"The tests are deterministic and well parametrized. They use only public API: convert, the attributes listed in the spec, to_info_dict, get_metavar and CliRunner output. Message assertions match templates the spec gives verbatim. Command-line tests use substring matching, so other usage text cannot break them. Float-based tests ('2.5' hours, '1.5h') give exact timedeltas whether the parser uses float or Decimal, as long as the result is a correct timedelta. No private helpers are referenced.\",\"overconstraining_tests\":[]},\"fixes\":[\"Optional: add a test checking that Duration(min=lo).min is lo (identity), to enforce 'store them unchanged'.\",\"Optional: add a test that a non-ASCII digit string (e.g. '\u0665s') fails, to enforce the 'ASCII digits' wording.\",\"Optional: add a test that a float default (e.g. 2.5 with default_unit='h') converts through str().\"]}",
+  "structured": {
+    "pass": true,
+    "traceability": [
+      {
+        "test": "test_name_and_default_attributes",
+        "requirements": [
+          2,
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_exported_from_types_module",
+        "requirements": [
+          1
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_parses_unit_strings[*] (14 cases: 90s, 1h30m, 2d, 1.5h, 500ms, 3w, 10m, 1w2d3h4m5s6ms, 1m30s500ms, 0s, 2D, 1H30M, 250MS, '  90s  ')",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_parses_on_command_line",
+        "requirements": [
+          4,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bare_number_uses_default_unit[*] (8 cases incl. uppercase 'M')",
+        "requirements": [
+          2,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_explicit_unit_overrides_default_unit",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_invalid_default_unit_raises_value_error[*] (x, '', sec, minutes, y)",
+        "requirements": [
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_number_default_is_parsed_with_default_unit",
+        "requirements": [
+          5,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_timedelta_value_returned_unchanged",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_timedelta_default_returned_unchanged",
+        "requirements": [
+          5,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_string_default_is_converted",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_is_converted",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_invalid_strings_fail[*] (22 cases: 1x, '', '   ', h, ms, 1m1h, 1s1m, 1ms1s, 1h1h, 1s1s, -5s, -5, +5s, '1h 30m', 1.h, .5h, 1,5h, abc, 1hh, 1h30, inf, nan)",
+        "requirements": [
+          4,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_invalid_string_on_command_line[*] (1m1h, 1h1h, -5s, 1x)",
+        "requirements": [
+          6,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_negative_number_default_fails",
+        "requirements": [
+          5,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_overflowing_value_fails",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bounds_are_inclusive[*] (1s, 30m, 1h)",
+        "requirements": [
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_out_of_range_fails[*] (4 cases: both bounds, min only, max only)",
+        "requirements": [
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_out_of_range_on_command_line",
+        "requirements": [
+          7,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_timedelta_default_is_range_checked",
+        "requirements": [
+          5,
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_min_max_attributes_stored",
+        "requirements": [
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_get_metavar",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_shows_metavar",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_to_info_dict[*] (2 cases)",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_option_info_dict_includes_type",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      }
+    ],
+    "untested_requirements": [
+      "Req 2: storing min/max 'unchanged' is only checked with ==, not identity (minor).",
+      "Req 4: non-ASCII digits (e.g. Arabic-Indic digits) are not tested, though the spec requires ASCII digits only.",
+      "Req 5: non-string, non-int input (e.g. a float such as 2.5) going through str() is not tested.",
+      "Req 2: uppercase multi-letter default_unit such as 'MS' is not tested (only 'M' and 'H' are)."
+    ],
+    "solution_leak": {
+      "leak": false,
+      "details": "The document only describes observable behaviour: the grammar, error messages, the range-string format and the info dict. It does not mention the private helpers (_parse, _describe_range, _DURATION_UNITS, the regexes) and gives no code bodies. self.fail is Click's public ParamType API."
+    },
+    "typos": [],
+    "structured_data_schema": {
+      "applicable": true,
+      "ok": true,
+      "details": "The to_info_dict() output says 'exactly' and lists its keys and values, including the lowercased default_unit. Error message templates and range formats are given verbatim with examples."
+    },
+    "realism": {
+      "score": 5,
+      "comment": "A duration/timedelta parameter type is a common and plausible Click feature request. It follows the existing DateTime/IntRange patterns (range wording, info dict, metavar, fail())."
+    },
+    "test_quality": {
+      "ok": true,
+      "comment": "The tests are deterministic and well parametrized. They use only public API: convert, the attributes listed in the spec, to_info_dict, get_metavar and CliRunner output. Message assertions match templates the spec gives verbatim. Command-line tests use substring matching, so other usage text cannot break them. Float-based tests ('2.5' hours, '1.5h') give exact timedeltas whether the parser uses float or Decimal, as long as the result is a correct timedelta. No private helpers are referenced.",
+      "overconstraining_tests": []
+    },
+    "fixes": [
+      "Optional: add a test checking that Duration(min=lo).min is lo (identity), to enforce 'store them unchanged'.",
+      "Optional: add a test that a non-ASCII digit string (e.g. '\u0665s') fails, to enforce the 'ASCII digits' wording.",
+      "Optional: add a test that a float default (e.g. 2.5 with default_unit='h') converts through str()."
+    ]
+  },
+  "session_id": "29a15335-398c-473b-a178-2343644df936",
+  "cost_usd": 0.2136078,
+  "model": "claude-opus-5-5",
+  "turns": 4,
+  "seconds": 31.8,
+  "ok": true
+}

@@ -1,0 +1,538 @@
+{
+  "review": {
+    "pass": true,
+    "traceability": [
+      {
+        "test": "test_exported_and_defaults",
+        "requirements": [
+          1
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_attributes_store_constructor_arguments",
+        "requirements": [
+          1
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_units[*] (22 params)",
+        "requirements": [
+          3,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_whitespace_allowed[*]",
+        "requirements": [
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_binary_default[*]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_fractional_whole_bytes[*]",
+        "requirements": [
+          2,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_fractional_with_binary_default",
+        "requirements": [
+          3,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_fractional_not_whole[*]",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_fractional_not_whole_message_via_cli",
+        "requirements": [
+          4,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_invalid_size[*] (19 params)",
+        "requirements": [
+          2,
+          3,
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_invalid_size_message_via_cli",
+        "requirements": [
+          5,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_negative_size_via_cli",
+        "requirements": [
+          2,
+          5,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bool_rejected[True/False]",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_negative_int_rejected",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_other_types_rejected[*]",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bounds_inclusive[*]",
+        "requirements": [
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bounds_violation[*]",
+        "requirements": [
+          3,
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bounds_violation_via_cli",
+        "requirements": [
+          6,
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_int_returned_unchanged[*]",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_int_bounds_checked",
+        "requirements": [
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_int_default",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_string_default",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_int_default_out_of_range",
+        "requirements": [
+          7,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_none_value_is_missing",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_metavar",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_metavar_argument",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_to_info_dict_defaults",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_to_info_dict_custom",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_to_info_dict_through_command",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_command_line_value",
+        "requirements": [
+          2,
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_value",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_invalid_value",
+        "requirements": [
+          5,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_multiple_split_on_whitespace",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_map[*]",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_map_invalid",
+        "requirements": [
+          4,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_one_invalid",
+        "requirements": [
+          6,
+          7,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nargs_option",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nargs_argument",
+        "requirements": [
+          2,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_argument_error_hint",
+        "requirements": [
+          5,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_prompt_retries_invalid_value",
+        "requirements": [
+          6,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_clamp[*]",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_clamp_single_bound",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_clamp_without_bounds_is_noop",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_clamp_does_not_hide_invalid_values[*]",
+        "requirements": [
+          4,
+          5,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_clamp_default_and_envvar_via_cli",
+        "requirements": [
+          8,
+          9,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_clamp_in_info_dict",
+        "requirements": [
+          9,
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bounds_from_size_strings[*]",
+        "requirements": [
+          1,
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_string_bounds_used_in_conversion_and_messages",
+        "requirements": [
+          7,
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bound_type_error[*]",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bound_value_error[*]",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_binary_default_changes_bound_order",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_shows_range[*]",
+        "requirements": [
+          7,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_without_bounds_has_no_range",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_range_with_default_and_help_text",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_range_on_help_page",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_all_units_after_number",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_singular_byte",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_keeps_typed_text[*]",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_nothing_for_non_numbers[*]",
+        "requirements": [
+          2,
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_skips_fractional_bytes",
+        "requirements": [
+          4,
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_respects_bounds",
+        "requirements": [
+          7,
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_with_clamp_shows_clamped_size",
+        "requirements": [
+          8,
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_follows_binary_default",
+        "requirements": [
+          3,
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_custom_shell_complete_overrides_type",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      }
+    ],
+    "untested_requirements": [
+      "Rule 4 says the result must be exact and not affected by binary floating-point rounding. No test catches a float-based implementation: every fractional case (1.5KB, 2.25MB, .5KiB, 1.0001KiB, 0.0001K) gives the same whole/not-whole answer with naive float multiplication. A case such as '1.1K' == 1100 or '0.3KB' == 300 would catch it (with floats, 1.1*1000 = 1100.0000000000002).",
+      "Constraint: CHANGES.md entry is not tested (acceptable)."
+    ],
+    "solution_leak": {
+      "leak": false,
+      "details": "The document describes observable behaviour, messages and an interface stub only. It does not reveal the core.py isinstance change, the regex, or the use of Decimal."
+    },
+    "typos": [],
+    "realism": {
+      "score": 4,
+      "comment": "A built-in data-size parameter type is a plausible Click feature, and it fits next to IntRange/FloatRange and UUID. The full clamp/completion surface is more elaborate than an upstream PR would likely be, but it is consistent with the existing range types."
+    },
+    "test_quality": {
+      "ok": true,
+      "comment": "The tests are deterministic and use only public API: convert, BadParameter.message, get_help_record, to_info_dict, ShellComplete.get_completions and CliRunner. No private helpers are used. The help-range tests check get_help_record output, not _describe_range, so an alternative help-extra implementation would still pass. Minor nit: the module docstring shows the signature as ByteSize(min=None, max=None, binary_default=False) without clamp, and has a leftover 'The fuller version adds' paragraph. This is cosmetic only.",
+      "overconstraining_tests": []
+    },
+    "fixes": [
+      "Optional: add a float-rounding case to test_fractional_whole_bytes, for example ('1.1K', 1100) and ('0.3KB', 300), so that the 'exact product' part of rule 4 is actually enforced.",
+      "Optional (cosmetic): in the test module docstring, add clamp to the ByteSize signature and remove the 'The fuller version adds' wording."
+    ]
+  },
+  "history": [
+    {
+      "round": 0,
+      "pass": false,
+      "uncovered": 0,
+      "untraced": 145,
+      "leak": false,
+      "typos": 2,
+      "realism": 4
+    },
+    {
+      "round": 1,
+      "pass": true,
+      "uncovered": 0,
+      "untraced": 145,
+      "leak": false,
+      "typos": 0,
+      "realism": 4
+    }
+  ],
+  "pass": true
+}

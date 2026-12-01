@@ -1,0 +1,229 @@
+{
+  "review": {
+    "pass": true,
+    "traceability": [
+      {
+        "test": "test_color_default_strips_ansi",
+        "requirements": [
+          1,
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_color_matches_invoke[False]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_color_matches_invoke[True]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_prog_name_for_unnamed_command",
+        "requirements": [
+          2,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_prog_name_uses_get_default_prog_name",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_does_not_invoke_command_callbacks",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_env_overrides_apply",
+        "requirements": [
+          3,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_error_propagates_even_with_catch_exceptions",
+        "requirements": [
+          11,
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_flat_group_keys",
+        "requirements": [
+          2,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_follows_custom_list_commands_order",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_rendering_error_propagates",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_hidden_included_when_requested",
+        "requirements": [
+          4,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_hidden_root_is_always_included",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_hidden_skipped_by_default",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_missing_command_is_skipped",
+        "requirements": [
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nested_depth_first_order",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_prog_name_overrides_keys_and_usage",
+        "requirements": [
+          2,
+          3,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_required_params_do_not_fail",
+        "requirements": [
+          3,
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_single_command_returns_one_page",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_usage_lines_contain_full_path",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_uses_runner_terminal_width",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_value_matches_help_invocation[cli-a-leaf]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_value_matches_help_invocation[cli-a]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_value_matches_help_invocation[cli-b]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_value_matches_help_invocation[cli]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      }
+    ],
+    "untested_requirements": [
+      "Req 12 (CHANGES.md entry) is not tested. This is acceptable because it is a documentation item.",
+      "Req 11's claim that exceptions raised while building a context propagate (as opposed to exceptions from help rendering) has no dedicated test."
+    ],
+    "solution_leak": {
+      "leak": false,
+      "details": "The document only describes observable behaviour: keys, ordering, equality with invoke output, hidden handling, env and error propagation. It does not mention make_context, resilient_parsing, isolation() or the walk/render helpers."
+    },
+    "typos": [],
+    "realism": {
+      "score": 4,
+      "comment": "Exporting the help for a whole command tree is a common need for docs and snapshot tests. CliRunner is a reasonable place for it, but upstream might prefer a standalone utility."
+    },
+    "structured_data_schema": {
+      "applicable": true,
+      "ok": true,
+      "details": "The return format (dict[str, str]) is defined precisely: keys are space-joined command paths in depth-first pre-order, and each value equals the invoke --help output."
+    },
+    "test_quality": {
+      "ok": true,
+      "comment": "Tests are deterministic and use only the public API. Most of them compare against runner.invoke output, so any faithful implementation passes. test_error_propagates_even_with_catch_exceptions replaces get_help on the instance. That relies on help being rendered through ctx.get_help()/command.get_help, but Req 11 names get_help explicitly and Req 3 requires the same output as invoke, so this is justified. I could not run the tests in this environment (command needed approval), so this review is static.",
+      "overconstraining_tests": []
+    },
+    "fixes": [
+      "Optional: add a test where make_context raises (for example, a custom Command whose make_context raises). This would cover the 'building a command's context' part of Req 11."
+    ]
+  },
+  "history": [
+    {
+      "round": 0,
+      "pass": true,
+      "uncovered": 0,
+      "untraced": 0,
+      "leak": false,
+      "typos": 0,
+      "realism": 4
+    }
+  ],
+  "pass": true
+}

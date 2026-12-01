@@ -1,0 +1,428 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..8c24bab 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,24 @@
++## Unreleased
++
++- Add the `default_from` parameter to {class}`Parameter`, {func}`option` and
++  {func}`argument`. A parameter given no value on the command line, through an
++  environment variable or the default map takes the processed value of the named
++  parameter, converted by its own type and callback, and reported as
++  {attr}`ParameterSource.DEFAULT`.
++    - The name is looked up on the command first, then on the nearest parent
++      command that declares it, so a subcommand can default to an option of its
++      group. A parameter of the same command is always processed first.
++    - The named parameter may use `expose_value=False`.
++    - Names found on no command and cycles raise `TypeError` when the context is
++      made.
++    - A conversion or validation error about a copied value names its source:
++      `Invalid value for '--dst' (copied from '--src'): ...`.
++    - `show_default` renders `(same as --src)`.
++    - An argument using `default_from` is not required unless `required=True` is
++      passed.
++    - `iter_params_for_processing` puts each named parameter before the
++      parameters that copy it.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..c2cbb56 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -156,8 +156,15 @@ def iter_params_for_processing(
+     The invocation order takes precedence over the declaration order. I.e. the
+     order in which the user provided them to the CLI is respected.
+ 
++    A parameter named by another parameter's :attr:`~Parameter.default_from`
++    is always processed before that parameter.
++
+     This behavior and its effect on callback evaluation is detailed at:
+     https://click.palletsprojects.com/en/stable/advanced/#callback-evaluation-order
++
++    .. versionchanged:: 8.6.0
++        Parameters are reordered to follow :attr:`~Parameter.default_from`.
++        Raises :exc:`TypeError` if those dependencies form a cycle.
+     """
+ 
+     def sort_key(item: Parameter) -> tuple[bool, float]:
+@@ -168,7 +175,102 @@ def iter_params_for_processing(
+ 
+         return not item.is_eager, idx
+ 
+-    return sorted(declaration_order, key=sort_key)
++    ordered = sorted(declaration_order, key=sort_key)
++
++    if not any(param.default_from is not None for param in ordered):
++        return ordered
++
++    return _order_by_default_from(ordered)
++
++
++def _order_by_default_from(ordered: list[Parameter]) -> list[Parameter]:
++    """Reorder parameters so that every parameter named by another
++    parameter's :attr:`~Parameter.default_from` is processed before it.
++
++    The relative order of ``ordered`` is kept as much as possible: a
++    source parameter is only pulled forward right before the first
++    parameter that depends on it.
++
++    A ``default_from`` naming no parameter in ``ordered`` adds no
++    dependency, it may name a parameter of a parent command.
++
++    :raises TypeError: if the dependencies form a cycle.
++    """
++    by_name: dict[str, list[Parameter]] = {}
++
++    for param in ordered:
++        if param.name:
++            by_name.setdefault(param.name, []).append(param)
++
++    result: list[Parameter] = []
++    done: set[int] = set()
++    # Parameters currently being resolved, outermost dependent first.
++    stack: list[Parameter] = []
++
++    def visit(param: Parameter) -> None:
++        if id(param) in done:
++            return
++
++        for index, pending in enumerate(stack):
++            if pending is param:
++                chain = " -> ".join([p.name for p in stack[index:]] + [param.name])
++                raise TypeError(
++                    f"Parameter '{param.name}' has a circular 'default_from'"
++                    f" dependency: {chain}."
++                )
++
++        if param.default_from is not None:
++            stack.append(param)
++
++            for source in by_name.get(param.default_from, ()):
++                visit(source)
++
++            stack.pop()
++
++        done.add(id(param))
++        result.append(param)
++
++    for param in ordered:
++        visit(param)
++
++    return result
++
++
++def _find_default_from_source(
++    ctx: Context, name: str
++) -> tuple[Context, Parameter] | None:
++    """Find the parameter called ``name`` that a ``default_from`` refers to:
++    a parameter of the context's own command, or else of the nearest parent
++    context's command that declares one. Returns the context it belongs to
++    and the parameter, or ``None`` if no such parameter exists.
++    """
++    current: Context | None = ctx
++
++    while current is not None:
++        for param in current.command.get_params(current):
++            if param.name == name:
++                return current, param
++
++        current = current.parent
++
++    return None
++
++
++def _check_default_from(ctx: Context, params: cabc.Iterable[Parameter]) -> None:
++    """Raise :exc:`TypeError` if a ``default_from`` of ``params`` names no
++    parameter of the command or of its parent commands.
++    """
++    for param in params:
++        if (
++            param.default_from is not None
++            and _find_default_from_source(ctx, param.default_from) is None
++        ):
++            raise TypeError(
++                f"Parameter '{param.name}' has default_from="
++                f"'{param.default_from}', but no parameter named"
++                f" '{param.default_from}' exists on the command or its"
++                " parent commands."
++            )
+ 
+ 
+ class ParameterSource(enum.IntEnum):
+@@ -340,6 +442,7 @@ class Context:
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+     _param_default_explicit: dict[str, bool]
++    _unexposed_values: dict[str, t.Any]
+     _exit_stack: ExitStack
+ 
+     def __init__(
+@@ -515,6 +618,10 @@ class Context:
+         # tie-break feature-switch groups where multiple options share a parameter name
+         # and both fall back to their default value.
+         self._param_default_explicit = {}
++        # Processed values of parameters with ``expose_value=False``. They are not
++        # passed to the callback but can still be the source of another
++        # parameter's ``default_from``.
++        self._unexposed_values = {}
+         self._exit_stack = ExitStack()
+ 
+     @property
+@@ -1368,10 +1475,12 @@ class Command:
+         if not args and self.no_args_is_help and not ctx.resilient_parsing:
+             raise NoArgsIsHelpError(ctx)
+ 
++        params = self.get_params(ctx)
++        _check_default_from(ctx, params)
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
+-        for param in iter_params_for_processing(param_order, self.get_params(ctx)):
++        for param in iter_params_for_processing(param_order, params):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+@@ -2255,6 +2364,21 @@ class Parameter(ABC):
+                         cannot be required, a ValueError will be raised otherwise.
+     :param help: the help string. It is dedented and get a deprecated label if
+         appropriate.
++    :param default_from: the :attr:`name` of another parameter. When no value
++        is given for this parameter on the command line, through its
++        environment variable or through the default map, it takes the
++        processed value of that other parameter, which is then converted and
++        validated by this parameter's own type and callback. The source is
++        reported as :attr:`ParameterSource.DEFAULT`. The name is looked up on
++        the command first, then on the nearest parent command declaring it.
++        The other parameter may have ``expose_value=False``, and a parameter
++        of the same command is always processed first. If its value is
++        ``None`` or empty, this parameter is treated as missing. Errors about
++        a copied value name the other parameter. Cannot be combined with
++        ``default``.
++
++    .. versionchanged:: 8.6.0
++        Added the ``default_from`` parameter.
+ 
+     .. versionchanged:: 8.5.1
+         New ``help`` parameter to replace the one from :class:`Option` and
+@@ -2324,6 +2448,10 @@ class Parameter(ABC):
+     )
+     deprecated: bool | str
+     help: str | None
++    #: Name of the parameter this parameter copies its default value from.
++    #:
++    #: .. versionadded:: 8.6.0
++    default_from: str | None = None
+ 
+     def __init__(
+         self,
+@@ -2352,10 +2480,17 @@ class Parameter(ABC):
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        default_from: str | None = None,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+         )
++
++        if default_from is not None and default is not UNSET:
++            raise TypeError(
++                f"Parameter '{self.name}' cannot use both 'default' and"
++                " 'default_from'."
++            )
+         self.type: types.ParamType[t.Any] = types.convert_type(type, default)
+ 
+         # Default nargs to what the type tells us if we have that
+@@ -2382,6 +2517,7 @@ class Parameter(ABC):
+         self.envvar = envvar
+         self._custom_shell_complete = shell_complete
+         self.deprecated = deprecated
++        self.default_from = default_from
+ 
+         if help:
+             help = inspect.cleandoc(help)
+@@ -2489,6 +2625,15 @@ class Parameter(ABC):
+         :param call: If the default is a callable, call it. Disable to
+             return the callable instead.
+ 
++        If :attr:`default_from` is set and the default map has no value for
++        this parameter, the current value of the named parameter in
++        :attr:`Context.params` is returned instead of :attr:`default`, or
++        :data:`UNSET` if that value is not available, ``None`` or empty. It is
++        never called.
++
++        .. versionchanged:: 8.6.0
++            Support :attr:`default_from`.
++
+         .. versionchanged:: 8.0.2
+             Type casting is no longer performed when getting a default.
+ 
+@@ -2502,6 +2647,9 @@ class Parameter(ABC):
+         .. versionchanged:: 8.0
+             Added the ``call`` parameter.
+         """
++        if self._derives_default(ctx):
++            return self._derived_default(ctx)
++
+         value = ctx.lookup_default(self.name, call=False)
+ 
+         if value is None and not ctx._default_map_has(self.name):
+@@ -2512,6 +2660,57 @@ class Parameter(ABC):
+ 
+         return value
+ 
++    def _derives_default(self, ctx: Context) -> bool:
++        """Whether the default of this parameter comes from the parameter
++        named by :attr:`default_from`. A value in the default map takes
++        precedence.
++        """
++        return (
++            self.default_from is not None
++            and ctx.lookup_default(self.name, call=False) is None
++            and not ctx._default_map_has(self.name)
++        )
++
++    def _derived_default(self, ctx: Context) -> t.Any:
++        """The processed value of the :attr:`default_from` parameter, or
++        :data:`UNSET` if it is not available, ``None`` or an empty tuple.
++        """
++        assert self.default_from is not None
++        found = _find_default_from_source(ctx, self.default_from)
++
++        if found is None:
++            return UNSET
++
++        source_ctx, source = found
++
++        if source.expose_value:
++            value = source_ctx.params.get(source.name, UNSET)
++        else:
++            value = source_ctx._unexposed_values.get(source.name, UNSET)
++
++        if value is None or (isinstance(value, tuple) and not value):
++            return UNSET
++
++        return value
++
++    def _default_from_hint(self, ctx: Context) -> str:
++        """How the :attr:`default_from` parameter is named in help output and
++        error messages: its longest-prefixed option name, or its metavar for an
++        argument. Falls back to the bare name if the parameter is not found.
++        """
++        assert self.default_from is not None
++        found = _find_default_from_source(ctx, self.default_from)
++
++        if found is None:
++            return self.default_from
++
++        param = found[1]
++
++        if isinstance(param, Option) and param.opts:
++            return max(param.opts, key=lambda o: len(_split_opt(o)[0]))
++
++        return param.human_readable_name
++
+     @abstractmethod
+     def add_to_parser(self, parser: _OptionParser, ctx: Context) -> None: ...
+ 
+@@ -2806,9 +3005,30 @@ class Parameter(ABC):
+                 )
+                 echo(style(message, fg="red"), err=True)
+ 
++            # Whether the value was copied from the ``default_from`` parameter.
++            copied = (
++                value is not UNSET
++                and source == ParameterSource.DEFAULT
++                and self._derives_default(ctx)
++            )
++
+             # Process the value through the parameter's type.
+             try:
+                 value = self.process_value(ctx, value)
++            except BadParameter as e:
++                if not ctx.resilient_parsing:
++                    if (
++                        copied
++                        and not isinstance(e, MissingParameter)
++                        and e.param_hint is None
++                        and e.param in (None, self)
++                    ):
++                        e.param_hint = _("{param} (copied from '{source}')").format(
++                            param=self.get_error_hint(ctx),
++                            source=self._default_from_hint(ctx),
++                        )
++                    raise
++                value = UNSET
+             except Exception:
+                 if not ctx.resilient_parsing:
+                     raise
+@@ -2838,6 +3058,8 @@ class Parameter(ABC):
+             if self.expose_value:
+                 ctx.params[self.name] = value
+                 ctx._param_default_explicit[self.name] = self._default_explicit
++            elif self.name:
++                ctx._unexposed_values[self.name] = value
+         elif existing_source is not None:
+             # Lost arbitration; restore the winning option's source.
+             ctx.set_parameter_source(self.name, existing_source)
+@@ -3046,7 +3268,7 @@ class Option(Parameter):
+         # without reintroducing parallel "was it explicit?" tracking.
+         self.flag_value = flag_value
+         self.count = count
+-        if count and self.default is UNSET:
++        if count and self.default is UNSET and self.default_from is None:
+             self.default = 0
+ 
+         self.allow_from_autoenv = allow_from_autoenv
+@@ -3242,6 +3464,14 @@ class Option(Parameter):
+             ``flag_value=False, default=True``.
+         """
+         raw = super().get_default(ctx, call=False)
++
++        if self._derives_default(ctx):
++            # A value copied from another parameter is already processed: only
++            # apply the flag fallbacks, never call it.
++            if raw is UNSET:
++                return self._resolve_lazy_default(raw)
++            return raw
++
+         value = self._resolve_lazy_default(raw)
+         # Only invoke the value as a callable when the lazy resolver passed it through
+         # unchanged. If the resolver substituted ``True`` -> :attr:`flag_value`, the
+@@ -3461,11 +3691,17 @@ class Option(Parameter):
+         elif ctx.show_default is not None:
+             show_default = ctx.show_default
+ 
++        derives_default = self._derives_default(ctx)
++
+         if show_default_is_str or (
+-            show_default and (default_value not in (None, UNSET))
++            show_default and (derives_default or default_value not in (None, UNSET))
+         ):
+             if show_default_is_str:
+                 default_string = f"({self.show_default})"
++            elif derives_default:
++                default_string = _("(same as {name})").format(
++                    name=self._default_from_hint(ctx)
++                )
+             elif isinstance(default_value, (list, tuple)):
+                 default_string = ", ".join(str(d) for d in default_value)
+             elif isinstance(default_value, enum.Enum):
+@@ -3721,9 +3957,13 @@ class Argument(Parameter):
+         if required is None:
+             # The argument gets automatically required if it has no explicit default
+             # value set and is setup to match at least one value.
+-            if attrs.get("default", UNSET) is UNSET:
++            if (
++                attrs.get("default", UNSET) is UNSET
++                and attrs.get("default_from") is None
++            ):
+                 required = attrs.get("nargs", 1) > 0
+-            # If the argument has a default value, it is not required.
++            # If the argument has a default value, or derives it from another
++            # parameter with ``default_from``, it is not required.
+             else:
+                 required = False
+ 

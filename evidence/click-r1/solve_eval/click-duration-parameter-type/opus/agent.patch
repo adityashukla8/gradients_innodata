@@ -1,0 +1,202 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..8022366 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,11 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add the {class}`Duration` parameter type, which converts strings such as
++  `90s` or `1h30m` to {class}`datetime.timedelta`, with optional `min` and
++  `max` bounds and a configurable `default_unit` for bare numbers.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..61f8c42 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..66c73ae 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,11 +4,13 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -590,6 +592,155 @@ class DateTime(ParamType[datetime]):
+         return "DateTime"
+ 
+ 
++class DurationInfoDict(ParamTypeInfoDict):
++    min: timedelta | None
++    max: timedelta | None
++    default_unit: str
++
++
++_DURATION_UNITS: dict[str, str] = {
++    "w": "weeks",
++    "d": "days",
++    "h": "hours",
++    "m": "minutes",
++    "s": "seconds",
++    "ms": "milliseconds",
++}
++_DURATION_NUMBER = r"[0-9]+(?:\.[0-9]+)?"
++_DURATION_BARE_RE = re.compile(rf"({_DURATION_NUMBER})", re.ASCII)
++_DURATION_RE = re.compile(
++    "".join(
++        rf"(?:(?P<{unit}>{_DURATION_NUMBER}){unit})?"
++        for unit in ("w", "d", "h", "m", "s", "ms")
++    ),
++    re.ASCII | re.IGNORECASE,
++)
++
++
++class Duration(ParamType[timedelta]):
++    """Convert a time span such as ``90s``, ``1h30m`` or ``1.5d`` into a
++    :class:`datetime.timedelta`.
++
++    A duration is one or more components without separators, each a
++    non-negative decimal number followed by a unit: ``w`` (weeks), ``d``
++    (days), ``h`` (hours), ``m`` (minutes), ``s`` (seconds) or ``ms``
++    (milliseconds). Units are case-insensitive and must appear in
++    decreasing order, each at most once. A bare number is interpreted in
++    ``default_unit``.
++
++    :param min: Inclusive minimum, or ``None`` for unbounded.
++    :param max: Inclusive maximum, or ``None`` for unbounded.
++    :param default_unit: Unit for a number given without a unit.
++
++    .. versionadded:: 8.6.0
++    """
++
++    name = "duration"
++
++    def __init__(
++        self,
++        min: timedelta | None = None,
++        max: timedelta | None = None,
++        default_unit: str = "s",
++    ) -> None:
++        unit = default_unit.lower() if isinstance(default_unit, str) else None
++
++        if unit not in _DURATION_UNITS:
++            raise ValueError(
++                f"Invalid default_unit {default_unit!r}, expected one of"
++                f" {', '.join(map(repr, _DURATION_UNITS))}."
++            )
++
++        self.min = min
++        self.max = max
++        self.default_unit: str = unit
++
++    def to_info_dict(self) -> DurationInfoDict:
++        return {
++            "param_type": "Duration",
++            "name": self.name,
++            "min": self.min,
++            "max": self.max,
++            "default_unit": self.default_unit,
++        }
++
++    def get_metavar(self, param: Parameter, ctx: Context) -> str:
++        return "DURATION"
++
++    def _parse(self, text: str) -> timedelta | None:
++        text = text.strip()
++
++        if not text:
++            return None
++
++        bare = _DURATION_BARE_RE.fullmatch(text)
++
++        if bare is not None:
++            parts = {self.default_unit: bare.group(1)}
++        else:
++            match = _DURATION_RE.fullmatch(text)
++
++            if match is None:
++                return None
++
++            parts = {k: v for k, v in match.groupdict().items() if v is not None}
++
++            if not parts:
++                return None
++
++        result = timedelta()
++
++        for unit, number in parts.items():
++            amount: int | float = float(number) if "." in number else int(number)
++            result += timedelta(**{_DURATION_UNITS[unit]: amount})
++
++        return result
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        if isinstance(value, timedelta):
++            rv = value
++        else:
++            try:
++                text = value if isinstance(value, str) else str(value)
++                parsed = self._parse(text)
++            except (OverflowError, ValueError, TypeError, ArithmeticError):
++                parsed = None
++
++            if parsed is None:
++                self.fail(
++                    _("{value!r} is not a valid duration.").format(value=value),
++                    param,
++                    ctx,
++                )
++
++            rv = parsed
++
++        if (self.min is not None and rv < self.min) or (
++            self.max is not None and rv > self.max
++        ):
++            if self.min is not None and self.max is not None:
++                range_str = f"{self.min}<=x<={self.max}"
++            elif self.min is not None:
++                range_str = f"x>={self.min}"
++            else:
++                range_str = f"x<={self.max}"
++
++            self.fail(
++                _("{value} is not in the range {range}.").format(
++                    value=rv, range=range_str
++                ),
++                param,
++                ctx,
++            )
++
++        return rv
++
++    def __repr__(self) -> str:
++        return "Duration"
++
++
+ class _NumberParamTypeBase(
+     ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]
+ ):

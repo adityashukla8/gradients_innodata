@@ -1,0 +1,103 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..16ed4bd 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,9 @@
++## Unreleased
++
++- Add the `allow_abbreviated_options` context setting, which lets unambiguous
++  prefixes of long options be used (for example `--verb` for `--verbose`).
++  It is off by default and inherited by subcommands.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..45b1ee5 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -276,6 +276,9 @@ class Context:
+                   codes are used in texts that Click prints which is by
+                   default not the case.  This for instance would affect
+                   help output.
++    :param allow_abbreviated_options: Allow unambiguous prefixes of long
++        options to be used. Inherited from the parent context, ``False``
++        by default.
+     :param show_default: Show the default value for commands. If this
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+@@ -360,6 +363,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        allow_abbreviated_options: bool | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +511,14 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        if allow_abbreviated_options is None:
++            allow_abbreviated_options = (
++                parent.allow_abbreviated_options if parent is not None else False
++            )
++
++        #: Allow unambiguous prefixes of long options to be used.
++        self.allow_abbreviated_options: bool = allow_abbreviated_options
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..a40a19f 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -467,6 +467,33 @@ class _OptionParser:
+ 
+         return value
+ 
++    def _resolve_abbreviation(self, typed: str, opt: str) -> str:
++        """Resolve ``opt`` to the unique long option it is a prefix of, or
++        return it unchanged if there is no candidate.
++        """
++        prefix, _rest = _split_opt(opt)
++        if not prefix:
++            return opt
++        if len(prefix) == 1 and (len(opt) == 2 or opt[:2] in self._short_opt):
++            # Short option, cluster, or short option with attached value.
++            return opt
++
++        matches = [
++            name
++            for name in self._long_opt
++            if name.startswith(opt) and _split_opt(name)[0] == prefix
++        ]
++        if not matches:
++            return opt
++        if len({id(self._long_opt[m]) for m in matches}) > 1:
++            raise BadOptionUsage(
++                typed,
++                _("Option {name!r} is ambiguous ({matches}).").format(
++                    name=typed, matches=", ".join(sorted(matches))
++                ),
++            )
++        return matches[0]
++
+     def _process_opts(self, arg: str, state: _ParsingState) -> None:
+         explicit_value = None
+         # Long option handling happens in two parts.  The first part is
+@@ -478,6 +505,13 @@ class _OptionParser:
+             long_opt = arg
+         norm_long_opt = _normalize_opt(long_opt, self.ctx)
+ 
++        if (
++            self.ctx is not None
++            and self.ctx.allow_abbreviated_options
++            and norm_long_opt not in self._long_opt
++        ):
++            norm_long_opt = self._resolve_abbreviation(long_opt, norm_long_opt)
++
+         # At this point we will match the (assumed) long option through
+         # the long option matching code.  Note that this allows options
+         # like "-foo" to be matched as long options.

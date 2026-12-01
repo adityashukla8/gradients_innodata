@@ -1,0 +1,361 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..515b265 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,16 @@
++## Unreleased
++
++- Add the {class}`ByteSize` parameter type, which converts human-readable
++  data sizes such as `512`, `10K`, `1.5MB` or `2GiB` into an `int` number of
++  bytes. Units are case-insensitive; `K`, `M`, `G` and `T` (with or without
++  `B`) are powers of 1000 unless `binary_default=True`, and `KiB`, `MiB`,
++  `GiB` and `TiB` are always powers of 1024. Optional inclusive `min` and
++  `max` bounds may be given as bytes or as size strings, and are validated
++  when the type is created. With `clamp=True`, an out-of-range size is
++  clamped to the nearest bound. An option's help shows the range like
++  {class}`IntRange` does, and shell completion suggests units that give an
++  accepted size for the number typed so far.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..2399bb3 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -54,6 +54,7 @@ from .termui import secho as secho
+ from .termui import style as style
+ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
++from .types import ByteSize as ByteSize
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
+ from .types import File as File
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..8705fdb 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -3489,7 +3489,7 @@ class Option(Parameter):
+                 extra["default"] = default_string
+ 
+         if (
+-            isinstance(self.type, types._NumberRangeBase)
++            isinstance(self.type, (types._NumberRangeBase, types.ByteSize))
+             # skip count with default range type
+             and not (self.count and self.type.min == 0 and self.type.max is None)
+         ):
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..66f91e4 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,6 +4,7 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+@@ -20,6 +21,8 @@ from .utils import _safecall
+ from .utils import format_filename
+ 
+ if t.TYPE_CHECKING:
++    from decimal import Decimal
++
+     import typing_extensions as te
+ 
+     from .core import Context
+@@ -907,6 +910,293 @@ class UUIDParameterType(ParamType[uuid.UUID]):
+         return "UUID"
+ 
+ 
++class ByteSizeInfoDict(ParamTypeInfoDict):
++    min: int | None
++    max: int | None
++    binary_default: bool
++    clamp: bool
++
++
++class ByteSize(ParamType[int]):
++    """Convert a human-readable data size such as ``512``, ``10K``,
++    ``1.5MB`` or ``2GiB`` into an :class:`int` number of bytes.
++
++    The value is a non-negative number, optionally followed by a unit.
++    Whitespace is allowed between the number and the unit. Units are
++    case-insensitive:
++
++    -   No unit or ``B`` is one byte.
++    -   ``K``/``KB``, ``M``/``MB``, ``G``/``GB`` and ``T``/``TB`` are
++        powers of 1000.
++    -   ``KiB``, ``MiB``, ``GiB`` and ``TiB`` are powers of 1024.
++
++    A fractional number is accepted when it gives a whole number of
++    bytes, so ``1.5KB`` is ``1500`` but ``1.5B`` fails.
++
++    An :class:`int` value, such as a ``default``, is accepted as a
++    number of bytes without parsing. A :class:`bool` value is rejected.
++
++    The bounds are shown in an option's help text the same way as for
++    :class:`IntRange`, and shell completion suggests the units that
++    give an accepted size for the number typed so far.
++
++    :param min: The smallest accepted number of bytes, inclusive. May
++        be a size string such as ``"1MiB"``, which is parsed with this
++        type's units. ``None`` means no lower bound.
++    :param max: The largest accepted number of bytes, inclusive. May
++        be a size string. ``None`` means no upper bound.
++    :param binary_default: Treat the decimal units ``K``, ``KB``, ``M``,
++        ``MB``, ``G``, ``GB``, ``T`` and ``TB`` as powers of 1024. The
++        explicit ``KiB`` forms are not affected. This also applies to
++        size strings given as ``min`` and ``max``.
++    :param clamp: Clamp a size outside the bounds to the nearest bound
++        instead of failing. Values that are not valid sizes still fail.
++    :raises TypeError: If ``min`` or ``max`` is not an ``int``, a
++        ``str`` or ``None``.
++    :raises ValueError: If ``min`` or ``max`` is not a valid size, or
++        ``min`` is greater than ``max``.
++
++    .. versionadded:: 8.6.0
++    """
++
++    name = "bytesize"
++
++    min: int | None
++    max: int | None
++    binary_default: bool
++    clamp: bool
++
++    _pattern: t.ClassVar[re.Pattern[str]] = re.compile(
++        r"\s*(\d+(?:\.\d+)?|\.\d+)\s*([a-z]*)\s*", re.ASCII | re.IGNORECASE
++    )
++    _complete_pattern: t.ClassVar[re.Pattern[str]] = re.compile(
++        r"(\d+(?:\.\d+)?|\.\d+)([a-z]*)", re.ASCII | re.IGNORECASE
++    )
++    _exponents: t.ClassVar[dict[str, int]] = {
++        "k": 1,
++        "m": 2,
++        "g": 3,
++        "t": 4,
++    }
++    #: Units offered by shell completion, in the order they are offered.
++    _units: t.ClassVar[tuple[str, ...]] = (
++        "B",
++        "K",
++        "KB",
++        "KiB",
++        "M",
++        "MB",
++        "MiB",
++        "G",
++        "GB",
++        "GiB",
++        "T",
++        "TB",
++        "TiB",
++    )
++
++    def __init__(
++        self,
++        min: int | str | None = None,
++        max: int | str | None = None,
++        binary_default: bool = False,
++        clamp: bool = False,
++    ) -> None:
++        self.binary_default = binary_default
++        self.clamp = clamp
++        self.min = self._convert_bound("min", min)
++        self.max = self._convert_bound("max", max)
++
++        if self.min is not None and self.max is not None and self.min > self.max:
++            raise ValueError(
++                f"ByteSize 'min' ({self.min}) must not be greater than"
++                f" 'max' ({self.max})."
++            )
++
++    def _convert_bound(self, name: str, value: int | str | None) -> int | None:
++        """Validate and normalize a ``min`` or ``max`` argument."""
++        if value is None:
++            return None
++
++        if isinstance(value, bool) or not isinstance(value, (int, str)):
++            raise TypeError(
++                f"ByteSize {name!r} must be an int, a str or None, not"
++                f" {type(value).__name__}."
++            )
++
++        size = self._parse(value)
++
++        if size is None:
++            raise ValueError(f"ByteSize {name!r} is not a valid size: {value!r}.")
++
++        if size != size.to_integral_value():
++            raise ValueError(
++                f"ByteSize {name!r} is not a whole number of bytes: {value!r}."
++            )
++
++        return int(size)
++
++    def to_info_dict(self) -> ByteSizeInfoDict:
++        return {
++            "min": self.min,
++            "max": self.max,
++            "binary_default": self.binary_default,
++            "clamp": self.clamp,
++            **super().to_info_dict(),
++        }
++
++    def get_metavar(self, param: Parameter, ctx: Context) -> str:
++        return "SIZE"
++
++    def _multiplier(self, unit: str) -> int | None:
++        """Return the number of bytes in ``unit``, or ``None`` if the
++        unit is not recognized.
++        """
++        unit = unit.lower()
++
++        if unit in ("", "b"):
++            return 1
++
++        prefix, suffix = unit[:1], unit[1:]
++        exponent = self._exponents.get(prefix)
++
++        if exponent is None:
++            return None
++
++        if suffix == "ib":
++            return 1024**exponent
++
++        if suffix in ("", "b"):
++            return (1024 if self.binary_default else 1000) ** exponent
++
++        return None
++
++    def _parse(self, value: t.Any) -> Decimal | None:
++        """Parse ``value`` into an exact, possibly fractional, number of
++        bytes without checking the bounds. Return ``None`` if it is not
++        a valid size.
++        """
++        from decimal import Decimal
++
++        if isinstance(value, bool):
++            return None
++
++        if isinstance(value, int):
++            return Decimal(value) if value >= 0 else None
++
++        match = self._pattern.fullmatch(value) if isinstance(value, str) else None
++        multiplier = None if match is None else self._multiplier(match[2])
++
++        if match is None or multiplier is None:
++            return None
++
++        return Decimal(match[1]) * multiplier
++
++    def _describe_range(self) -> str:
++        """Describe the accepted range for use in help text and error
++        messages. Empty if there are no bounds.
++        """
++        if self.min is None and self.max is None:
++            return ""
++
++        if self.min is None:
++            return f"x<={self.max}"
++
++        if self.max is None:
++            return f"x>={self.min}"
++
++        return f"{self.min}<=x<={self.max}"
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> int:
++        size = self._parse(value)
++
++        if size is None:
++            self.fail(
++                _("{value!r} is not a valid size.").format(value=value), param, ctx
++            )
++
++        if size != size.to_integral_value():
++            self.fail(
++                _("{value!r} is not a whole number of bytes.").format(value=value),
++                param,
++                ctx,
++            )
++
++        rv = int(size)
++
++        if self.min is not None and rv < self.min:
++            if self.clamp:
++                return self.min
++        elif self.max is not None and rv > self.max:
++            if self.clamp:
++                return self.max
++        else:
++            return rv
++
++        self.fail(
++            _("{value} bytes is not in the range {range}.").format(
++                value=rv, range=self._describe_range()
++            ),
++            param,
++            ctx,
++        )
++
++    def shell_complete(
++        self, ctx: Context, param: Parameter, incomplete: str
++    ) -> list[CompletionItem]:
++        """Complete the unit after a number. The number and the unit
++        letters typed so far are kept as typed, and only units that give
++        a size this type accepts are offered. Each item's help is the
++        resulting number of bytes.
++
++        :param ctx: Invocation context for this command.
++        :param param: The parameter that is requesting completion.
++        :param incomplete: Value being completed. May be empty.
++        """
++        from click.shell_completion import CompletionItem
++
++        match = self._complete_pattern.fullmatch(incomplete)
++
++        if match is None:
++            return []
++
++        number, typed_unit = match[1], match[2]
++        items = []
++
++        for unit in self._units:
++            if not unit.lower().startswith(typed_unit.lower()):
++                continue
++
++            value = f"{number}{typed_unit}{unit[len(typed_unit) :]}"
++
++            try:
++                size = self.convert(value, None, None)
++            except BadParameter:
++                continue
++
++            items.append(
++                CompletionItem(
++                    value,
++                    help=ngettext("{size} byte", "{size} bytes", size).format(
++                        size=size
++                    ),
++                )
++            )
++
++        return items
++
++    def __repr__(self) -> str:
++        range_str = self._describe_range()
++        clamp = " clamped" if self.clamp else ""
++
++        if not range_str:
++            return f"<ByteSize{clamp}>"
++
++        return f"<ByteSize {range_str}{clamp}>"
++
++
+ class FileInfoDict(ParamTypeInfoDict):
+     mode: str
+     encoding: str | None

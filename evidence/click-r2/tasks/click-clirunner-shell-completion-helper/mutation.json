@@ -1,0 +1,490 @@
+{
+  "total": 24,
+  "killed": 24,
+  "score": 1.0,
+  "mutants": [
+    {
+      "file": "src/click/testing.py",
+      "line": 908,
+      "operator": "negated `if` condition",
+      "original_line": "if not isinstance(e_code, int):",
+      "mutated_line": "if not (not isinstance(e_code, int)):",
+      "id": "m00",
+      "reward": 0.938144,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_shell_form_system_exit_int_code[1]",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_system_exit_int_code[3]",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_system_exit_message_code",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_system_exit_not_caught_by_catch_exceptions_flag",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_system_exit_success_is_not_an_exception[0]",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_system_exit_success_is_not_an_exception[None]"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 922,
+      "operator": "statement deleted",
+      "original_line": "sys.stderr.flush()",
+      "mutated_line": "pass",
+      "id": "m01",
+      "reward": 0.979381,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_shell_form_captures_unflushed_stream_writes[False]",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_captures_unflushed_stream_writes[True]"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 918,
+      "operator": "statement deleted",
+      "original_line": "exit_code = 1",
+      "mutated_line": "pass",
+      "id": "m02",
+      "reward": 0.969072,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_shell_form_captures_callback_exception",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_captures_unflushed_stream_writes[True]",
+        "tests/test_clirunner_shell_completion.py::test_unknown_extra_keyword_is_type_error"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 870,
+      "operator": "statement deleted",
+      "original_line": "arg_list = list(args)",
+      "mutated_line": "pass",
+      "id": "m03",
+      "reward": 0.556701,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[None]",
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[bash]",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[None]",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[bash]",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_registered_under_other_name",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_via_add_completion_class",
+        "tests/test_clirunner_shell_completion.py::test_default_incomplete_is_empty",
+        "tests/test_clirunner_shell_completion.py::test_env_overrides_apply_and_are_restored",
+        "tests/test_clirunner_shell_completion.py::test_explicit_incomplete_disables_derivation",
+        "tests/test_clirunner_shell_completion.py::test_incomplete_derived_from_string[-args0-]"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 854,
+      "operator": "statement deleted",
+      "original_line": "raise ValueError(f\"Unknown shell {shell!r}.\")",
+      "mutated_line": "pass",
+      "id": "m04",
+      "reward": 0.958763,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_unknown_shell_message_exact",
+        "tests/test_clirunner_shell_completion.py::test_unknown_shell_raises_value_error[Bash]",
+        "tests/test_clirunner_shell_completion.py::test_unknown_shell_raises_value_error[]",
+        "tests/test_clirunner_shell_completion.py::test_unknown_shell_raises_value_error[xyz]"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 879,
+      "operator": "statement deleted",
+      "original_line": "complete_var = f\"_{complete_name}_COMPLETE\".upper()",
+      "mutated_line": "pass",
+      "id": "m05",
+      "reward": 0.103093,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[None]",
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[bash]",
+        "tests/test_clirunner_shell_completion.py::test_auto_envvar_prefix_context_setting_applies",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[None]",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[bash]",
+        "tests/test_clirunner_shell_completion.py::test_command_line_beats_extra_default_map",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_registered_under_other_name",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_via_add_completion_class",
+        "tests/test_clirunner_shell_completion.py::test_default_incomplete_is_empty",
+        "tests/test_clirunner_shell_completion.py::test_default_prog_name_follows_get_default_prog_name_override"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 924,
+      "operator": "constant 1 -> 2",
+      "original_line": "stderr = outstreams[1].getvalue()",
+      "mutated_line": "stderr = outstreams[2].getvalue()",
+      "id": "m06",
+      "reward": 0.969072,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_shell_form_bash_exact_text",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_captures_unflushed_stream_writes[False]",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_captures_unflushed_stream_writes[True]"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 850,
+      "operator": "`is not` -> `is`",
+      "original_line": "if shell is not None:",
+      "mutated_line": "if shell is None:",
+      "id": "m07",
+      "reward": 0.185567,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[None]",
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[bash]",
+        "tests/test_clirunner_shell_completion.py::test_auto_envvar_prefix_context_setting_applies",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[None]",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[bash]",
+        "tests/test_clirunner_shell_completion.py::test_command_line_beats_extra_default_map",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_registered_under_other_name",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_via_add_completion_class",
+        "tests/test_clirunner_shell_completion.py::test_default_incomplete_is_empty",
+        "tests/test_clirunner_shell_completion.py::test_default_prog_name_follows_get_default_prog_name_override"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 882,
+      "operator": "statement deleted",
+      "original_line": "comp = comp_cls(cli, dict(extra), prog_name, complete_var)",
+      "mutated_line": "pass",
+      "id": "m08",
+      "reward": 0.113402,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[None]",
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[bash]",
+        "tests/test_clirunner_shell_completion.py::test_auto_envvar_prefix_context_setting_applies",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[None]",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[bash]",
+        "tests/test_clirunner_shell_completion.py::test_command_line_beats_extra_default_map",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_registered_under_other_name",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_via_add_completion_class",
+        "tests/test_clirunner_shell_completion.py::test_default_incomplete_is_empty",
+        "tests/test_clirunner_shell_completion.py::test_default_prog_name_follows_get_default_prog_name_override"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 863,
+      "operator": "`is` -> `is not`",
+      "original_line": "if incomplete is None:",
+      "mutated_line": "if incomplete is not None:",
+      "id": "m09",
+      "reward": 0.824742,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[\"b c -expected6]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[\"b c-expected5]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[--y a 'b -expected1]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[--y a 'b c-expected0]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[--y a b\\\\ -expected2]",
+        "tests/test_clirunner_shell_completion.py::test_explicit_incomplete_disables_derivation",
+        "tests/test_clirunner_shell_completion.py::test_incomplete_derived_concrete_values",
+        "tests/test_clirunner_shell_completion.py::test_incomplete_derived_from_string[o-args1-o]",
+        "tests/test_clirunner_shell_completion.py::test_incomplete_derived_from_string[sub --n-args5---n]",
+        "tests/test_clirunner_shell_completion.py::test_incomplete_derived_from_string[sub --name \"\"-args9-]"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 912,
+      "operator": "statement deleted",
+      "original_line": "exit_code = e_code",
+      "mutated_line": "pass",
+      "id": "m10",
+      "reward": 0.958763,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_shell_form_system_exit_int_code[1]",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_system_exit_int_code[3]",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_system_exit_message_code",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_system_exit_not_caught_by_catch_exceptions_flag"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 915,
+      "operator": "statement deleted",
+      "original_line": "raise",
+      "mutated_line": "pass",
+      "id": "m11",
+      "reward": 0.989691,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_shell_form_reraises_when_catch_exceptions_disabled"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 919,
+      "operator": "statement deleted",
+      "original_line": "exc_info = sys.exc_info()",
+      "mutated_line": "pass",
+      "id": "m12",
+      "reward": 0.989691,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_shell_form_captures_callback_exception"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 867,
+      "operator": "`and` -> `or`",
+      "original_line": "if arg_list and len(split_arg_string(f\"{args}_\")) == len(arg_list):",
+      "mutated_line": "if arg_list or len(split_arg_string(f\"{args}_\")) == len(arg_list):",
+      "id": "m13",
+      "reward": 0.886598,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_command_line_beats_extra_default_map",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[--y 'a b' -expected3]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[--y a -expected4]",
+        "tests/test_clirunner_shell_completion.py::test_extra_auto_envvar_prefix_reaches_nested_command_and_beats_default_map",
+        "tests/test_clirunner_shell_completion.py::test_extra_default_map_reaches_nested_command",
+        "tests/test_clirunner_shell_completion.py::test_extra_obj_is_available_to_callbacks",
+        "tests/test_clirunner_shell_completion.py::test_incomplete_derived_from_string[sub   -args4-]",
+        "tests/test_clirunner_shell_completion.py::test_incomplete_derived_from_string[sub --name '' -args10-]",
+        "tests/test_clirunner_shell_completion.py::test_incomplete_derived_from_string[sub --name -args6-]",
+        "tests/test_clirunner_shell_completion.py::test_incomplete_derived_from_string[sub -args3-]"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 875,
+      "operator": "`is` -> `is not`",
+      "original_line": "if prog_name is None:",
+      "mutated_line": "if prog_name is not None:",
+      "id": "m14",
+      "reward": 0.103093,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[None]",
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[bash]",
+        "tests/test_clirunner_shell_completion.py::test_auto_envvar_prefix_context_setting_applies",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[None]",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[bash]",
+        "tests/test_clirunner_shell_completion.py::test_command_line_beats_extra_default_map",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_registered_under_other_name",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_via_add_completion_class",
+        "tests/test_clirunner_shell_completion.py::test_default_incomplete_is_empty",
+        "tests/test_clirunner_shell_completion.py::test_default_prog_name_follows_get_default_prog_name_override"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 858,
+      "operator": "`is` -> `is not`",
+      "original_line": "if args is None:",
+      "mutated_line": "if args is not None:",
+      "id": "m15",
+      "reward": 0.371134,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[None]",
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[bash]",
+        "tests/test_clirunner_shell_completion.py::test_auto_envvar_prefix_context_setting_applies",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[None]",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[bash]",
+        "tests/test_clirunner_shell_completion.py::test_command_line_beats_extra_default_map",
+        "tests/test_clirunner_shell_completion.py::test_default_incomplete_is_empty",
+        "tests/test_clirunner_shell_completion.py::test_default_prog_name_follows_get_default_prog_name_override",
+        "tests/test_clirunner_shell_completion.py::test_default_prog_name_is_command_name",
+        "tests/test_clirunner_shell_completion.py::test_default_prog_name_root_for_unnamed_command"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 851,
+      "operator": "statement deleted",
+      "original_line": "found = get_completion_class(shell)",
+      "mutated_line": "pass",
+      "id": "m16",
+      "reward": 0.639175,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[bash]",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[bash]",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_registered_under_other_name",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_via_add_completion_class",
+        "tests/test_clirunner_shell_completion.py::test_explicit_prog_name",
+        "tests/test_clirunner_shell_completion.py::test_extra_obj_is_available_to_callbacks",
+        "tests/test_clirunner_shell_completion.py::test_prompts_never_shown[bash]",
+        "tests/test_clirunner_shell_completion.py::test_runner_env_applies_and_env_argument_overrides_it",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_bash_exact_text",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_captures_callback_exception"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 896,
+      "operator": "statement deleted",
+      "original_line": "utils.echo(text.encode())",
+      "mutated_line": "pass",
+      "id": "m17",
+      "reward": 0.835052,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[bash]",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[bash]",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_registered_under_other_name",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_via_add_completion_class",
+        "tests/test_clirunner_shell_completion.py::test_explicit_prog_name",
+        "tests/test_clirunner_shell_completion.py::test_extra_obj_is_available_to_callbacks",
+        "tests/test_clirunner_shell_completion.py::test_prompts_never_shown[bash]",
+        "tests/test_clirunner_shell_completion.py::test_runner_env_applies_and_env_argument_overrides_it",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_bash_exact_text",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_captures_unflushed_stream_writes[False]"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 861,
+      "operator": "statement deleted",
+      "original_line": "arg_list = split_arg_string(args)",
+      "mutated_line": "pass",
+      "id": "m18",
+      "reward": 0.639175,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_command_line_beats_extra_default_map",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[\"b c -expected6]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[\"b c-expected5]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[--y 'a b' -expected3]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[--y a 'b -expected1]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[--y a 'b c-expected0]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[--y a -expected4]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[--y a b\\\\ -expected2]",
+        "tests/test_clirunner_shell_completion.py::test_explicit_incomplete_disables_derivation",
+        "tests/test_clirunner_shell_completion.py::test_extra_auto_envvar_prefix_reaches_nested_command_and_beats_default_map"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 868,
+      "operator": "statement deleted",
+      "original_line": "incomplete = arg_list.pop()",
+      "mutated_line": "pass",
+      "id": "m19",
+      "reward": 0.865979,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[\"b c -expected6]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[\"b c-expected5]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[--y a 'b -expected1]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[--y a 'b c-expected0]",
+        "tests/test_clirunner_shell_completion.py::test_derived_incomplete_respects_quotes_and_escapes[--y a b\\\\ -expected2]",
+        "tests/test_clirunner_shell_completion.py::test_incomplete_derived_concrete_values",
+        "tests/test_clirunner_shell_completion.py::test_incomplete_derived_from_string[o-args1-o]",
+        "tests/test_clirunner_shell_completion.py::test_incomplete_derived_from_string[sub --n-args5---n]",
+        "tests/test_clirunner_shell_completion.py::test_incomplete_derived_from_string[sub --name \"\"-args9-]",
+        "tests/test_clirunner_shell_completion.py::test_incomplete_derived_from_string[sub --name a-args7-a]"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 876,
+      "operator": "statement deleted",
+      "original_line": "prog_name = self.get_default_prog_name(cli)",
+      "mutated_line": "pass",
+      "id": "m20",
+      "reward": 0.113402,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[None]",
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[bash]",
+        "tests/test_clirunner_shell_completion.py::test_auto_envvar_prefix_context_setting_applies",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[None]",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[bash]",
+        "tests/test_clirunner_shell_completion.py::test_command_line_beats_extra_default_map",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_registered_under_other_name",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_via_add_completion_class",
+        "tests/test_clirunner_shell_completion.py::test_default_incomplete_is_empty",
+        "tests/test_clirunner_shell_completion.py::test_default_prog_name_follows_get_default_prog_name_override"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 884,
+      "operator": "negated `if` condition",
+      "original_line": "if shell is None:",
+      "mutated_line": "if not (shell is None):",
+      "id": "m21",
+      "reward": 0.185567,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[None]",
+        "tests/test_clirunner_shell_completion.py::test_args_none_is_no_arguments[bash]",
+        "tests/test_clirunner_shell_completion.py::test_auto_envvar_prefix_context_setting_applies",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[None]",
+        "tests/test_clirunner_shell_completion.py::test_command_callbacks_not_invoked[bash]",
+        "tests/test_clirunner_shell_completion.py::test_command_line_beats_extra_default_map",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_registered_under_other_name",
+        "tests/test_clirunner_shell_completion.py::test_custom_completion_class_via_add_completion_class",
+        "tests/test_clirunner_shell_completion.py::test_default_incomplete_is_empty",
+        "tests/test_clirunner_shell_completion.py::test_default_prog_name_follows_get_default_prog_name_override"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 909,
+      "operator": "statement deleted",
+      "original_line": "sys.stdout.write(f\"{e_code}\\n\")",
+      "mutated_line": "pass",
+      "id": "m22",
+      "reward": 0.989691,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_shell_form_system_exit_message_code"
+      ]
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 923,
+      "operator": "constant 0 -> 1",
+      "original_line": "stdout = outstreams[0].getvalue()",
+      "mutated_line": "stdout = outstreams[1].getvalue()",
+      "id": "m23",
+      "reward": 0.938144,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_clirunner_shell_completion.py::test_shell_form_captures_unflushed_stream_writes[False]",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_captures_unflushed_stream_writes[True]",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_matches_complete_instruction[bash-comp_env0]",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_matches_complete_instruction[fish-comp_env2]",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_matches_complete_instruction[zsh-comp_env1]",
+        "tests/test_clirunner_shell_completion.py::test_shell_form_system_exit_message_code"
+      ]
+    }
+  ]
+}

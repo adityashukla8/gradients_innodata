@@ -1,0 +1,70 @@
+[
+  {
+    "task": "click-abbreviated-long-options",
+    "run": "click-r1"
+  },
+  {
+    "task": "click-conditionally-required-options",
+    "run": "click-r1"
+  },
+  {
+    "task": "click-duration-parameter-type",
+    "run": "click-r1"
+  },
+  {
+    "task": "click-environment-file-as-envvar-source",
+    "run": "click-r1"
+  },
+  {
+    "task": "click-group-before-subcommand-hook",
+    "run": "click-r1"
+  },
+  {
+    "task": "click-limit-prompt-retry-attempts",
+    "run": "click-r1"
+  },
+  {
+    "task": "click-option-groups-in-help-output",
+    "run": "click-r1"
+  },
+  {
+    "task": "click-recursive-help-page-export",
+    "run": "click-r1"
+  },
+  {
+    "task": "click-terminal-hyperlinks-in-style",
+    "run": "click-r1"
+  },
+  {
+    "task": "click-accept-negative-numbers-as-values",
+    "run": "click-r2"
+  },
+  {
+    "task": "click-bytesize-parameter-type-for-human",
+    "run": "click-r2"
+  },
+  {
+    "task": "click-clirunner-shell-completion-helper",
+    "run": "click-r2"
+  },
+  {
+    "task": "click-command-aliases",
+    "run": "click-r2"
+  },
+  {
+    "task": "click-config-file-option-populating",
+    "run": "click-r2"
+  },
+  {
+    "task": "click-defaults-derived-from-another",
+    "run": "click-r2"
+  },
+  {
+    "task": "click-multi-line-prompt-input",
+    "run": "click-r2"
+  },
+  {
+    "task": "click-registry-for-mapping-python-types-to",
+    "run": "click-r2"
+  }
+]

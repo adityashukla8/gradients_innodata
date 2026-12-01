@@ -1,0 +1,474 @@
+{
+  "total": 24,
+  "killed": 21,
+  "score": 0.875,
+  "mutants": [
+    {
+      "file": "src/click/types.py",
+      "line": 618,
+      "operator": "statement deleted",
+      "original_line": "_DURATION_BARE_RE = re.compile(_DURATION_NUMBER, re.ASCII)",
+      "mutated_line": "pass",
+      "id": "m00",
+      "reward": 0.202532,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[M-45-expected7]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[d-2-expected4]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[h-2.5-expected3]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[m-45-expected2]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[ms-1500-expected6]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-2.5-expected1]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-45-expected0]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[w-1-expected5]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1h-expected2]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1s-expected0]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 694,
+      "operator": "constant 2 -> 3",
+      "original_line": "(m.group(1), m.group(2).lower())",
+      "mutated_line": "(m.group(1), m.group(3).lower())",
+      "id": "m01",
+      "reward": 0.56962,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1h-expected2]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1s-expected0]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[30m-expected1]",
+        "tests/test_duration_parameter_type.py::test_envvar_is_converted",
+        "tests/test_duration_parameter_type.py::test_explicit_unit_overrides_default_unit",
+        "tests/test_duration_parameter_type.py::test_invalid_string_on_command_line[1h1h]",
+        "tests/test_duration_parameter_type.py::test_invalid_string_on_command_line[1m1h]",
+        "tests/test_duration_parameter_type.py::test_invalid_strings_fail[1h1h]",
+        "tests/test_duration_parameter_type.py::test_invalid_strings_fail[1m1h]",
+        "tests/test_duration_parameter_type.py::test_invalid_strings_fail[1ms1s]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 691,
+      "operator": "statement deleted",
+      "original_line": "parts = [(text, self.default_unit)]",
+      "mutated_line": "pass",
+      "id": "m02",
+      "reward": 0.886076,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[M-45-expected7]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[d-2-expected4]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[h-2.5-expected3]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[m-45-expected2]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[ms-1500-expected6]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-2.5-expected1]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-45-expected0]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[w-1-expected5]",
+        "tests/test_duration_parameter_type.py::test_number_default_is_parsed_with_default_unit"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 611,
+      "operator": "statement deleted",
+      "original_line": "_DURATION_NUMBER = r\"[0-9]+(?:\\.[0-9]+)?\"",
+      "mutated_line": "pass",
+      "id": "m03",
+      "reward": 0.0,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[M-45-expected7]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[d-2-expected4]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[h-2.5-expected3]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[m-45-expected2]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[ms-1500-expected6]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-2.5-expected1]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-45-expected0]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[w-1-expected5]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1h-expected2]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1s-expected0]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 718,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return f\"x<={self.max}\"",
+      "mutated_line": "return None",
+      "id": "m04",
+      "reward": 0.962025,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_out_of_range_fails[kwargs3-2d-2 days, 0:00:00 is not in the range x<=1 day, 0:00:00.]",
+        "tests/test_duration_parameter_type.py::test_out_of_range_on_command_line",
+        "tests/test_duration_parameter_type.py::test_timedelta_default_is_range_checked"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 723,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return f\"{self.min}<=x<={self.max}\"",
+      "mutated_line": "return None",
+      "id": "m05",
+      "reward": 0.974684,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_out_of_range_fails[kwargs0-2h-2:00:00 is not in the range 0:00:01<=x<=1:00:00.]",
+        "tests/test_duration_parameter_type.py::test_out_of_range_fails[kwargs1-500ms-0:00:00.500000 is not in the range 0:00:01<=x<=1:00:00.]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 690,
+      "operator": "negated `if` condition",
+      "original_line": "if _DURATION_BARE_RE.fullmatch(text):",
+      "mutated_line": "if not (_DURATION_BARE_RE.fullmatch(text)):",
+      "id": "m06",
+      "reward": 0.21519,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[M-45-expected7]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[d-2-expected4]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[h-2.5-expected3]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[m-45-expected2]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[ms-1500-expected6]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-2.5-expected1]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-45-expected0]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[w-1-expected5]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1h-expected2]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1s-expected0]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 672,
+      "operator": "statement deleted",
+      "original_line": "self.max = max",
+      "mutated_line": "pass",
+      "id": "m07",
+      "reward": 0.455696,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[M-45-expected7]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[d-2-expected4]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[h-2.5-expected3]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[m-45-expected2]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[ms-1500-expected6]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-2.5-expected1]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-45-expected0]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[w-1-expected5]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1h-expected2]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1s-expected0]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 751,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return rv",
+      "mutated_line": "return None",
+      "id": "m08",
+      "reward": 0.594937,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[M-45-expected7]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[d-2-expected4]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[h-2.5-expected3]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[m-45-expected2]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[ms-1500-expected6]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-2.5-expected1]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-45-expected0]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[w-1-expected5]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1h-expected2]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1s-expected0]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 705,
+      "operator": "`>=` -> `>`",
+      "original_line": "if any(a >= b for a, b in zip(positions, positions[1:])):",
+      "mutated_line": "if any(a > b for a, b in zip(positions, positions[1:])):",
+      "id": "m09",
+      "reward": 0.962025,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_invalid_string_on_command_line[1h1h]",
+        "tests/test_duration_parameter_type.py::test_invalid_strings_fail[1h1h]",
+        "tests/test_duration_parameter_type.py::test_invalid_strings_fail[1s1s]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 757,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return f\"<Duration {self._describe_range()}>\"",
+      "mutated_line": "return None",
+      "id": "m10",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 721,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return f\"x>={self.min}\"",
+      "mutated_line": "return None",
+      "id": "m11",
+      "reward": 0.987342,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_out_of_range_fails[kwargs2-30s-0:00:30 is not in the range x>=0:01:00.]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 700,
+      "operator": "statement deleted",
+      "original_line": "order = list(_DURATION_UNITS)",
+      "mutated_line": "pass",
+      "id": "m12",
+      "reward": 0.455696,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[M-45-expected7]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[d-2-expected4]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[h-2.5-expected3]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[m-45-expected2]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[ms-1500-expected6]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-2.5-expected1]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-45-expected0]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[w-1-expected5]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1h-expected2]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1s-expected0]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 671,
+      "operator": "statement deleted",
+      "original_line": "self.min = min",
+      "mutated_line": "pass",
+      "id": "m13",
+      "reward": 0.455696,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[M-45-expected7]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[d-2-expected4]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[h-2.5-expected3]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[m-45-expected2]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[ms-1500-expected6]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-2.5-expected1]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-45-expected0]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[w-1-expected5]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1h-expected2]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1s-expected0]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 666,
+      "operator": "statement deleted",
+      "original_line": "units = \", \".join(map(repr, reversed(_DURATION_UNITS)))",
+      "mutated_line": "pass",
+      "id": "m14",
+      "reward": 0.936709,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_invalid_default_unit_raises_value_error[]",
+        "tests/test_duration_parameter_type.py::test_invalid_default_unit_raises_value_error[minutes]",
+        "tests/test_duration_parameter_type.py::test_invalid_default_unit_raises_value_error[sec]",
+        "tests/test_duration_parameter_type.py::test_invalid_default_unit_raises_value_error[x]",
+        "tests/test_duration_parameter_type.py::test_invalid_default_unit_raises_value_error[y]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 731,
+      "operator": "statement deleted",
+      "original_line": "rv = self._parse(value if isinstance(value, str) else str(value))",
+      "mutated_line": "pass",
+      "id": "m15",
+      "reward": 0.202532,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[M-45-expected7]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[d-2-expected4]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[h-2.5-expected3]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[m-45-expected2]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[ms-1500-expected6]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-2.5-expected1]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-45-expected0]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[w-1-expected5]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1h-expected2]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1s-expected0]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 701,
+      "operator": "statement deleted",
+      "original_line": "positions = [order.index(unit) for _, unit in parts]",
+      "mutated_line": "pass",
+      "id": "m16",
+      "reward": 0.455696,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[M-45-expected7]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[d-2-expected4]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[h-2.5-expected3]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[m-45-expected2]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[ms-1500-expected6]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-2.5-expected1]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-45-expected0]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[w-1-expected5]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1h-expected2]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1s-expected0]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 688,
+      "operator": "statement deleted",
+      "original_line": "text = value.strip()",
+      "mutated_line": "pass",
+      "id": "m17",
+      "reward": 0.202532,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[M-45-expected7]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[d-2-expected4]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[h-2.5-expected3]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[m-45-expected2]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[ms-1500-expected6]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-2.5-expected1]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-45-expected0]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[w-1-expected5]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1h-expected2]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1s-expected0]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 651,
+      "operator": "statement deleted",
+      "original_line": "name = \"duration\"",
+      "mutated_line": "pass",
+      "id": "m18",
+      "reward": 0.949367,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_name_and_default_attributes",
+        "tests/test_duration_parameter_type.py::test_option_info_dict_includes_type",
+        "tests/test_duration_parameter_type.py::test_to_info_dict[kwargs0-expected0]",
+        "tests/test_duration_parameter_type.py::test_to_info_dict[kwargs1-expected1]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 755,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return \"Duration\"",
+      "mutated_line": "return None",
+      "id": "m19",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 684,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return \"DURATION\"",
+      "mutated_line": "return None",
+      "id": "m20",
+      "reward": 0.987342,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_get_metavar"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 665,
+      "operator": "dropped `not`",
+      "original_line": "if unit not in _DURATION_UNITS:",
+      "mutated_line": "if unit in _DURATION_UNITS:",
+      "id": "m21",
+      "reward": 0.012658,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[M-45-expected7]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[d-2-expected4]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[h-2.5-expected3]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[m-45-expected2]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[ms-1500-expected6]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-2.5-expected1]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-45-expected0]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[w-1-expected5]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1h-expected2]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1s-expected0]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 754,
+      "operator": "`is` -> `is not`",
+      "original_line": "if self.min is None and self.max is None:",
+      "mutated_line": "if self.min is None and self.max is not None:",
+      "id": "m22",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 728,
+      "operator": "negated `if` condition",
+      "original_line": "if isinstance(value, timedelta):",
+      "mutated_line": "if not (isinstance(value, timedelta)):",
+      "id": "m23",
+      "reward": 0.164557,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[M-45-expected7]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[d-2-expected4]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[h-2.5-expected3]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[m-45-expected2]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[ms-1500-expected6]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-2.5-expected1]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[s-45-expected0]",
+        "tests/test_duration_parameter_type.py::test_bare_number_uses_default_unit[w-1-expected5]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1h-expected2]",
+        "tests/test_duration_parameter_type.py::test_bounds_are_inclusive[1s-expected0]"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,295 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..039bd0d 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,18 @@
++## Unreleased
++
++- Add {func}`register_type` and {func}`unregister_type` to map a Python class
++  to a {class}`ParamType`. Passing the class as `type`, or a `default` that is
++  an instance of it (including inside a tuple default), resolves to the
++  registered type instead of the generic callable conversion or `STRING`.
++  Lookup follows the class's MRO. A factory registered with `pass_type=True`
++  receives the concrete class, so `register_type(enum.Enum, Choice,
++  pass_type=True)` covers every enum. {func}`get_registered_type` returns the
++  type the registry provides for a class. Types are resolved when the parameter
++  is created; later registry changes do not affect existing parameters.
++- `type=tuple[A, B]` and `type=typing.Tuple[A, B]` resolve to `Tuple([A, B])`,
++  converting each element type, including registered ones. Variadic, empty and
++  nested tuple types raise `ValueError`.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..ec8fdd0 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -59,13 +59,16 @@ from .types import DateTime as DateTime
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
++from .types import get_registered_type as get_registered_type
+ from .types import INT as INT
+ from .types import IntRange as IntRange
+ from .types import ParamType as ParamType
+ from .types import Path as Path
++from .types import register_type as register_type
+ from .types import STRING as STRING
+ from .types import Tuple as Tuple
+ from .types import UNPROCESSED as UNPROCESSED
++from .types import unregister_type as unregister_type
+ from .types import UUID as UUID
+ from .utils import echo as echo
+ from .utils import format_filename as format_filename
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..f39a380 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1308,6 +1308,197 @@ class Tuple(CompositeParamType[tuple[t.Any, ...]]):
+         )
+ 
+ 
++#: Python types that :func:`convert_type` maps to a built-in parameter
++#: type. These mappings cannot be overridden with :func:`register_type`.
++_BUILTIN_TYPES: t.Final[tuple[type[t.Any], ...]] = (str, int, float, bool)
++
++#: Maps a Python class to a :class:`ParamType` instance or to a factory
++#: that returns a new instance, along with whether the factory is passed
++#: the class being resolved. Managed by :func:`register_type` and
++#: :func:`unregister_type`.
++_type_registry: dict[
++    type[t.Any], tuple[ParamType[t.Any] | t.Callable[..., ParamType[t.Any]], bool]
++] = {}
++
++
++def register_type(
++    py_type: type[t.Any],
++    param_type: ParamType[t.Any] | t.Callable[..., ParamType[t.Any]],
++    *,
++    pass_type: bool = False,
++) -> None:
++    """Register the :class:`ParamType` to use when a parameter is given
++    the Python class *py_type* as its ``type``, or when its type is
++    inferred from a ``default`` that is an instance of *py_type*.
++
++    .. code-block:: python
++
++        click.register_type(Decimal, DecimalParamType())
++        click.register_type(enum.Enum, click.Choice, pass_type=True)
++
++        @click.command()
++        @click.option("--amount", type=Decimal)
++        @click.option("--color", default=Color.RED)
++        def cli(amount, color): ...
++
++    The lookup walks the class's method resolution order, so a
++    registration for a base class also applies to its subclasses. The
++    most specific registration wins. Registering a class that is already
++    registered replaces the previous entry.
++
++    The type is resolved once, when the parameter is created. Registering
++    or unregistering later does not change parameters that already exist.
++
++    :param py_type: The Python class to map. The built-in mappings for
++        ``str``, ``int``, ``float`` and ``bool``, and ``object``, cannot
++        be registered.
++    :param param_type: A :class:`ParamType` instance, which is shared by
++        every parameter that uses it, or a factory (such as a
++        :class:`ParamType` subclass) that is called to create a fresh
++        instance each time the type is resolved.
++    :param pass_type: Call the factory with the class being resolved as
++        its only argument, rather than with no arguments. That is the
++        concrete class, such as a subclass of *py_type*, not *py_type*
++        itself.
++    :raises TypeError: If *py_type* is not a class, *param_type* is
++        neither a :class:`ParamType` instance nor callable, or
++        *pass_type* is used with an instance.
++    :raises ValueError: If *py_type* is a built-in mapping or ``object``.
++
++    .. versionadded:: 8.6
++    """
++    if not isinstance(py_type, type) or t.get_origin(py_type) is not None:
++        raise TypeError(
++            f"register_type() expects a class as 'py_type', got {py_type!r}."
++        )
++
++    if py_type in _BUILTIN_TYPES:
++        raise ValueError(
++            f"Cannot override built-in type mapping for {py_type.__name__!r}."
++        )
++
++    if py_type is object:
++        raise ValueError("Cannot register a type mapping for 'object'.")
++
++    if isinstance(param_type, ParamType):
++        if pass_type:
++            raise TypeError(
++                "'pass_type' requires a callable factory, not a ParamType instance."
++            )
++    elif not callable(param_type):
++        raise TypeError(
++            "register_type() expects a ParamType instance or a callable"
++            f" returning one as 'param_type', got {param_type!r}."
++        )
++
++    _type_registry[py_type] = (param_type, pass_type)
++
++
++def unregister_type(py_type: type[t.Any]) -> None:
++    """Remove the registration for *py_type* made with
++    :func:`register_type`. Registrations for its base classes or
++    subclasses are not affected, and neither are parameters that were
++    already created.
++
++    :param py_type: The exact class that was registered.
++    :raises KeyError: If *py_type* is not registered.
++
++    .. versionadded:: 8.6
++    """
++    try:
++        del _type_registry[py_type]
++    except (KeyError, TypeError):
++        raise KeyError(py_type) from None
++
++
++def get_registered_type(py_type: type[t.Any]) -> ParamType[t.Any] | None:
++    """Return the :class:`ParamType` that the registry provides for the
++    class *py_type*, the same way a parameter with ``type=py_type`` would
++    resolve it. The MRO is searched, and a registered factory is called,
++    so it may return a new instance on each call.
++
++    Returns ``None`` if neither *py_type* nor any of its base classes is
++    registered. This includes the built-in mappings, which are not part
++    of the registry.
++
++    :param py_type: The class to look up.
++    :raises TypeError: If *py_type* is not a class.
++
++    .. versionadded:: 8.6
++    """
++    if not isinstance(py_type, type) or t.get_origin(py_type) is not None:
++        raise TypeError(
++            f"get_registered_type() expects a class, got {py_type!r}."
++        )
++
++    return _lookup_registered_type(py_type)
++
++
++def _lookup_registered_type(py_type: t.Any) -> ParamType[t.Any] | None:
++    """Return the registered :class:`ParamType` for the class *py_type*,
++    searching its MRO, or ``None`` if nothing applies. A registered
++    factory is called to produce a new instance.
++    """
++    if (
++        not _type_registry
++        or not isinstance(py_type, type)
++        or t.get_origin(py_type) is not None
++    ):
++        return None
++
++    for cls in py_type.__mro__:
++        found = _type_registry.get(cls)
++
++        if found is None:
++            continue
++
++        entry, pass_type = found
++
++        if isinstance(entry, ParamType):
++            return entry
++
++        result = entry(py_type) if pass_type else entry()
++
++        if not isinstance(result, ParamType):
++            raise TypeError(
++                f"The factory registered for {cls.__name__!r} returned"
++                f" {result!r}, which is not a ParamType instance."
++            )
++
++        return result
++
++    return None
++
++
++def _convert_tuple_annotation(ty: t.Any) -> Tuple:
++    """Convert a ``tuple[A, B]`` or ``typing.Tuple[A, B]`` annotation to a
++    :class:`Tuple` type, converting each element type with
++    :func:`convert_type`.
++    """
++    args = t.get_args(ty)
++
++    if args == ((),):
++        # tuple[()] on some Python versions.
++        args = ()
++
++    if not args:
++        raise ValueError("Tuple types must list their element types.")
++
++    if Ellipsis in args:
++        raise ValueError(
++            "Variadic tuple types are not supported. Use 'nargs=-1' or"
++            " 'multiple=True' with the element type instead."
++        )
++
++    for arg in args:
++        if t.get_origin(arg) is tuple or (
++            isinstance(arg, ParamType) and arg.is_composite
++        ):
++            raise ValueError("Nested tuple types are not supported.")
++
++    return Tuple(args)
++
++
+ def _guess_type(
+     ty: type[t.Any] | ParamType[t.Any] | None,
+     default: t.Any | None,
+@@ -1359,7 +1550,21 @@ def convert_type(
+     """Find the most appropriate :class:`ParamType` for the given Python
+     type. If the type isn't provided, it can be inferred from a default
+     value.
++
++    Classes registered with :func:`register_type`, or subclasses of
++    them, resolve to their registered parameter type. A ``tuple[A, B]``
++    annotation resolves to ``Tuple([A, B])``.
++
++    .. versionchanged:: 8.6
++        Consult the registry managed by :func:`register_type`.
++
++    .. versionchanged:: 8.6
++        ``tuple[A, B]`` and ``typing.Tuple[A, B]`` resolve to
++        ``Tuple([A, B])``.
+     """
++    if ty is not None and t.get_origin(ty) is tuple:
++        return _convert_tuple_annotation(ty)
++
+     guessed = _guess_type(ty, default)
+     is_guessed = guessed is not ty
+ 
+@@ -1381,10 +1586,7 @@ def convert_type(
+     if guessed is bool:
+         return BOOL
+ 
+-    if is_guessed:
+-        return STRING
+-
+-    if __debug__:
++    if __debug__ and not is_guessed:
+         try:
+             if issubclass(guessed, ParamType):
+                 raise AssertionError(
+@@ -1394,6 +1596,14 @@ def convert_type(
+             # guessed is an instance (correct), so issubclass fails.
+             pass
+ 
++    registered = _lookup_registered_type(guessed)
++
++    if registered is not None:
++        return registered
++
++    if is_guessed:
++        return STRING
++
+     return FuncParamType(guessed)
+ 
+ 

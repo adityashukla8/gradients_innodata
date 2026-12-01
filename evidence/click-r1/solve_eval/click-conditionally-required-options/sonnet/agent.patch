@@ -1,0 +1,164 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..dfe1ac4 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,8 @@
++## Unreleased
++
++- Add `Option(required_if=...)` to make an option required only when other
++  parameters have given values.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..bbc24be 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -168,7 +168,48 @@ def iter_params_for_processing(
+ 
+         return not item.is_eager, idx
+ 
+-    return sorted(declaration_order, key=sort_key)
++    ordered = sorted(declaration_order, key=sort_key)
++
++    if not any(getattr(p, "required_if", None) for p in ordered):
++        return ordered
++
++    by_name: dict[str, list[Parameter]] = {}
++    for p in ordered:
++        if p.name is not None:
++            by_name.setdefault(p.name, []).append(p)
++
++    for p in ordered:
++        for ref in getattr(p, "required_if", None) or {}:
++            if ref not in by_name:
++                raise TypeError(
++                    f"Option {p.name!r} references unknown parameter {ref!r}"
++                    " in 'required_if'."
++                )
++
++    result: list[Parameter] = []
++    done: set[int] = set()
++    visiting: set[int] = set()
++
++    def visit(p: Parameter) -> None:
++        if id(p) in done:
++            return
++        visiting.add(id(p))
++        for ref in getattr(p, "required_if", None) or {}:
++            for dep in by_name[ref]:
++                if id(dep) in visiting:
++                    raise TypeError(
++                        f"Option {p.name!r} has a cyclic 'required_if' reference"
++                        f" to parameter {ref!r}."
++                    )
++                visit(dep)
++        visiting.discard(id(p))
++        done.add(id(p))
++        result.append(p)
++
++    for p in ordered:
++        visit(p)
++
++    return result
+ 
+ 
+ class ParameterSource(enum.IntEnum):
+@@ -2664,6 +2705,18 @@ class Parameter(ABC):
+         if self.required and self.value_is_missing(value):
+             raise MissingParameter(ctx=ctx, param=self)
+ 
++        if (
++            not self.required
++            and getattr(self, "required_if", None)
++            and self.value_is_missing(value)
++            and self.required_if_met(ctx)  # type: ignore[attr-defined]
++        ):
++            raise MissingParameter(
++                ctx=ctx,
++                param=self,
++                param_hint=self._required_if_hint(ctx),  # type: ignore[attr-defined]
++            )
++
+         if self.callback is not None:
+             # Legacy case: UNSET is not exposed directly to the callback, but converted
+             # to None.
+@@ -2999,8 +3052,16 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        required_if: cabc.Mapping[str, t.Any] | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        if required_if is not None:
++            if not required_if:
++                raise TypeError("'required_if' must not be empty.")
++            if attrs.get("required"):
++                raise TypeError("'required' and 'required_if' cannot be combined.")
++            required_if = dict(required_if)
++
+         super().__init__(
+             param_decls,
+             type=type,
+@@ -3049,6 +3110,7 @@ class Option(Parameter):
+         if count and self.default is UNSET:
+             self.default = 0
+ 
++        self.required_if: dict[str, t.Any] | None = required_if
+         self.allow_from_autoenv = allow_from_autoenv
+         self.show_default = show_default
+         self.show_choices = show_choices
+@@ -3251,6 +3313,39 @@ class Option(Parameter):
+             value = value()
+         return value
+ 
++    def required_if_met(self, ctx: Context) -> bool:
++        """Return ``True`` if every ``required_if`` condition holds."""
++        if not self.required_if:
++            return False
++
++        for name, expected in self.required_if.items():
++            actual = ctx.params.get(name)
++            if actual is UNSET:
++                actual = None
++            if not actual == expected:
++                return False
++
++        return True
++
++    def _required_if_hint(self, ctx: Context) -> str:
++        params: dict[str, Parameter] = {}
++        for p in ctx.command.get_params(ctx):
++            if p.name is not None:
++                params.setdefault(p.name, p)
++
++        parts = []
++        for name, expected in (self.required_if or {}).items():
++            ref = params.get(name)
++            if ref is None:
++                hint = f"'{name}'"
++            elif isinstance(ref, Option):
++                hint = Parameter.get_error_hint(ref, ctx)
++            else:
++                hint = ref.get_error_hint(ctx)
++            parts.append(f"{hint} is {expected!r}")
++
++        return f"{self.get_error_hint(ctx)} (required when {' and '.join(parts)})"
++
+     def get_error_hint(self, ctx: Context | None) -> str:
+         result = super().get_error_hint(ctx)
+         if self.show_envvar and self.envvar:
+@@ -3672,7 +3767,11 @@ class Option(Parameter):
+         elif (
+             (value is UNSET or source >= ParameterSource.DEFAULT_MAP)
+             and self.prompt is not None
+-            and (self.required or self.prompt_required)
++            and (
++                self.required_if_met(ctx)
++                if self.required_if
++                else (self.required or self.prompt_required)
++            )
+             and not ctx.resilient_parsing
+         ):
+             value = self.prompt_for_value(ctx)

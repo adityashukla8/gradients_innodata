@@ -1,0 +1,109 @@
+{
+  "task_id": "click-option-groups-in-help-output",
+  "candidate": {
+    "title": "Option groups in help output",
+    "axis": "presentation",
+    "change_type": "new-feature",
+    "primary_module": "src/click/core.py",
+    "other_modules": [
+      "src/click/decorators.py"
+    ],
+    "summary": "Option accepts help_group: str | None. Command.format_options renders ungrouped options under 'Options' and each named group as its own section titled with the group name, in order of first appearance.",
+    "user_story": "Large CLIs (docker-, kubectl-style) need to split dozens of options into readable sections like 'Network options' and 'Output options'.",
+    "public_api": [
+      "Option(help_group=None)",
+      "Option.help_group"
+    ],
+    "behaviours": [
+      "Options without help_group render in the 'Options:' section exactly as today",
+      "Options with help_group='Network' render under a 'Network:' heading after the 'Options' section; groups appear in the order their first option was declared",
+      "Within a group options keep declaration order; the --help option is always in the default 'Options' section",
+      "If every visible option belongs to a group, no empty 'Options:' heading is written",
+      "Hidden options are omitted and a group whose options are all hidden produces no heading",
+      "Column alignment of each section is computed independently, as write_dl already does per call",
+      "to_info_dict for an Option includes 'help_group'"
+    ],
+    "interactions": "Touches Command.format_options, Group.format_options (which appends commands), HelpFormatter.section/write_dl and hidden option handling.",
+    "difficulty": "medium",
+    "cid": "c04",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "help_group"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "test_file": "tests/test_option_groups_in_help_output.py",
+    "task_id": "click-option-groups-in-help-output"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 20,
+        "pass_to_pass": 2436,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\ntests/test_option_groups_in_help_output.py::test_info_dict_omits_help_group_when_unset\ntests/test_option_groups_in_help_output.py::test_ungrouped_options_render_exactly_as_before"
+      ]
+    }
+  ],
+  "implement_summary": "`click.Option` now takes a `help_group` argument, and options with a group get their own section in the help page. The full test suite passes (2456 passed, 24 skipped, 1 xfailed), including the 22 new tests. With the source changes stashed, 20 of the new tests failed. The other 2 still passed because they only check things that should stay the same: the help page for options without a group, and the info dict when no group is set. I restored the changes and dropped the stash; the only files changed are `src/click/core.py`, `CHANGES.md` and the new test file.\n\n## Public interface\n- `Option(..., deprecated: bool | str = False, help_group: str | None = None, **attrs)`. It works through `@click.option(..., help_group=...)` too.\n- `Option.help_group: str | None`, which defaults to `None`.\n- `Command.format_options(ctx, formatter)` keeps its signature. It now splits options into sections, and `Group.format_options` still adds `Commands:` after all of them.\n- `Option.to_info_dict()` adds `\"help_group\"` **only when it is set**. This is a change from the proposal: adding the key to every option would have broken the exact-equality checks in the existing `tests/test_info_dict.py`, which I wasn't allowed to edit.\n\n## Behaviour rules\n1. Options without a group appear under `Options:` exactly as before; the help output is byte-for-byte the same.\n2. Each group is its own section, titled with the group name exactly as given plus a colon (e.g. `Network options:`). Group sections come after `Options:` and appear in the order their first option was declared.\n3. Inside a group, options stay in declaration order.\n4. The automatic help option (`--help`, or custom `help_option_names`) always stays in `Options:`.\n5. If no visible option is left without a group, no empty `Options:` heading is written.\n6. Hidden options are left out, and a group whose options are all hidden gets no heading.\n7. Each section lines up its own columns.\n8. Arguments are never grouped; `Positional arguments:` is unchanged.\n9. Errors:\n   - `TypeError(\"'help_group' must be a string or None.\")` if the value is not a string (for example `1`, a list or bytes).\n   - `ValueError(\"'help_group' must not be empty.\")` if it is empty or only whitespace.\n\nTwo options with the same `help_group` string share one section. A group named `\"Options\"` is not merged into the default section, so you get a second `Options:` heading.\n\n## Exact strings the tests check\n- Section headings `<group name>:`, such as `Network:`, `Output options:`, `Network options:` and `Advanced  Settings (expert):`.\n- The full help pages in the tests, including the existing `Options:` heading and `Show this message and exit.`\n- `'help_group' must be a string or None.`\n- `'help_group' must not be empty.`\n\n`CHANGES.md` has a new \"Unreleased\" section at the top describing the feature, and the docstrings mark the change as `versionchanged:: 8.6.0`.",
+  "mutation_initial": {
+    "total": 23,
+    "killed": 23,
+    "score": 1.0
+  },
+  "mutation": {
+    "total": 23,
+    "killed": 23,
+    "score": 1.0
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 0,
+        "leak": false,
+        "typos": 0,
+        "realism": 5
+      }
+    ],
+    "realism": {
+      "score": 5,
+      "comment": "Grouping options in help output is a long-standing feature request for click (third-party packages like click-option-group exist for it). The opt-in design fits the project."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 20,
+    "pass_to_pass": 2436,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_option_groups_in_help_output.py"
+  ],
+  "new_test_files": [
+    "tests/test_option_groups_in_help_output.py"
+  ],
+  "seconds": 234
+}

@@ -1,0 +1,51 @@
+{
+  "reward": 0.0,
+  "mode": "full",
+  "agent_patch": "empty",
+  "tamper_detected": [],
+  "fail_to_pass": {
+    "total": 34,
+    "passed": 0,
+    "outcomes": {
+      "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_false_writes_text_only": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_true_keeps_link": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_echo_to_non_tty_strips_link": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_help_layout_ignores_link_width": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_false": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_true": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_control_characters_rejected": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_through_cli_runner": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[\\x00]": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\n]": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\t]": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x07]": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x1b]8;;evil]": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x1f]": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x7f]": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_exact_output": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_non_string_text_is_converted": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_only_has_no_reset_code": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_no_styles": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_still_closes": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_url_with_query_and_unicode_preserved": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_bg_order": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_fg_and_bold_order": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_no_link_is_unchanged[kwargs1]": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_style_no_link_is_unchanged[kwargs2]": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_mixed_text_with_multiple_links": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_removes_bel_terminated_link": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_removes_link[kwargs0]": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_removes_link[kwargs1]": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_removes_link[kwargs2]": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_removes_link[kwargs3]": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_removes_link[kwargs4]": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_unstyle_removes_link_with_params": "failed",
+      "tests/test_terminal_hyperlinks_in_style.py::test_wrap_text_ignores_link_width": "failed"
+    }
+  },
+  "pass_to_pass": {
+    "total": 2435,
+    "failed_count": 0,
+    "failed": []
+  }
+}

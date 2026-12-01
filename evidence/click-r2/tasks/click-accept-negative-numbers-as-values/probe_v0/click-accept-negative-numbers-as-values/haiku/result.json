@@ -1,0 +1,12 @@
+{
+  "task": "click-accept-negative-numbers-as-values",
+  "model": "haiku",
+  "reward": 1.0,
+  "f2p_passed": 39,
+  "f2p_total": 39,
+  "p2p_failed": 0,
+  "missed_tests": [],
+  "cost_usd": 0.023,
+  "turns": 27,
+  "patch_lines": 167
+}

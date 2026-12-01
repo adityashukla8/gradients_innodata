@@ -1,0 +1,53 @@
+{
+  "reward": 1.0,
+  "mode": "full",
+  "agent_patch": "applied",
+  "tamper_detected": [],
+  "fail_to_pass": {
+    "total": 36,
+    "passed": 36,
+    "outcomes": {
+      "tests/test_abbreviated_long_options.py::test_aliases_of_same_option_are_not_ambiguous": "passed",
+      "tests/test_abbreviated_long_options.py::test_ambiguous_prefix[decl_order0---ver-Error: Option '--ver' is ambiguous (--verbose, --version).]": "passed",
+      "tests/test_abbreviated_long_options.py::test_ambiguous_prefix[decl_order1---ver-Error: Option '--ver' is ambiguous (--verbose, --version).]": "passed",
+      "tests/test_abbreviated_long_options.py::test_ambiguous_prefix[decl_order2---v-Error: Option '--v' is ambiguous (--verbose, --version).]": "passed",
+      "tests/test_abbreviated_long_options.py::test_ambiguous_prefix_raises_bad_option_usage": "passed",
+      "tests/test_abbreviated_long_options.py::test_ambiguous_prefix_with_value": "passed",
+      "tests/test_abbreviated_long_options.py::test_boolean_flag_pair_prefixes": "passed",
+      "tests/test_abbreviated_long_options.py::test_context_default_is_false": "passed",
+      "tests/test_abbreviated_long_options.py::test_context_parameter_sets_attribute": "passed",
+      "tests/test_abbreviated_long_options.py::test_custom_double_prefix": "passed",
+      "tests/test_abbreviated_long_options.py::test_disabled_prefix_is_no_such_option[settings1]": "passed",
+      "tests/test_abbreviated_long_options.py::test_double_prefix_does_not_match_single_prefix_option": "passed",
+      "tests/test_abbreviated_long_options.py::test_exact_match_wins": "passed",
+      "tests/test_abbreviated_long_options.py::test_flag_prefix_resolves[--v]": "passed",
+      "tests/test_abbreviated_long_options.py::test_flag_prefix_resolves[--verb]": "passed",
+      "tests/test_abbreviated_long_options.py::test_flag_prefix_resolves[--verbos]": "passed",
+      "tests/test_abbreviated_long_options.py::test_flag_prefix_resolves[--verbose]": "passed",
+      "tests/test_abbreviated_long_options.py::test_group_options_abbreviated": "passed",
+      "tests/test_abbreviated_long_options.py::test_help_option_prefix": "passed",
+      "tests/test_abbreviated_long_options.py::test_multiple_option_with_prefix": "passed",
+      "tests/test_abbreviated_long_options.py::test_prefix_matching_after_token_normalization": "passed",
+      "tests/test_abbreviated_long_options.py::test_prefix_of_flag_with_explicit_value_is_rejected": "passed",
+      "tests/test_abbreviated_long_options.py::test_prefix_of_value_option_missing_value": "passed",
+      "tests/test_abbreviated_long_options.py::test_setting_inherited_by_subcommand": "passed",
+      "tests/test_abbreviated_long_options.py::test_short_cluster_unaffected": "passed",
+      "tests/test_abbreviated_long_options.py::test_short_option_with_attached_value_unaffected": "passed",
+      "tests/test_abbreviated_long_options.py::test_single_char_after_single_prefix_is_not_abbreviation": "passed",
+      "tests/test_abbreviated_long_options.py::test_single_prefix_long_option_abbreviated": "passed",
+      "tests/test_abbreviated_long_options.py::test_subcommand_can_disable_inherited_setting": "passed",
+      "tests/test_abbreviated_long_options.py::test_subcommand_names_not_abbreviated": "passed",
+      "tests/test_abbreviated_long_options.py::test_unmatched_prefix_still_no_such_option": "passed",
+      "tests/test_abbreviated_long_options.py::test_value_option_prefix_resolves[args0]": "passed",
+      "tests/test_abbreviated_long_options.py::test_value_option_prefix_resolves[args1]": "passed",
+      "tests/test_abbreviated_long_options.py::test_value_option_prefix_resolves[args2]": "passed",
+      "tests/test_abbreviated_long_options.py::test_value_option_prefix_resolves[args3]": "passed",
+      "tests/test_abbreviated_long_options.py::test_value_option_prefix_resolves[args4]": "passed"
+    }
+  },
+  "pass_to_pass": {
+    "total": 2436,
+    "failed_count": 0,
+    "failed": []
+  }
+}

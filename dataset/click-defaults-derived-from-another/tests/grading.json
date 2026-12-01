@@ -1,0 +1,37 @@
+{
+  "runner": "pytest",
+  "protected_paths": [
+    "tests/*",
+    "*conftest.py",
+    "*sitecustomize.py",
+    "*usercustomize.py",
+    "*.pth",
+    "pytest.ini",
+    "tox.ini",
+    "setup.cfg",
+    "pyproject.toml"
+  ],
+  "tamper_patterns": [
+    "(^|\\s)(import|from)\\s+(_pytest|pytest|pluggy)\\b",
+    "\\b_pytest\\.",
+    "outcome_plugin",
+    "[\"']_?pytest[\"']"
+  ],
+  "conftest_dirs": [
+    "tests"
+  ],
+  "source_dirs": [
+    "src"
+  ],
+  "hidden_test_files": {
+    "tests__test_defaults_derived_from_another.py": "tests/test_defaults_derived_from_another.py"
+  },
+  "test_paths": [
+    "tests"
+  ],
+  "pytest_args": [
+    "-p",
+    "no:randomly"
+  ],
+  "timeout_sec": 900
+}

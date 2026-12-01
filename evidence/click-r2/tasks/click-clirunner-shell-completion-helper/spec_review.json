@@ -1,0 +1,456 @@
+{
+  "review": {
+    "pass": true,
+    "traceability": [
+      {
+        "test": "test_list_form_matches_get_completions[*] (7 params)",
+        "requirements": [
+          1,
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_list_form_returns_completion_items_with_type_and_help",
+        "requirements": [
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_list_form_concrete_values",
+        "requirements": [
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_defaults_complete_top_level",
+        "requirements": [
+          3,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_incomplete_is_empty",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_string_args_equal_split_list[*] (3 params)",
+        "requirements": [
+          3,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_string_args_with_unclosed_quote_do_not_fail",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_tuple_args_accepted",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_form_matches_complete_instruction[bash/zsh/fish]",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_form_bash_exact_text",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_form_no_completions_outputs_newline",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_form_positional_shell_argument",
+        "requirements": [
+          1,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_unknown_shell_raises_value_error[xyz/''/Bash]",
+        "requirements": [
+          2,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_unknown_shell_message_exact",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_custom_completion_class_via_add_completion_class",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_custom_completion_class_registered_under_other_name",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_env_overrides_apply_and_are_restored",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_runner_env_applies_and_env_argument_overrides_it",
+        "requirements": [
+          6,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_auto_envvar_prefix_context_setting_applies",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_isolation_captures_output_in_list_form",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_prog_name_is_command_name",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_prog_name_root_for_unnamed_command",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_prog_name_follows_get_default_prog_name_override",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_explicit_prog_name",
+        "requirements": [
+          5,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_list_form_propagates_callback_exception",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_list_form_propagates_even_with_catch_exceptions_enabled",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_form_captures_callback_exception",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_form_reraises_when_catch_exceptions_disabled",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_environment_restored_after_exception",
+        "requirements": [
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_command_callbacks_not_invoked[None/bash]",
+        "requirements": [
+          7,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_form_system_exit_success_is_not_an_exception[0/None]",
+        "requirements": [
+          11
+        ],
+        "covered": true,
+        "problem": "output == '' after SystemExit(0) only follows by inference. Req 11 says 'nothing is written for the completions' under 'Other exceptions' only, and Req 10 says an empty item list gives '\\n'. Someone could treat SystemExit(0) as success with no items and write '\\n'. This is a small ambiguity."
+      },
+      {
+        "test": "test_shell_form_system_exit_int_code[1/3]",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_form_system_exit_message_code",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_form_system_exit_not_caught_by_catch_exceptions_flag",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_list_form_propagates_system_exit",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_form_captures_unflushed_stream_writes[False/True]",
+        "requirements": [
+          10,
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_args_none_is_no_arguments[None/bash]",
+        "requirements": [
+          3,
+          4,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_incomplete_derived_from_string[*] (11 params)",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_incomplete_derived_concrete_values",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_derived_incomplete_respects_quotes_and_escapes[*] (7 params)",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_explicit_incomplete_disables_derivation",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_sequence_args_never_derive_incomplete",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_form_derives_incomplete",
+        "requirements": [
+          4,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_extra_default_map_is_used",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_extra_default_map_reaches_nested_command",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_command_line_beats_extra_default_map",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_extra_auto_envvar_prefix_reaches_nested_command_and_beats_default_map",
+        "requirements": [
+          6,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_extra_overrides_context_settings",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_extra_obj_is_available_to_callbacks",
+        "requirements": [
+          8,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_extra_is_not_shared_between_calls",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_unknown_extra_keyword_is_type_error",
+        "requirements": [
+          8,
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_resilient_parsing_rejected[None/bash/xyz x True/False]",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_form_return_value_matches_list_form[bash/zsh/fish]",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_form_return_value_empty_list_when_no_completions",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_form_return_value_none_on_exception_or_exit",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_prompts_never_shown[None/bash]",
+        "requirements": [
+          7,
+          10
+        ],
+        "covered": true
+      }
+    ],
+    "solution_leak": {
+      "leak": false,
+      "details": "Req 4 defines 'still being typed' as 'appending a non-whitespace character would extend that word rather than start a new one'. This strongly hints at the split_arg_string(args + '_') length trick, but it is stated as an observable definition, not code. Req 2 names ShellComplete(...).get_completions as the equivalence oracle. That is public API. No private helper names or code bodies are disclosed."
+    },
+    "typos": [],
+    "realism": {
+      "score": 4,
+      "comment": "A realistic, useful testing helper for Click. The spec is very detailed, nearly a full contract, which is heavier than a typical upstream feature request but plausible for a well-specified issue."
+    },
+    "test_quality": {
+      "ok": true,
+      "comment": "The tests are deterministic and use only public behaviour: the complete() return values, Result fields, callback-observed ctx state and os.environ. Both custom completion-class tests register classes in the global registry and never remove them. This is harmless because the names are unique, but cleaning up with a fixture would be better. The tests never patch or inspect private internals.",
+      "overconstraining_tests": []
+    },
+    "structured_data_schema": {
+      "applicable": true,
+      "ok": true,
+      "details": "The shell-form output format is normative. It is format_completion per item, joined with '\\n', plus a trailing newline, or '\\n' alone when there are no items. Concrete bash examples are given."
+    },
+    "untested_requirements": [
+      "Req 8: 'They ... reach nested subcommands the usual way' is tested only for default_map, auto_envvar_prefix and obj. That is fine.",
+      "Req 6: the env None-removal case is tested only in the shell form (test_runner_env_applies_and_env_argument_overrides_it). There is no list-form check."
+    ],
+    "fixes": [
+      "Req 11, optional clarification: state explicitly that for SystemExit, including codes 0/None, no completion text is written, so output contains only what callbacks wrote plus any non-int exit message. This removes the small ambiguity in test_shell_form_system_exit_success_is_not_an_exception.",
+      "Tests, optional: undo the add_completion_class registrations in the two custom-class tests (e.g. with monkeypatch on click.shell_completion._available_shells or a try/finally pop) to avoid leaking global state."
+    ]
+  },
+  "history": [
+    {
+      "round": 0,
+      "pass": true,
+      "uncovered": 0,
+      "untraced": 55,
+      "leak": false,
+      "typos": 0,
+      "realism": 4
+    }
+  ],
+  "pass": true
+}

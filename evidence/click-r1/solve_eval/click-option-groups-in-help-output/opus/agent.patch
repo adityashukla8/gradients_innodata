@@ -1,0 +1,117 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..f30dec1 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,11 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add a `help_group` parameter to {class}`Option`. Options with a group are
++  listed in their own help section, titled with the group name, after the
++  `Options` section.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..e5e9856 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1294,17 +1294,43 @@ class Command:
+                 formatter.write_text(text)
+ 
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+-        """Writes all the options into the formatter if they exist."""
+-        opts = []
++        """Writes all the options into the formatter if they exist.
++
++        Options with a :attr:`Option.help_group` are written in their own
++        section, titled with the group name, after the ``Options`` section.
++        Groups appear in the order their first option was declared.
++
++        .. versionchanged:: 8.6.0
++            Options are grouped into sections by ``help_group``.
++        """
++        help_option = self.get_help_option(ctx)
++        opts: list[tuple[str, str]] = []
++        groups: dict[str, list[tuple[str, str]]] = {}
++
+         for param in self.get_params(ctx):
++            if isinstance(param, Argument):
++                continue
++
+             rv = param.get_help_record(ctx)
+-            if rv is not None and not isinstance(param, Argument):
++
++            if rv is None:
++                continue
++
++            group = getattr(param, "help_group", None)
++
++            if group is None or param is help_option:
+                 opts.append(rv)
++            else:
++                groups.setdefault(group, []).append(rv)
+ 
+         if opts:
+             with formatter.section(_("Options")):
+                 formatter.write_dl(opts)
+ 
++        for name, records in groups.items():
++            with formatter.section(name):
++                formatter.write_dl(records)
++
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all arguments into the formatter, if at least one is documented.
+ 
+@@ -2932,8 +2958,13 @@ class Option(Parameter):
+                                context.
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
++    :param help_group: name of a help section to list this option under,
++        instead of the default ``Options`` section.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
++    .. versionchanged:: 8.6.0
++        Added the ``help_group`` parameter.
++
+     .. versionchanged:: 8.4.0
+         Non-basic ``flag_value`` types (not ``str``, ``int``, ``float``, or
+         ``bool``) are passed through unchanged instead of being stringified.
+@@ -2979,6 +3010,7 @@ class Option(Parameter):
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    help_group: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,8 +3031,18 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        help_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        if help_group is not None:
++            if not isinstance(help_group, str):
++                raise TypeError("'help_group' must be a string or None.")
++
++            if not help_group.strip():
++                raise ValueError("'help_group' must not be empty.")
++
++        self.help_group = help_group
++
+         super().__init__(
+             param_decls,
+             type=type,
+@@ -3217,6 +3259,8 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.help_group is not None:
++            info_dict["help_group"] = self.help_group
+         return info_dict
+ 
+     def get_default(

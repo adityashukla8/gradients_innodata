@@ -1,0 +1,496 @@
+{
+  "total": 24,
+  "killed": 23,
+  "score": 0.958,
+  "mutants": [
+    {
+      "file": "src/click/types.py",
+      "line": 1487,
+      "operator": "`in` -> `not in`",
+      "original_line": "if Ellipsis in args:",
+      "mutated_line": "if Ellipsis not in args:",
+      "id": "m00",
+      "reward": 0.876289,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_nested_tuple_annotation_raises[tuple0]",
+        "tests/test_registry_for_mapping_python.py::test_nested_tuple_annotation_raises[tuple1]",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_builtin_and_unregistered_elements",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_end_to_end",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_pass_type_element",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_resolves_to_tuple[Tuple]",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_resolves_to_tuple[tuple]",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_uninstantiated_param_type_element_asserts",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_wins_over_default",
+        "tests/test_registry_for_mapping_python.py::test_variadic_tuple_annotation_raises[Tuple]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1589,
+      "operator": "dropped `not`",
+      "original_line": "if __debug__ and not is_guessed:",
+      "mutated_line": "if __debug__ and is_guessed:",
+      "id": "m01",
+      "reward": 0.989691,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_uninstantiated_param_type_element_asserts"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1383,
+      "operator": "negated `if` condition",
+      "original_line": "if isinstance(param_type, ParamType):",
+      "mutated_line": "if not (isinstance(param_type, ParamType)):",
+      "id": "m02",
+      "reward": 0.876289,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_calls_factory_each_time",
+        "tests/test_registry_for_mapping_python.py::test_pass_type_enum_end_to_end",
+        "tests/test_registry_for_mapping_python.py::test_pass_type_enum_registration_covers_int_enum",
+        "tests/test_registry_for_mapping_python.py::test_pass_type_enum_registration_with_choice",
+        "tests/test_registry_for_mapping_python.py::test_pass_type_factory_receives_concrete_subclass",
+        "tests/test_registry_for_mapping_python.py::test_pass_type_tuple_default_passes_each_element_class",
+        "tests/test_registry_for_mapping_python.py::test_pass_type_with_instance_raises_type_error",
+        "tests/test_registry_for_mapping_python.py::test_register_non_callable_param_type_raises_type_error[42]",
+        "tests/test_registry_for_mapping_python.py::test_register_non_callable_param_type_raises_type_error[None]",
+        "tests/test_registry_for_mapping_python.py::test_register_non_callable_param_type_raises_type_error[decimal]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1462,
+      "operator": "dropped `not`",
+      "original_line": "if not isinstance(result, ParamType):",
+      "mutated_line": "if isinstance(result, ParamType):",
+      "id": "m03",
+      "reward": 0.814433,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_default_map_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_environment_variable_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_factory_class_creates_fresh_instance_per_parameter",
+        "tests/test_registry_for_mapping_python.py::test_factory_function_called_once_per_parameter",
+        "tests/test_registry_for_mapping_python.py::test_factory_returning_non_param_type_raises_type_error",
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_calls_factory_each_time",
+        "tests/test_registry_for_mapping_python.py::test_help_uses_registered_type_metavar",
+        "tests/test_registry_for_mapping_python.py::test_info_dict_reports_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_pass_type_default_is_false",
+        "tests/test_registry_for_mapping_python.py::test_pass_type_enum_end_to_end"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1485,
+      "operator": "statement deleted",
+      "original_line": "raise ValueError(\"Tuple types must list their element types.\")",
+      "mutated_line": "pass",
+      "id": "m04",
+      "reward": 0.979381,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_empty_tuple_annotation_raises[Tuple]",
+        "tests/test_registry_for_mapping_python.py::test_empty_tuple_annotation_raises[tuple]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1381,
+      "operator": "statement deleted",
+      "original_line": "raise ValueError(\"Cannot register a type mapping for 'object'.\")",
+      "mutated_line": "pass",
+      "id": "m05",
+      "reward": 0.938144,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_register_object_raises_value_error",
+        "tests/test_registry_for_mapping_python.py::test_registration_after_definition_does_not_change_command",
+        "tests/test_registry_for_mapping_python.py::test_registration_for_subclass_does_not_affect_base",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_builtin_and_unregistered_elements",
+        "tests/test_registry_for_mapping_python.py::test_unregister_restores_func_param_type_fallback",
+        "tests/test_registry_for_mapping_python.py::test_unregister_restores_string_fallback_for_default"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1604,
+      "operator": "negated `if` condition",
+      "original_line": "if is_guessed:",
+      "mutated_line": "if not (is_guessed):",
+      "id": "m06",
+      "reward": 0.938144,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_registration_after_definition_does_not_change_command",
+        "tests/test_registry_for_mapping_python.py::test_registration_for_subclass_does_not_affect_base",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_builtin_and_unregistered_elements",
+        "tests/test_registry_for_mapping_python.py::test_unregister_restores_func_param_type_fallback",
+        "tests/test_registry_for_mapping_python.py::test_unregister_restores_string_fallback_for_default",
+        "tests/test_registry_for_mapping_python.py::test_unregistered_callable_type_still_func_param_type"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1478,
+      "operator": "statement deleted",
+      "original_line": "args = t.get_args(ty)",
+      "mutated_line": "pass",
+      "id": "m07",
+      "reward": 0.85567,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_empty_tuple_annotation_raises[Tuple]",
+        "tests/test_registry_for_mapping_python.py::test_empty_tuple_annotation_raises[tuple]",
+        "tests/test_registry_for_mapping_python.py::test_nested_tuple_annotation_raises[tuple0]",
+        "tests/test_registry_for_mapping_python.py::test_nested_tuple_annotation_raises[tuple1]",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_builtin_and_unregistered_elements",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_end_to_end",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_pass_type_element",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_resolves_to_tuple[Tuple]",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_resolves_to_tuple[tuple]",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_uninstantiated_param_type_element_asserts"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1460,
+      "operator": "statement deleted",
+      "original_line": "result = entry(py_type) if pass_type else entry()",
+      "mutated_line": "pass",
+      "id": "m08",
+      "reward": 0.814433,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_default_map_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_environment_variable_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_factory_class_creates_fresh_instance_per_parameter",
+        "tests/test_registry_for_mapping_python.py::test_factory_function_called_once_per_parameter",
+        "tests/test_registry_for_mapping_python.py::test_factory_returning_non_param_type_raises_type_error",
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_calls_factory_each_time",
+        "tests/test_registry_for_mapping_python.py::test_help_uses_registered_type_metavar",
+        "tests/test_registry_for_mapping_python.py::test_info_dict_reports_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_pass_type_default_is_false",
+        "tests/test_registry_for_mapping_python.py::test_pass_type_enum_end_to_end"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1599,
+      "operator": "statement deleted",
+      "original_line": "registered = _lookup_registered_type(guessed)",
+      "mutated_line": "pass",
+      "id": "m09",
+      "reward": 0.515464,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_base_registration_covers_subclass_default",
+        "tests/test_registry_for_mapping_python.py::test_base_registration_covers_subclasses",
+        "tests/test_registry_for_mapping_python.py::test_builtin_subclass_can_be_registered",
+        "tests/test_registry_for_mapping_python.py::test_default_inferred_type_converts_value",
+        "tests/test_registry_for_mapping_python.py::test_default_infers_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_default_map_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_environment_variable_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_exact_registration_beats_base_registration",
+        "tests/test_registry_for_mapping_python.py::test_explicit_type_uses_registered_instance",
+        "tests/test_registry_for_mapping_python.py::test_factory_class_creates_fresh_instance_per_parameter"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1429,
+      "operator": "dropped `not`",
+      "original_line": "if not isinstance(py_type, type) or t.get_origin(py_type) is not None:",
+      "mutated_line": "if isinstance(py_type, type) or t.get_origin(py_type) is not None:",
+      "id": "m10",
+      "reward": 0.85567,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_calls_factory_each_time",
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_non_class_raises_type_error[Decimal]",
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_non_class_raises_type_error[None]",
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_non_class_raises_type_error[value0]",
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_none_after_unregister",
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_returns_instance",
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_unregistered_returns_none[Child]",
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_unregistered_returns_none[Decimal]",
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_unregistered_returns_none[bool]",
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_unregistered_returns_none[float]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1380,
+      "operator": "`is` -> `is not`",
+      "original_line": "if py_type is object:",
+      "mutated_line": "if py_type is not object:",
+      "id": "m11",
+      "reward": 0.391753,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_base_registration_covers_subclass_default",
+        "tests/test_registry_for_mapping_python.py::test_base_registration_covers_subclasses",
+        "tests/test_registry_for_mapping_python.py::test_builtin_subclass_can_be_registered",
+        "tests/test_registry_for_mapping_python.py::test_default_inferred_type_converts_value",
+        "tests/test_registry_for_mapping_python.py::test_default_infers_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_default_map_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_environment_variable_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_exact_registration_beats_base_registration",
+        "tests/test_registry_for_mapping_python.py::test_explicit_param_type_instance_wins_over_registry",
+        "tests/test_registry_for_mapping_python.py::test_explicit_type_uses_registered_instance"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1484,
+      "operator": "negated `if` condition",
+      "original_line": "if not args:",
+      "mutated_line": "if not (not args):",
+      "id": "m12",
+      "reward": 0.85567,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_empty_tuple_annotation_raises[Tuple]",
+        "tests/test_registry_for_mapping_python.py::test_empty_tuple_annotation_raises[tuple]",
+        "tests/test_registry_for_mapping_python.py::test_nested_tuple_annotation_raises[tuple0]",
+        "tests/test_registry_for_mapping_python.py::test_nested_tuple_annotation_raises[tuple1]",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_builtin_and_unregistered_elements",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_end_to_end",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_pass_type_element",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_resolves_to_tuple[Tuple]",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_resolves_to_tuple[tuple]",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_uninstantiated_param_type_element_asserts"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1566,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return _convert_tuple_annotation(ty)",
+      "mutated_line": "return None",
+      "id": "m13",
+      "reward": 0.85567,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_empty_tuple_annotation_raises[Tuple]",
+        "tests/test_registry_for_mapping_python.py::test_empty_tuple_annotation_raises[tuple]",
+        "tests/test_registry_for_mapping_python.py::test_nested_tuple_annotation_raises[tuple0]",
+        "tests/test_registry_for_mapping_python.py::test_nested_tuple_annotation_raises[tuple1]",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_builtin_and_unregistered_elements",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_end_to_end",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_pass_type_element",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_resolves_to_tuple[Tuple]",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_resolves_to_tuple[tuple]",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_uninstantiated_param_type_element_asserts"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1443,
+      "operator": "dropped `not`",
+      "original_line": "not _type_registry",
+      "mutated_line": "_type_registry",
+      "id": "m14",
+      "reward": 0.57732,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_base_registration_covers_subclass_default",
+        "tests/test_registry_for_mapping_python.py::test_base_registration_covers_subclasses",
+        "tests/test_registry_for_mapping_python.py::test_builtin_subclass_can_be_registered",
+        "tests/test_registry_for_mapping_python.py::test_default_inferred_type_converts_value",
+        "tests/test_registry_for_mapping_python.py::test_default_infers_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_default_map_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_environment_variable_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_exact_registration_beats_base_registration",
+        "tests/test_registry_for_mapping_python.py::test_explicit_type_uses_registered_instance",
+        "tests/test_registry_for_mapping_python.py::test_factory_class_creates_fresh_instance_per_parameter"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1482,
+      "operator": "statement deleted",
+      "original_line": "args = ()",
+      "mutated_line": "pass",
+      "id": "m15",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1394,
+      "operator": "statement deleted",
+      "original_line": "_type_registry[py_type] = (param_type, pass_type)",
+      "mutated_line": "pass",
+      "id": "m16",
+      "reward": 0.525773,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_base_registration_covers_subclass_default",
+        "tests/test_registry_for_mapping_python.py::test_base_registration_covers_subclasses",
+        "tests/test_registry_for_mapping_python.py::test_builtin_subclass_can_be_registered",
+        "tests/test_registry_for_mapping_python.py::test_default_inferred_type_converts_value",
+        "tests/test_registry_for_mapping_python.py::test_default_infers_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_default_map_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_environment_variable_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_exact_registration_beats_base_registration",
+        "tests/test_registry_for_mapping_python.py::test_explicit_type_uses_registered_instance",
+        "tests/test_registry_for_mapping_python.py::test_factory_class_creates_fresh_instance_per_parameter"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1434,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return _lookup_registered_type(py_type)",
+      "mutated_line": "return None",
+      "id": "m17",
+      "reward": 0.969072,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_calls_factory_each_time",
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_returns_instance",
+        "tests/test_registry_for_mapping_python.py::test_get_registered_type_walks_mro_and_prefers_exact"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1497,
+      "operator": "statement deleted",
+      "original_line": "raise ValueError(\"Nested tuple types are not supported.\")",
+      "mutated_line": "pass",
+      "id": "m18",
+      "reward": 0.979381,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_nested_tuple_annotation_raises[tuple0]",
+        "tests/test_registry_for_mapping_python.py::test_nested_tuple_annotation_raises[tuple1]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1601,
+      "operator": "`is not` -> `is`",
+      "original_line": "if registered is not None:",
+      "mutated_line": "if registered is None:",
+      "id": "m19",
+      "reward": 0.57732,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_base_registration_covers_subclass_default",
+        "tests/test_registry_for_mapping_python.py::test_base_registration_covers_subclasses",
+        "tests/test_registry_for_mapping_python.py::test_builtin_subclass_can_be_registered",
+        "tests/test_registry_for_mapping_python.py::test_default_inferred_type_converts_value",
+        "tests/test_registry_for_mapping_python.py::test_default_infers_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_default_map_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_environment_variable_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_exact_registration_beats_base_registration",
+        "tests/test_registry_for_mapping_python.py::test_explicit_type_uses_registered_instance",
+        "tests/test_registry_for_mapping_python.py::test_factory_class_creates_fresh_instance_per_parameter"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1444,
+      "operator": "`or` -> `and`",
+      "original_line": "or not isinstance(py_type, type)",
+      "mutated_line": "and not isinstance(py_type, type)",
+      "id": "m20",
+      "reward": 0.989691,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_unregistered_callable_type_still_func_param_type"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1375,
+      "operator": "`in` -> `not in`",
+      "original_line": "if py_type in _BUILTIN_TYPES:",
+      "mutated_line": "if py_type not in _BUILTIN_TYPES:",
+      "id": "m21",
+      "reward": 0.278351,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_base_registration_covers_subclass_default",
+        "tests/test_registry_for_mapping_python.py::test_base_registration_covers_subclasses",
+        "tests/test_registry_for_mapping_python.py::test_builtin_mappings_unchanged_after_failed_register[bool-expected3]",
+        "tests/test_registry_for_mapping_python.py::test_builtin_mappings_unchanged_after_failed_register[float-expected2]",
+        "tests/test_registry_for_mapping_python.py::test_builtin_mappings_unchanged_after_failed_register[int-expected1]",
+        "tests/test_registry_for_mapping_python.py::test_builtin_mappings_unchanged_after_failed_register[str-expected0]",
+        "tests/test_registry_for_mapping_python.py::test_builtin_subclass_can_be_registered",
+        "tests/test_registry_for_mapping_python.py::test_default_inferred_type_converts_value",
+        "tests/test_registry_for_mapping_python.py::test_default_infers_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_default_map_uses_registered_type"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1328,
+      "operator": "`False` -> `True`",
+      "original_line": "pass_type: bool = False,",
+      "mutated_line": "pass_type: bool = True,",
+      "id": "m22",
+      "reward": 0.525773,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_base_registration_covers_subclass_default",
+        "tests/test_registry_for_mapping_python.py::test_base_registration_covers_subclasses",
+        "tests/test_registry_for_mapping_python.py::test_builtin_subclass_can_be_registered",
+        "tests/test_registry_for_mapping_python.py::test_default_inferred_type_converts_value",
+        "tests/test_registry_for_mapping_python.py::test_default_infers_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_default_map_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_environment_variable_uses_registered_type",
+        "tests/test_registry_for_mapping_python.py::test_exact_registration_beats_base_registration",
+        "tests/test_registry_for_mapping_python.py::test_explicit_param_type_instance_wins_over_registry",
+        "tests/test_registry_for_mapping_python.py::test_explicit_type_uses_registered_instance"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1499,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return Tuple(args)",
+      "mutated_line": "return None",
+      "id": "m23",
+      "reward": 0.927835,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_builtin_and_unregistered_elements",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_end_to_end",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_pass_type_element",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_resolves_to_tuple[Tuple]",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_resolves_to_tuple[tuple]",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_uninstantiated_param_type_element_asserts",
+        "tests/test_registry_for_mapping_python.py::test_tuple_annotation_wins_over_default"
+      ]
+    }
+  ]
+}

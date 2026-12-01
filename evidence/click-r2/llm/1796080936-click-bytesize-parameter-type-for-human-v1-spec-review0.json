@@ -1,0 +1,547 @@
+{
+  "tag": "click-bytesize-parameter-type-for-human-v1-spec-review0",
+  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/tasks/click-bytesize-parameter-type-for-human/repo",
+  "cmd": [
+    "claude",
+    "-p",
+    "--output-format",
+    "..."
+  ],
+  "prompt": "You are a strict reviewer of a coding-task package built from **click**.\nAn engineer receives only `instruction.md` and the repository at the base commit;\nhidden tests check their implementation. Files in the current directory:\n- requirement document: `.taskforge/instruction.md`\n- reference implementation (hidden): `.taskforge/solution.patch`\n- hidden tests: `tests/test_bytesize_parameter_type_for.py`\n- tests that must pass (fail_to_pass): `.taskforge/fail_to_pass.json`\n\nReview the package against each criterion and return the JSON schema given:\n\n1. `traceability`: for EVERY test in fail_to_pass.json, cite the requirement\n   number(s) that make its expected outcome derivable. Mark `covered: false` if\n   a competent engineer following the document could reasonably implement\n   something different that fails this test (unspecified name, default, error\n   type, message text, ordering, formatting detail, edge case...).\n2. `behavior_in_tests`: important required behaviour described in the document\n   but not tested.\n3. `solution_leak`: does the document give away the implementation (code bodies,\n   private helper names, step-by-step algorithm beyond observable behaviour)?\n4. `typos`: typos in names, paths, commands or identifiers.\n5. `structured_data_schema`: if structured output is expected, is the exact\n   format normative?\n6. `realism`: is this a realistic feature request for this project?\n7. `test_quality`: are tests well structured, deterministic, testing public\n   behaviour only (no private internals that would reject a valid alternative\n   implementation)?\n\nSet `pass` true only if every fail_to_pass test is covered and there is no\nsolution leak, no typo, and no test that would reject a valid implementation.\nFor each problem give a concrete, actionable fix (document wording, or a test\nthat over-constrains the implementation).\n",
+  "result": "{\"pass\":false,\"traceability\":[{\"test\":\"test_exported_and_defaults\",\"requirements\":[1],\"covered\":true},{\"test\":\"test_attributes_store_constructor_arguments\",\"requirements\":[1],\"covered\":true},{\"test\":\"test_units[*] (all 22 params)\",\"requirements\":[2,3,4],\"covered\":true},{\"test\":\"test_whitespace_allowed[*]\",\"requirements\":[2],\"covered\":true},{\"test\":\"test_binary_default[*]\",\"requirements\":[3],\"covered\":true},{\"test\":\"test_fractional_whole_bytes[*]\",\"requirements\":[2,4],\"covered\":true},{\"test\":\"test_fractional_with_binary_default\",\"requirements\":[3,4],\"covered\":true},{\"test\":\"test_fractional_not_whole[*]\",\"requirements\":[4],\"covered\":true},{\"test\":\"test_fractional_not_whole_message_via_cli\",\"requirements\":[4,6],\"covered\":true},{\"test\":\"test_invalid_size[*] (19 params)\",\"requirements\":[2,3,5],\"covered\":true},{\"test\":\"test_invalid_size_message_via_cli\",\"requirements\":[5,6],\"covered\":true},{\"test\":\"test_negative_size_via_cli\",\"requirements\":[2,5,6],\"covered\":true},{\"test\":\"test_bool_rejected[True/False]\",\"requirements\":[5],\"covered\":true},{\"test\":\"test_negative_int_rejected\",\"requirements\":[5],\"covered\":true},{\"test\":\"test_other_types_rejected[*]\",\"requirements\":[5],\"covered\":true},{\"test\":\"test_bounds_inclusive[*]\",\"requirements\":[7],\"covered\":true},{\"test\":\"test_bounds_violation[*]\",\"requirements\":[3,7],\"covered\":true,\"problem\":\"The template for an upper-bound-only range is written as `x<=max` instead of `x<={max}`. The test case `x<=1000` makes the intent clear, but the normative text has a typo.\"},{\"test\":\"test_bounds_violation_via_cli\",\"requirements\":[6,7],\"covered\":true},{\"test\":\"test_int_returned_unchanged[*]\",\"requirements\":[5],\"covered\":true},{\"test\":\"test_int_bounds_checked\",\"requirements\":[7],\"covered\":true},{\"test\":\"test_int_default\",\"requirements\":[14],\"covered\":true},{\"test\":\"test_string_default\",\"requirements\":[14],\"covered\":true},{\"test\":\"test_int_default_out_of_range\",\"requirements\":[7,14],\"covered\":true},{\"test\":\"test_none_value_is_missing\",\"requirements\":[14],\"covered\":true},{\"test\":\"test_metavar\",\"requirements\":[10],\"covered\":true},{\"test\":\"test_metavar_argument\",\"requirements\":[10],\"covered\":true},{\"test\":\"test_to_info_dict_defaults\",\"requirements\":[11],\"covered\":true},{\"test\":\"test_to_info_dict_custom\",\"requirements\":[11],\"covered\":true},{\"test\":\"test_to_info_dict_through_command\",\"requirements\":[11],\"covered\":true},{\"test\":\"test_command_line_value\",\"requirements\":[2,3],\"covered\":true},{\"test\":\"test_envvar_value\",\"requirements\":[14],\"covered\":true},{\"test\":\"test_envvar_invalid_value\",\"requirements\":[5,6,14],\"covered\":true},{\"test\":\"test_envvar_multiple_split_on_whitespace\",\"requirements\":[14],\"covered\":true},{\"test\":\"test_default_map[*]\",\"requirements\":[14],\"covered\":true},{\"test\":\"test_default_map_invalid\",\"requirements\":[4,14],\"covered\":true},{\"test\":\"test_multiple\",\"requirements\":[14],\"covered\":true},{\"test\":\"test_multiple_one_invalid\",\"requirements\":[7,14],\"covered\":true},{\"test\":\"test_nargs_option\",\"requirements\":[14],\"covered\":true},{\"test\":\"test_nargs_argument\",\"requirements\":[2,4,14],\"covered\":true},{\"test\":\"test_argument_error_hint\",\"requirements\":[5,6,10],\"covered\":true},{\"test\":\"test_prompt_retries_invalid_value\",\"requirements\":[6,14],\"covered\":true},{\"test\":\"test_clamp[*]\",\"requirements\":[8],\"covered\":true},{\"test\":\"test_clamp_single_bound\",\"requirements\":[8],\"covered\":true},{\"test\":\"test_clamp_without_bounds_is_noop\",\"requirements\":[8],\"covered\":true},{\"test\":\"test_clamp_does_not_hide_invalid_values[*]\",\"requirements\":[4,5,8],\"covered\":true},{\"test\":\"test_clamp_default_and_envvar_via_cli\",\"requirements\":[8,9,14],\"covered\":true},{\"test\":\"test_clamp_in_info_dict\",\"requirements\":[9,11],\"covered\":true},{\"test\":\"test_bounds_from_size_strings[*]\",\"requirements\":[1,9],\"covered\":true},{\"test\":\"test_string_bounds_used_in_conversion_and_messages\",\"requirements\":[7,9],\"covered\":true},{\"test\":\"test_bound_type_error[*]\",\"requirements\":[9],\"covered\":true},{\"test\":\"test_bound_value_error[*]\",\"requirements\":[9],\"covered\":true},{\"test\":\"test_binary_default_changes_bound_order\",\"requirements\":[9],\"covered\":true},{\"test\":\"test_help_shows_range[*]\",\"requirements\":[12,7],\"covered\":true},{\"test\":\"test_help_without_bounds_has_no_range\",\"requirements\":[12],\"covered\":true},{\"test\":\"test_help_range_with_default_and_help_text\",\"requirements\":[12],\"covered\":true},{\"test\":\"test_help_range_on_help_page\",\"requirements\":[12],\"covered\":true},{\"test\":\"test_completion_all_units_after_number\",\"requirements\":[13],\"covered\":true},{\"test\":\"test_completion_singular_byte\",\"requirements\":[13],\"covered\":true},{\"test\":\"test_completion_keeps_typed_text[*]\",\"requirements\":[13],\"covered\":true},{\"test\":\"test_completion_nothing_for_non_numbers[*]\",\"requirements\":[13,2],\"covered\":true},{\"test\":\"test_completion_skips_fractional_bytes\",\"requirements\":[13,4],\"covered\":true},{\"test\":\"test_completion_respects_bounds\",\"requirements\":[13,7],\"covered\":true},{\"test\":\"test_completion_with_clamp_shows_clamped_size\",\"requirements\":[13,8],\"covered\":true},{\"test\":\"test_completion_follows_binary_default\",\"requirements\":[13,3],\"covered\":true},{\"test\":\"test_completion_custom_shell_complete_overrides_type\",\"requirements\":[13],\"covered\":true}],\"untested_requirements\":[\"Rule 1: the constructor parameter order (min, max, binary_default, clamp) is never checked with positional arguments.\",\"Rule 2: the leading-dot fraction syntax is not exercised in shell completion (for example `.5k`).\",\"Constraint: the changelog entry in CHANGES.md is not checked. This is acceptable because it is not behaviour.\"],\"solution_leak\":{\"leak\":false,\"details\":\"The document specifies only observable behaviour: syntax, messages and the completion candidate order. It does not mention the private helpers `_parse`, `_multiplier`, `_describe_range` or `_units`, and it does not mention the regex or Decimal. The phrase 'exact product... binary floating-point rounding must not affect it' describes a behavioural requirement, not the implementation.\"},\"typos\":[\"instruction.md rule 7: the range template is listed as `{min}<=x<={max}`, `x>={min}` or `x<=max`. The last one is missing braces and should be `x<={max}`.\",\"Test module docstring: the signature is given as `click.ByteSize(min=None, max=None, binary_default=False)` and leaves out `clamp`. It also contains the leftover authoring phrase 'The fuller version adds:'.\"],\"realism\":{\"score\":4,\"comment\":\"Human-readable byte-size parsing is a plausible built-in Click type. The behaviour is modelled closely on IntRange (bounds, clamp, help range). Upstream might push back on the scope (shell completion of units), but the request is coherent and in keeping with Click's style.\"},\"test_quality\":{\"ok\":true,\"comment\":\"The tests are deterministic and use only the public API (convert, get_metavar, to_info_dict, get_help_record, ShellComplete.get_completions, CliRunner). Exact messages and the completion order are all specified in the document. No private attributes are accessed. The only issue is cosmetic: the module docstring is stale and leaves out clamp.\",\"overconstraining_tests\":[]},\"structured_data_schema\":{\"applicable\":true,\"ok\":true,\"details\":\"to_info_dict keys and values are given normatively with a full example. Completion items (value text and help text) and the unit order are specified exactly.\"},\"fixes\":[\"In instruction.md rule 7, change `x<=max` to `x<={max}` so that all three range templates are consistent.\",\"In the module docstring of tests/test_bytesize_parameter_type_for.py, add `clamp=False` to the signature and remove the authoring artifact 'The fuller version adds:'. For example, reword it as 'It also supports: ...'.\",\"Optional: add a test that passes positional constructor arguments, such as `click.ByteSize(1024, 2048, True, True)`, to cover the parameter order required by rule 1. Alternatively, drop 'in that order' from rule 1.\"]}",
+  "structured": {
+    "pass": false,
+    "traceability": [
+      {
+        "test": "test_exported_and_defaults",
+        "requirements": [
+          1
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_attributes_store_constructor_arguments",
+        "requirements": [
+          1
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_units[*] (all 22 params)",
+        "requirements": [
+          2,
+          3,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_whitespace_allowed[*]",
+        "requirements": [
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_binary_default[*]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_fractional_whole_bytes[*]",
+        "requirements": [
+          2,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_fractional_with_binary_default",
+        "requirements": [
+          3,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_fractional_not_whole[*]",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_fractional_not_whole_message_via_cli",
+        "requirements": [
+          4,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_invalid_size[*] (19 params)",
+        "requirements": [
+          2,
+          3,
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_invalid_size_message_via_cli",
+        "requirements": [
+          5,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_negative_size_via_cli",
+        "requirements": [
+          2,
+          5,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bool_rejected[True/False]",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_negative_int_rejected",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_other_types_rejected[*]",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bounds_inclusive[*]",
+        "requirements": [
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bounds_violation[*]",
+        "requirements": [
+          3,
+          7
+        ],
+        "covered": true,
+        "problem": "The template for an upper-bound-only range is written as `x<=max` instead of `x<={max}`. The test case `x<=1000` makes the intent clear, but the normative text has a typo."
+      },
+      {
+        "test": "test_bounds_violation_via_cli",
+        "requirements": [
+          6,
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_int_returned_unchanged[*]",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_int_bounds_checked",
+        "requirements": [
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_int_default",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_string_default",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_int_default_out_of_range",
+        "requirements": [
+          7,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_none_value_is_missing",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_metavar",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_metavar_argument",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_to_info_dict_defaults",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_to_info_dict_custom",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_to_info_dict_through_command",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_command_line_value",
+        "requirements": [
+          2,
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_value",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_invalid_value",
+        "requirements": [
+          5,
+          6,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_multiple_split_on_whitespace",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_map[*]",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_map_invalid",
+        "requirements": [
+          4,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_one_invalid",
+        "requirements": [
+          7,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nargs_option",
+        "requirements": [
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nargs_argument",
+        "requirements": [
+          2,
+          4,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_argument_error_hint",
+        "requirements": [
+          5,
+          6,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_prompt_retries_invalid_value",
+        "requirements": [
+          6,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_clamp[*]",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_clamp_single_bound",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_clamp_without_bounds_is_noop",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_clamp_does_not_hide_invalid_values[*]",
+        "requirements": [
+          4,
+          5,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_clamp_default_and_envvar_via_cli",
+        "requirements": [
+          8,
+          9,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_clamp_in_info_dict",
+        "requirements": [
+          9,
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bounds_from_size_strings[*]",
+        "requirements": [
+          1,
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_string_bounds_used_in_conversion_and_messages",
+        "requirements": [
+          7,
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bound_type_error[*]",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bound_value_error[*]",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_binary_default_changes_bound_order",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_shows_range[*]",
+        "requirements": [
+          12,
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_without_bounds_has_no_range",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_range_with_default_and_help_text",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_range_on_help_page",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_all_units_after_number",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_singular_byte",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_keeps_typed_text[*]",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_nothing_for_non_numbers[*]",
+        "requirements": [
+          13,
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_skips_fractional_bytes",
+        "requirements": [
+          13,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_respects_bounds",
+        "requirements": [
+          13,
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_with_clamp_shows_clamped_size",
+        "requirements": [
+          13,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_follows_binary_default",
+        "requirements": [
+          13,
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_completion_custom_shell_complete_overrides_type",
+        "requirements": [
+          13
+        ],
+        "covered": true
+      }
+    ],
+    "untested_requirements": [
+      "Rule 1: the constructor parameter order (min, max, binary_default, clamp) is never checked with positional arguments.",
+      "Rule 2: the leading-dot fraction syntax is not exercised in shell completion (for example `.5k`).",
+      "Constraint: the changelog entry in CHANGES.md is not checked. This is acceptable because it is not behaviour."
+    ],
+    "solution_leak": {
+      "leak": false,
+      "details": "The document specifies only observable behaviour: syntax, messages and the completion candidate order. It does not mention the private helpers `_parse`, `_multiplier`, `_describe_range` or `_units`, and it does not mention the regex or Decimal. The phrase 'exact product... binary floating-point rounding must not affect it' describes a behavioural requirement, not the implementation."
+    },
+    "typos": [
+      "instruction.md rule 7: the range template is listed as `{min}<=x<={max}`, `x>={min}` or `x<=max`. The last one is missing braces and should be `x<={max}`.",
+      "Test module docstring: the signature is given as `click.ByteSize(min=None, max=None, binary_default=False)` and leaves out `clamp`. It also contains the leftover authoring phrase 'The fuller version adds:'."
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "Human-readable byte-size parsing is a plausible built-in Click type. The behaviour is modelled closely on IntRange (bounds, clamp, help range). Upstream might push back on the scope (shell completion of units), but the request is coherent and in keeping with Click's style."
+    },
+    "test_quality": {
+      "ok": true,
+      "comment": "The tests are deterministic and use only the public API (convert, get_metavar, to_info_dict, get_help_record, ShellComplete.get_completions, CliRunner). Exact messages and the completion order are all specified in the document. No private attributes are accessed. The only issue is cosmetic: the module docstring is stale and leaves out clamp.",
+      "overconstraining_tests": []
+    },
+    "structured_data_schema": {
+      "applicable": true,
+      "ok": true,
+      "details": "to_info_dict keys and values are given normatively with a full example. Completion items (value text and help text) and the unit order are specified exactly."
+    },
+    "fixes": [
+      "In instruction.md rule 7, change `x<=max` to `x<={max}` so that all three range templates are consistent.",
+      "In the module docstring of tests/test_bytesize_parameter_type_for.py, add `clamp=False` to the signature and remove the authoring artifact 'The fuller version adds:'. For example, reword it as 'It also supports: ...'.",
+      "Optional: add a test that passes positional constructor arguments, such as `click.ByteSize(1024, 2048, True, True)`, to cover the parameter order required by rule 1. Alternatively, drop 'in that order' from rule 1."
+    ]
+  },
+  "session_id": "7e8df6e1-3ccf-47eb-9df8-946c9870b52b",
+  "cost_usd": 0.44291739999999996,
+  "model": "claude-opus-5-5",
+  "turns": 8,
+  "seconds": 55.5,
+  "ok": true
+}

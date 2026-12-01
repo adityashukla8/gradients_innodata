@@ -1,0 +1,101 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..953700b 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,11 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add a `link` parameter to {func}`style` and {func}`secho` that wraps the text in an
++  OSC 8 terminal hyperlink. {func}`unstyle`, {func}`echo` stripping, and text-width
++  calculations in help formatting treat hyperlink escapes as zero-width.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/_compat.py b/src/click/_compat.py
+index 8507a50..006a9bc 100644
+--- a/src/click/_compat.py
++++ b/src/click/_compat.py
+@@ -16,7 +16,11 @@ WIN = sys.platform.startswith("win")
+ # intermediate bytes (0x20-0x2F), then a final byte (0x40-0x7E). Broader than the
+ # SGR codes Click emits, so foreign sequences (colon-delimited true-color, mouse
+ # reporting) are stripped too.
+-_ansi_re = re.compile(r"\033\[[0-?]*[ -/]*[@-~]")
++# An OSC 8 terminal hyperlink opener or closer (``ESC ] 8 ; params ; URI ST``),
++# terminated by either ST (``ESC \``) or BEL. Both forms are zero-width.
++_ansi_re = re.compile(
++    r"\033\[[0-?]*[ -/]*[@-~]|\033\]8;[^\x07\x1b]*(?:\x07|\x1b\\)"
++)
+ 
+ 
+ def _make_text_stream(
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..b593773 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -651,6 +651,7 @@ def style(
+     reverse: bool | None = None,
+     strikethrough: bool | None = None,
+     reset: bool = True,
++    link: str | None = None,
+ ) -> str:
+     """Styles a text with ANSI styles and returns the new string.  By
+     default the styling is self contained which means that at the end
+@@ -663,6 +664,7 @@ def style(
+         click.echo(click.style('ATTENTION!', blink=True))
+         click.echo(click.style('Some things', reverse=True, fg='cyan'))
+         click.echo(click.style('More colors', fg=(255, 12, 128), bg=117))
++        click.echo(click.style('Docs', fg='cyan', link='https://example.com'))
+ 
+     Supported color names:
+ 
+@@ -712,6 +714,14 @@ def style(
+     :param reset: by default a reset-all code is added at the end of the
+                   string which means that styles do not carry over.  This
+                   can be disabled to compose styles.
++    :param link: an OSC 8 terminal hyperlink target wrapped around the
++                 styled text. Terminals that support hyperlinks render the
++                 text as clickable. The URL is inserted verbatim and must
++                 not contain control characters. Terminals that do not
++                 support hyperlinks ignore the escape sequences.
++
++    .. versionchanged:: 8.6.0
++        Added the ``link`` parameter.
+ 
+     .. versionchanged:: 8.5.0
+         All invalid color values raise :exc:`ValueError`. 256-color index
+@@ -735,8 +745,15 @@ def style(
+     if not isinstance(text, str):
+         text = str(text)
+ 
++    if link:
++        if any(ord(c) < 32 or ord(c) == 127 for c in link):
++            raise ValueError("Invalid hyperlink URL.")
++
+     bits = []
+ 
++    if link:
++        bits.append(f"\033]8;;{link}\033\\")
++
+     if fg is not None:
+         bits.append(f"\033[{_interpret_color(fg)}m")
+ 
+@@ -759,9 +776,15 @@ def style(
+         bits.append(f"\033[{7 if reverse else 27}m")
+     if strikethrough is not None:
+         bits.append(f"\033[{9 if strikethrough else 29}m")
++
++    # A link without any color or style has nothing to reset, so only the
++    # opener, text, and closer are emitted.
++    has_style = len(bits) > (1 if link else 0)
+     bits.append(text)
+-    if reset:
++    if reset and (has_style or not link):
+         bits.append(_ansi_reset_all)
++    if link:
++        bits.append("\033]8;;\033\\")
+     return "".join(bits)
+ 
+ 

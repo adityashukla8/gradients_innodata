@@ -1,0 +1,171 @@
+{
+  "task_id": "click-defaults-derived-from-another",
+  "candidate": {
+    "title": "Defaults derived from another parameter (default_from)",
+    "axis": "cross-constraints",
+    "change_type": "new-feature",
+    "primary_module": "src/click/core.py",
+    "other_modules": [],
+    "summary": "Add `default_from: str | None` to Parameter. When no value is given for the parameter from the command line, envvar or default_map, it takes the processed value of the named parameter. The source is reported as ParameterSource.DEFAULT, and processing order follows the dependency.",
+    "user_story": "`--output` should default to `--input`, and `--display-name` to `--username`. Callables passed to `default` cannot see other parameters, so authors patch values in the callback and lose type conversion and help output.",
+    "public_api": [
+      "Parameter.default_from",
+      "click.option(default_from=...)",
+      "click.argument(default_from=...)"
+    ],
+    "behaviours": [
+      "`--src a.txt` with `--dst` declared `default_from='src'` and not given -> `dst == 'a.txt'`, and `ctx.get_parameter_source('dst') is ParameterSource.DEFAULT`.",
+      "The copied value passes through the dependent parameter's own type conversion and callback, for example a str copied into an int-typed parameter is converted.",
+      "Command line, envvar and default_map values for the dependent parameter take precedence over default_from. An explicit `default=` together with `default_from` raises TypeError at declaration time.",
+      "Processing order: the source parameter is always processed before the dependent one, even if it is declared later and neither is eager.",
+      "A cycle (a from b, b from a) or a name that is not on the command raises TypeError naming the parameter when the context is made.",
+      "If the source parameter's value is None/unset, the dependent parameter is treated as missing: if it is required this raises MissingParameter as usual, otherwise it is None.",
+      "Help: `show_default=True` renders `[default: (same as --src)]`."
+    ],
+    "interactions": "Needs changes to iter_params_for_processing ordering, the consume_value/get_default fallback chain, ParameterSource bookkeeping, show_default help rendering and required-parameter checks.",
+    "difficulty": "hard",
+    "cid": "c03",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "default_from"
+      ],
+      "already_in_base": {
+        "argument": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/decorators.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/exceptions.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_defaults_derived_from_another.py",
+    "task_id": "click-defaults-derived-from-another"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "v0-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 63,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    },
+    {
+      "stage": "v0-harden-validate",
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 70,
+        "pass_to_pass": 2435,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\ntests/test_defaults_derived_from_another.py::test_count_option_without_default_from_keeps_zero_default"
+      ]
+    },
+    {
+      "stage": "v1-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 93,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    }
+  ],
+  "implement_summary": " `tests/test_defaults_derived_from_another.py` has 63 tests. The full suite passes (2497 passed, 24 skipped, 1 xfailed). With the source change set aside, all 63 new tests failed; I then restored the change and dropped that temporary stash entry.\n\n## Public interface\n- `Parameter.__init__(..., help: str | None = None, default_from: str | None = None)`. It is added as the last keyword argument.\n- `Parameter.default_from: str | None`, which defaults to `None`.\n- `click.option(..., default_from=...)` and `click.argument(..., default_from=...)` pass it through to the parameter.\n- `iter_params_for_processing(invocation_order, declaration_order)` keeps the same signature. It now also puts each source parameter before the parameters that depend on it.\n\n## Behaviour rules\n1. **Copying the value:** if the parameter gets no value from the command line, an envvar (including `auto_envvar_prefix`) or `default_map`, it takes `ctx.params[default_from]`, the source's value after its type and callback have run. `get_parameter_source` reports `ParameterSource.DEFAULT`.\n2. **Conversion:** the copied value goes through the dependent parameter's own type and callback. If conversion fails, the user gets the normal \"Invalid value for '--dst'\" error.\n3. **Precedence:** command line, then envvar, then `default_map` (an explicit `None` in the map counts), then `default_from`.\n4. **Which name to use:** `default_from` takes the parameter's `name` (for example `'src'`), not an option flag like `'--src'`. A parameter with `expose_value=False` can't be a source.\n5. **`default` together with `default_from`:** this raises `TypeError` when the parameter is declared, for any value of `default`, including `None`.\n6. **Processing order:** the source is always processed before the dependent, even if it is declared later or typed later on the command line. Where possible the existing order is kept: eager parameters still go first, and the source is only moved to just before the first parameter that depends on it. Chains like `c \u2192 b \u2192 a` work.\n7. **Unknown names and cycles:** both raise `TypeError` when the context is made, including with `--help` or `resilient_parsing`. They don't raise at declaration time. A parameter naming itself counts as a cycle. A subcommand can't use a parent group's parameter as its source.\n8. **Missing source:** if the source value is unset, `None`, or an empty tuple, the dependent is treated as missing. It is `None` (or `()` if it takes multiple values), or raises `MissingParameter` if it is required.\n9. **Arguments:** an argument with `default_from` is not required unless you pass `required=True`, the same as an argument with a `default`. Its usage shows `[DST]`.\n10. **Flags and counts:** `count=True` no longer forces a default of `0` when `default_from` is set. Boolean flags still fall back to `False`.\n11. **Prompts:** `prompt=True` offers the copied value as the prompt's default, for example `Display name [alice]:`.\n12. **Help:** with `show_default=True` or the context's `show_default`, help renders `(same as X)`. X is the source's longest-prefix option (`--src` for `-s/--src`) or, for an argument, its metavar (`USERNAME`). A string `show_default`, or a value in `default_map`, takes priority over this.\n\nI did not add `default_from` to `to_info_dict()`, because the existing tests compare that dict exactly.\n\n## Exact strings the tests assert\n- `Parameter 'dst' cannot use both 'default' and 'default_from'.`\n- `Parameter 'dst' has default_from='nope', but the command has no parameter named 'nope'.`\n- `Parameter 'a' has a circular 'default_from' dependency: a -> b -> a.` (also `a -> a`, and `a -> c -> b -> a`)\n- Help text: `[default: (same as --src)]`, `[default: (same as USERNAME)]`, and `[default: (same as --src); required]`. The `(same as {name})` text is translatable.\n- Existing click messages the tests also check: `Missing option '--dst'.`, `Missing argument 'DST'.`, `Invalid value for '--dst'`, and the prompt `Display name [alice]: `.",
+  "mutation": {
+    "total": 24,
+    "killed": 23,
+    "score": 0.958
+  },
+  "mutation_initial": {
+    "total": 24,
+    "killed": 23,
+    "score": 0.958
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 21,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "Deriving one option's default from another is a common request for Click (for example, output defaulting to input). The instructions are very detailed and long, but each rule matches real interactions with Click features: default_map, prompts, feature switches, chained groups and expose_value."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 93,
+    "pass_to_pass": 2434,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_defaults_derived_from_another.py"
+  ],
+  "new_test_files": [
+    "tests/test_defaults_derived_from_another.py"
+  ],
+  "calibration": {
+    "probe_weak_model": "haiku",
+    "probe_weak_reward": 1.0,
+    "probe_strong_model": "opus",
+    "probe_strong_reward": 1.0,
+    "difficulty": "easy",
+    "spec_sufficiency": "sufficient",
+    "history": [
+      {
+        "stage": "v0-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "70/70"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "70/70"
+        }
+      },
+      {
+        "stage": "v1-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "93/93"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "93/93"
+        }
+      }
+    ]
+  },
+  "seconds": 1742
+}

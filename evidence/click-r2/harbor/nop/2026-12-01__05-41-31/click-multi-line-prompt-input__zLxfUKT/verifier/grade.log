@@ -1,0 +1,3379 @@
+no agent changes found; grading the unmodified repository
++ /usr/local/bin/python3 -m pytest -p outcome_plugin -p no:cacheprovider -q --no-header -rN --continue-on-collection-errors -p ...
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+....FFFFFFFFFF.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFFFF.FFF [ 31%]
+.FFFFFFFFFF.FFFFF....................................................... [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+.................................................sssssssssssssssssssss.. [ 65%]
+................ss...................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+....................s................................................... [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+........................                                                 [100%]
+=================================== FAILURES ===================================
+______________________ test_lines_joined_until_empty_line ______________________
+
+    def test_lines_joined_until_empty_line():
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True), input="line1\nline2\n\n"
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:43: AssertionError
+_________________________ test_prompt_text_shown_once __________________________
+
+    def test_prompt_text_shown_once():
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True), input="a\nb\nc\n\n"
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:53: AssertionError
+_______________________ test_single_line_then_empty_line _______________________
+
+    def test_single_line_then_empty_line():
+        result = CliRunner().invoke(_prompt_command(multiline=True), input="only\n\n")
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:61: AssertionError
+_________________ test_lines_after_terminator_are_not_consumed _________________
+
+    def test_lines_after_terminator_are_not_consumed():
+        @click.command()
+        def cli():
+            first = click.prompt("Desc", multiline=True)
+            second = click.prompt("Next")
+            click.echo(f"first={first!r} second={second!r}")
+    
+        result = CliRunner().invoke(cli, input="a\nb\n\nc\n")
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:73: AssertionError
+_________________ test_whitespace_only_line_does_not_terminate _________________
+
+    def test_whitespace_only_line_does_not_terminate():
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True), input="a\n  \nb\n\n"
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:81: AssertionError
+_________ test_prompt_format[kwargs0-Desc (end with an empty line): ] __________
+
+kwargs = {}, expected = 'Desc (end with an empty line): '
+
+    @pytest.mark.parametrize(
+        ("kwargs", "expected"),
+        [
+            ({}, "Desc (end with an empty line): "),
+            ({"default": "x"}, "Desc [x] (end with an empty line): "),
+            ({"default": "x", "show_default": False}, "Desc (end with an empty line): "),
+            ({"prompt_suffix": "> "}, "Desc (end with an empty line)> "),
+            (
+                {"type": click.Choice(["a", "b"])},
+                "Desc (a, b) (end with an empty line): ",
+            ),
+        ],
+    )
+    def test_prompt_format(kwargs, expected):
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, **kwargs), input="a\n\n"
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:102: AssertionError
+_______ test_prompt_format[kwargs1-Desc [x] (end with an empty line): ] ________
+
+kwargs = {'default': 'x'}, expected = 'Desc [x] (end with an empty line): '
+
+    @pytest.mark.parametrize(
+        ("kwargs", "expected"),
+        [
+            ({}, "Desc (end with an empty line): "),
+            ({"default": "x"}, "Desc [x] (end with an empty line): "),
+            ({"default": "x", "show_default": False}, "Desc (end with an empty line): "),
+            ({"prompt_suffix": "> "}, "Desc (end with an empty line)> "),
+            (
+                {"type": click.Choice(["a", "b"])},
+                "Desc (a, b) (end with an empty line): ",
+            ),
+        ],
+    )
+    def test_prompt_format(kwargs, expected):
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, **kwargs), input="a\n\n"
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:102: AssertionError
+_________ test_prompt_format[kwargs2-Desc (end with an empty line): ] __________
+
+kwargs = {'default': 'x', 'show_default': False}
+expected = 'Desc (end with an empty line): '
+
+    @pytest.mark.parametrize(
+        ("kwargs", "expected"),
+        [
+            ({}, "Desc (end with an empty line): "),
+            ({"default": "x"}, "Desc [x] (end with an empty line): "),
+            ({"default": "x", "show_default": False}, "Desc (end with an empty line): "),
+            ({"prompt_suffix": "> "}, "Desc (end with an empty line)> "),
+            (
+                {"type": click.Choice(["a", "b"])},
+                "Desc (a, b) (end with an empty line): ",
+            ),
+        ],
+    )
+    def test_prompt_format(kwargs, expected):
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, **kwargs), input="a\n\n"
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:102: AssertionError
+_________ test_prompt_format[kwargs3-Desc (end with an empty line)> ] __________
+
+kwargs = {'prompt_suffix': '> '}, expected = 'Desc (end with an empty line)> '
+
+    @pytest.mark.parametrize(
+        ("kwargs", "expected"),
+        [
+            ({}, "Desc (end with an empty line): "),
+            ({"default": "x"}, "Desc [x] (end with an empty line): "),
+            ({"default": "x", "show_default": False}, "Desc (end with an empty line): "),
+            ({"prompt_suffix": "> "}, "Desc (end with an empty line)> "),
+            (
+                {"type": click.Choice(["a", "b"])},
+                "Desc (a, b) (end with an empty line): ",
+            ),
+        ],
+    )
+    def test_prompt_format(kwargs, expected):
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, **kwargs), input="a\n\n"
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:102: AssertionError
+______ test_prompt_format[kwargs4-Desc (a, b) (end with an empty line): ] ______
+
+kwargs = {'type': Choice(['a', 'b'])}
+expected = 'Desc (a, b) (end with an empty line): '
+
+    @pytest.mark.parametrize(
+        ("kwargs", "expected"),
+        [
+            ({}, "Desc (end with an empty line): "),
+            ({"default": "x"}, "Desc [x] (end with an empty line): "),
+            ({"default": "x", "show_default": False}, "Desc (end with an empty line): "),
+            ({"prompt_suffix": "> "}, "Desc (end with an empty line)> "),
+            (
+                {"type": click.Choice(["a", "b"])},
+                "Desc (a, b) (end with an empty line): ",
+            ),
+        ],
+    )
+    def test_prompt_format(kwargs, expected):
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, **kwargs), input="a\n\n"
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:102: AssertionError
+_________ test_eof_after_lines_ends_input[line1\nline2\n-line1\nline2] _________
+
+data = 'line1\nline2\n', expected = 'line1\nline2'
+
+    @pytest.mark.parametrize(
+        ("data", "expected"),
+        [("line1\nline2\n", "line1\nline2"), ("line1", "line1")],
+    )
+    def test_eof_after_lines_ends_input(data, expected):
+        result = CliRunner().invoke(_prompt_command(multiline=True), input=data)
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:122: AssertionError
+_________________ test_eof_after_lines_ends_input[line1-line1] _________________
+
+data = 'line1', expected = 'line1'
+
+    @pytest.mark.parametrize(
+        ("data", "expected"),
+        [("line1\nline2\n", "line1\nline2"), ("line1", "line1")],
+    )
+    def test_eof_after_lines_ends_input(data, expected):
+        result = CliRunner().invoke(_prompt_command(multiline=True), input=data)
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:122: AssertionError
+___________________ test_eof_before_any_line_aborts[kwargs0] ___________________
+
+kwargs = {}
+
+    @pytest.mark.parametrize("kwargs", [{}, {"default": "dflt"}])
+    def test_eof_before_any_line_aborts(kwargs):
+        result = CliRunner().invoke(_prompt_command(multiline=True, **kwargs), input="")
+        assert result.exit_code == 1
+>       assert "Aborted!" in result.output
+E       assert 'Aborted!' in ''
+E        +  where '' = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.output
+
+tests/test_multi_line_prompt_input.py:130: AssertionError
+___________________ test_eof_before_any_line_aborts[kwargs1] ___________________
+
+kwargs = {'default': 'dflt'}
+
+    @pytest.mark.parametrize("kwargs", [{}, {"default": "dflt"}])
+    def test_eof_before_any_line_aborts(kwargs):
+        result = CliRunner().invoke(_prompt_command(multiline=True, **kwargs), input="")
+        assert result.exit_code == 1
+>       assert "Aborted!" in result.output
+E       assert 'Aborted!' in ''
+E        +  where '' = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.output
+
+tests/test_multi_line_prompt_input.py:130: AssertionError
+______________________ test_keyboard_interrupt_aborts[0] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74b526bc76e0>
+interrupt_at = 0
+
+    @pytest.mark.parametrize("interrupt_at", [0, 1, 2])
+    def test_keyboard_interrupt_aborts(monkeypatch, interrupt_at):
+        calls = []
+    
+        def fake_input(prompt=""):
+            calls.append(prompt)
+            if len(calls) == interrupt_at + 1:
+                raise KeyboardInterrupt()
+            if len(calls) > interrupt_at + 1:
+                # Only reached if the interrupt was swallowed: end the input.
+                return ""
+            return f"line{len(calls)}"
+    
+        monkeypatch.setattr(click.termui, "visible_prompt_func", fake_input)
+    
+        with pytest.raises(click.Abort):
+>           click.prompt("Desc", multiline=True)
+E           TypeError: prompt() got an unexpected keyword argument 'multiline'
+
+tests/test_multi_line_prompt_input.py:153: TypeError
+______________________ test_keyboard_interrupt_aborts[1] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74b526b1f5c0>
+interrupt_at = 1
+
+    @pytest.mark.parametrize("interrupt_at", [0, 1, 2])
+    def test_keyboard_interrupt_aborts(monkeypatch, interrupt_at):
+        calls = []
+    
+        def fake_input(prompt=""):
+            calls.append(prompt)
+            if len(calls) == interrupt_at + 1:
+                raise KeyboardInterrupt()
+            if len(calls) > interrupt_at + 1:
+                # Only reached if the interrupt was swallowed: end the input.
+                return ""
+            return f"line{len(calls)}"
+    
+        monkeypatch.setattr(click.termui, "visible_prompt_func", fake_input)
+    
+        with pytest.raises(click.Abort):
+>           click.prompt("Desc", multiline=True)
+E           TypeError: prompt() got an unexpected keyword argument 'multiline'
+
+tests/test_multi_line_prompt_input.py:153: TypeError
+______________________ test_keyboard_interrupt_aborts[2] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74b526b1daf0>
+interrupt_at = 2
+
+    @pytest.mark.parametrize("interrupt_at", [0, 1, 2])
+    def test_keyboard_interrupt_aborts(monkeypatch, interrupt_at):
+        calls = []
+    
+        def fake_input(prompt=""):
+            calls.append(prompt)
+            if len(calls) == interrupt_at + 1:
+                raise KeyboardInterrupt()
+            if len(calls) > interrupt_at + 1:
+                # Only reached if the interrupt was swallowed: end the input.
+                return ""
+            return f"line{len(calls)}"
+    
+        monkeypatch.setattr(click.termui, "visible_prompt_func", fake_input)
+    
+        with pytest.raises(click.Abort):
+>           click.prompt("Desc", multiline=True)
+E           TypeError: prompt() got an unexpected keyword argument 'multiline'
+
+tests/test_multi_line_prompt_input.py:153: TypeError
+____________________ test_empty_first_line_returns_default _____________________
+
+    def test_empty_first_line_returns_default():
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, default="dflt"), input="\n"
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:167: AssertionError
+________________ test_empty_first_line_without_default_repeats _________________
+
+    def test_empty_first_line_without_default_repeats():
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True), input="\n\nhello\nworld\n\n"
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:175: AssertionError
+_____________________ test_type_conversion_on_joined_text ______________________
+
+    def test_type_conversion_on_joined_text():
+        def count_lines(value):
+            return len(value.split("\n"))
+    
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, value_proc=count_lines),
+            input="a\nb\nc\n\n",
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:191: AssertionError
+_________________ test_conversion_error_restarts_whole_prompt __________________
+
+    def test_conversion_error_restarts_whole_prompt():
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, type=int), input="1\n2\n\n42\n\n"
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:199: AssertionError
+_____________________ test_default_goes_through_conversion _____________________
+
+    def test_default_goes_through_conversion():
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, type=int, default=7), input="\n"
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:209: AssertionError
+_________________ test_prompt_multiline_with_hide_input_raises _________________
+
+    def test_prompt_multiline_with_hide_input_raises():
+        with pytest.raises(TypeError, match=HIDE_INPUT_ERROR):
+>           click.prompt("Secret", multiline=True, hide_input=True)
+E           TypeError: prompt() got an unexpected keyword argument 'multiline'
+
+tests/test_multi_line_prompt_input.py:218: TypeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_prompt_multiline_with_hide_input_raises():
+>       with pytest.raises(TypeError, match=HIDE_INPUT_ERROR):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: "'multiline'\\ cannot\\ be\\ used\\ with\\ 'hide_input'\\."
+E         Actual message: "prompt() got an unexpected keyword argument 'multiline'"
+
+tests/test_multi_line_prompt_input.py:217: AssertionError
+_________________ test_option_multiline_with_hide_input_raises _________________
+
+    def test_option_multiline_with_hide_input_raises():
+        with pytest.raises(TypeError, match=HIDE_INPUT_ERROR):
+>           click.Option(["--secret"], prompt=True, multiline=True, hide_input=True)
+
+tests/test_multi_line_prompt_input.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526bc7200>
+param_decls = ['--secret'], show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = True
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_option_multiline_with_hide_input_raises():
+>       with pytest.raises(TypeError, match=HIDE_INPUT_ERROR):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: "'multiline'\\ cannot\\ be\\ used\\ with\\ 'hide_input'\\."
+E         Actual message: "Parameter.__init__() got an unexpected keyword argument 'multiline'"
+
+tests/test_multi_line_prompt_input.py:222: AssertionError
+__________________ test_password_option_with_multiline_raises __________________
+
+    def test_password_option_with_multiline_raises():
+        with pytest.raises(TypeError, match=HIDE_INPUT_ERROR):
+    
+            @click.command()
+>           @click.password_option(multiline=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526bc69c0>
+param_decls = ('--password',), show_default = None, prompt = True
+confirmation_prompt = True, prompt_required = True, hide_input = True
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_password_option_with_multiline_raises():
+>       with pytest.raises(TypeError, match=HIDE_INPUT_ERROR):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: "'multiline'\\ cannot\\ be\\ used\\ with\\ 'hide_input'\\."
+E         Actual message: "Parameter.__init__() got an unexpected keyword argument 'multiline'"
+
+tests/test_multi_line_prompt_input.py:227: AssertionError
+_____________________ test_confirmation_matching_multiline _____________________
+
+    def test_confirmation_matching_multiline():
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, confirmation_prompt=True),
+            input="a\nb\n\na\nb\n\n",
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:243: AssertionError
+_____________________ test_confirmation_mismatch_restarts ______________________
+
+    def test_confirmation_mismatch_restarts():
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, confirmation_prompt=True),
+            input="a\nb\n\na\nc\n\nx\n\nx\n\n",
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:256: AssertionError
+________________________ test_confirmation_custom_text _________________________
+
+    def test_confirmation_custom_text():
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, confirmation_prompt="Again"),
+            input="a\n\na\n\n",
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:267: AssertionError
+________________________ test_confirmation_with_default ________________________
+
+    def test_confirmation_with_default():
+        # As with single-line prompts, the confirmation must repeat the default.
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, confirmation_prompt=True, default="d"),
+            input="\nd\n\n",
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:278: AssertionError
+___________________ test_option_multiline_attribute_default ____________________
+
+    def test_option_multiline_attribute_default():
+        opt = click.Option(["--desc"], prompt=True)
+>       assert opt.multiline is False
+               ^^^^^^^^^^^^^
+E       AttributeError: 'Option' object has no attribute 'multiline'. Did you mean: 'multiple'?
+
+tests/test_multi_line_prompt_input.py:287: AttributeError
+__________________ test_option_prompt_multiline_echoes_input ___________________
+
+    def test_option_prompt_multiline_echoes_input():
+        @click.command()
+>       @click.option("--desc", prompt=True, multiline=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526b1fc20>
+param_decls = ('--desc',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+____________ test_option_multiline_command_line_value_not_prompted _____________
+
+    def test_option_multiline_command_line_value_not_prompted():
+        @click.command()
+>       @click.option("--desc", prompt=True, multiline=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:307: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526bc7020>
+param_decls = ('--desc',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+____________________ test_option_multiline_default_and_type ____________________
+
+    def test_option_multiline_default_and_type():
+        @click.command()
+>       @click.option("--n", prompt="Number", multiline=True, type=int, default=5)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:318: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526b1ee70>
+param_decls = ('--n',), show_default = None, prompt = 'Number'
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = <class 'int'>, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'default': 5, 'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+______________________ test_option_multiline_confirmation ______________________
+
+    def test_option_multiline_confirmation():
+        @click.command()
+>       @click.option("--desc", prompt=True, multiline=True, confirmation_prompt=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:335: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276e8320>
+param_decls = ('--desc',), show_default = None, prompt = True
+confirmation_prompt = True, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+_______________________ test_option_multiline_eof_aborts _______________________
+
+    def test_option_multiline_eof_aborts():
+        @click.command()
+>       @click.option("--desc", prompt=True, multiline=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:347: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276e5910>
+param_decls = ('--desc',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+_______________ test_option_multiline_with_flag_raises[kwargs0] ________________
+
+kwargs = {'is_flag': True, 'prompt': True}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"is_flag": True, "prompt": True},
+            {"is_flag": True},
+            {"flag_value": "x"},
+            {"is_flag": True, "flag_value": "x", "prompt": True},
+        ],
+    )
+    def test_option_multiline_with_flag_raises(kwargs):
+        with pytest.raises(TypeError, match=IS_FLAG_ERROR):
+>           click.Option(["--f"], multiline=True, **kwargs)
+
+tests/test_multi_line_prompt_input.py:372: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276e4ad0>
+param_decls = ['--f'], show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+
+During handling of the above exception, another exception occurred:
+
+kwargs = {'is_flag': True, 'prompt': True}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"is_flag": True, "prompt": True},
+            {"is_flag": True},
+            {"flag_value": "x"},
+            {"is_flag": True, "flag_value": "x", "prompt": True},
+        ],
+    )
+    def test_option_multiline_with_flag_raises(kwargs):
+>       with pytest.raises(TypeError, match=IS_FLAG_ERROR):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: "'multiline'\\ is\\ not\\ valid\\ with\\ 'is_flag'\\."
+E         Actual message: "Parameter.__init__() got an unexpected keyword argument 'multiline'"
+
+tests/test_multi_line_prompt_input.py:371: AssertionError
+_______________ test_option_multiline_with_flag_raises[kwargs1] ________________
+
+kwargs = {'is_flag': True}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"is_flag": True, "prompt": True},
+            {"is_flag": True},
+            {"flag_value": "x"},
+            {"is_flag": True, "flag_value": "x", "prompt": True},
+        ],
+    )
+    def test_option_multiline_with_flag_raises(kwargs):
+        with pytest.raises(TypeError, match=IS_FLAG_ERROR):
+>           click.Option(["--f"], multiline=True, **kwargs)
+
+tests/test_multi_line_prompt_input.py:372: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276e75f0>
+param_decls = ['--f'], show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+
+During handling of the above exception, another exception occurred:
+
+kwargs = {'is_flag': True}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"is_flag": True, "prompt": True},
+            {"is_flag": True},
+            {"flag_value": "x"},
+            {"is_flag": True, "flag_value": "x", "prompt": True},
+        ],
+    )
+    def test_option_multiline_with_flag_raises(kwargs):
+>       with pytest.raises(TypeError, match=IS_FLAG_ERROR):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: "'multiline'\\ is\\ not\\ valid\\ with\\ 'is_flag'\\."
+E         Actual message: "Parameter.__init__() got an unexpected keyword argument 'multiline'"
+
+tests/test_multi_line_prompt_input.py:371: AssertionError
+_______________ test_option_multiline_with_flag_raises[kwargs2] ________________
+
+kwargs = {'flag_value': 'x'}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"is_flag": True, "prompt": True},
+            {"is_flag": True},
+            {"flag_value": "x"},
+            {"is_flag": True, "flag_value": "x", "prompt": True},
+        ],
+    )
+    def test_option_multiline_with_flag_raises(kwargs):
+        with pytest.raises(TypeError, match=IS_FLAG_ERROR):
+>           click.Option(["--f"], multiline=True, **kwargs)
+
+tests/test_multi_line_prompt_input.py:372: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276e8320>
+param_decls = ['--f'], show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = 'x', multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+
+During handling of the above exception, another exception occurred:
+
+kwargs = {'flag_value': 'x'}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"is_flag": True, "prompt": True},
+            {"is_flag": True},
+            {"flag_value": "x"},
+            {"is_flag": True, "flag_value": "x", "prompt": True},
+        ],
+    )
+    def test_option_multiline_with_flag_raises(kwargs):
+>       with pytest.raises(TypeError, match=IS_FLAG_ERROR):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: "'multiline'\\ is\\ not\\ valid\\ with\\ 'is_flag'\\."
+E         Actual message: "Parameter.__init__() got an unexpected keyword argument 'multiline'"
+
+tests/test_multi_line_prompt_input.py:371: AssertionError
+_______________ test_option_multiline_with_flag_raises[kwargs3] ________________
+
+kwargs = {'flag_value': 'x', 'is_flag': True, 'prompt': True}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"is_flag": True, "prompt": True},
+            {"is_flag": True},
+            {"flag_value": "x"},
+            {"is_flag": True, "flag_value": "x", "prompt": True},
+        ],
+    )
+    def test_option_multiline_with_flag_raises(kwargs):
+        with pytest.raises(TypeError, match=IS_FLAG_ERROR):
+>           click.Option(["--f"], multiline=True, **kwargs)
+
+tests/test_multi_line_prompt_input.py:372: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276e6090>
+param_decls = ['--f'], show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = 'x', multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+
+During handling of the above exception, another exception occurred:
+
+kwargs = {'flag_value': 'x', 'is_flag': True, 'prompt': True}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"is_flag": True, "prompt": True},
+            {"is_flag": True},
+            {"flag_value": "x"},
+            {"is_flag": True, "flag_value": "x", "prompt": True},
+        ],
+    )
+    def test_option_multiline_with_flag_raises(kwargs):
+>       with pytest.raises(TypeError, match=IS_FLAG_ERROR):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: "'multiline'\\ is\\ not\\ valid\\ with\\ 'is_flag'\\."
+E         Actual message: "Parameter.__init__() got an unexpected keyword argument 'multiline'"
+
+tests/test_multi_line_prompt_input.py:371: AssertionError
+__________________ test_secondary_bool_flag_multiline_raises ___________________
+
+    def test_secondary_bool_flag_multiline_raises():
+        with pytest.raises(TypeError, match=IS_FLAG_ERROR):
+>           click.Option(["--on/--off"], multiline=True)
+
+tests/test_multi_line_prompt_input.py:377: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276e6630>
+param_decls = ['--on/--off'], show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_secondary_bool_flag_multiline_raises():
+>       with pytest.raises(TypeError, match=IS_FLAG_ERROR):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: "'multiline'\\ is\\ not\\ valid\\ with\\ 'is_flag'\\."
+E         Actual message: "Parameter.__init__() got an unexpected keyword argument 'multiline'"
+
+tests/test_multi_line_prompt_input.py:376: AssertionError
+___________________ test_multiple_option_one_value_per_line ____________________
+
+    def test_multiple_option_one_value_per_line():
+>       result = CliRunner().invoke(_tag_command(), input="a\nb c\n\n")
+                                    ^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:395: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:385: in _tag_command
+    @click.option("--tag", prompt=True, multiline=True, multiple=True, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276e4260>
+param_decls = ('--tag',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+__________________ test_multiple_option_type_applies_per_line __________________
+
+    def test_multiple_option_type_applies_per_line():
+>       result = CliRunner().invoke(_tag_command(type=int), input="1\nx\n\n3\n4\n\n")
+                                    ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:403: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:385: in _tag_command
+    @click.option("--tag", prompt=True, multiline=True, multiple=True, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5277c9e20>
+param_decls = ('--tag',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = <class 'int'>, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+____________________ test_multiple_option_sequence_default _____________________
+
+    def test_multiple_option_sequence_default():
+>       result = CliRunner().invoke(_tag_command(default=["a", "b"]), input="\n")
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:411: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:385: in _tag_command
+    @click.option("--tag", prompt=True, multiline=True, multiple=True, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276e4ef0>
+param_decls = ('--tag',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'default': ['a', 'b'], 'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+___________ test_multiple_option_without_default_repeats_then_aborts ___________
+
+    def test_multiple_option_without_default_repeats_then_aborts():
+>       result = CliRunner().invoke(_tag_command(), input="\n\n")
+                                    ^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:418: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:385: in _tag_command
+    @click.option("--tag", prompt=True, multiline=True, multiple=True, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276e5a90>
+param_decls = ('--tag',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+________________ test_multiple_option_command_line_not_prompted ________________
+
+    def test_multiple_option_command_line_not_prompted():
+>       result = CliRunner().invoke(_tag_command(), ["--tag", "x", "--tag", "y z"])
+                                    ^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:425: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:385: in _tag_command
+    @click.option("--tag", prompt=True, multiline=True, multiple=True, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5277c95b0>
+param_decls = ('--tag',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+____________ test_multiple_option_confirmation_compares_joined_text ____________
+
+    def test_multiple_option_confirmation_compares_joined_text():
+        result = CliRunner().invoke(
+>           _tag_command(confirmation_prompt=True), input="a\nb\n\na\nc\n\na\n\na\n\n"
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_multi_line_prompt_input.py:432: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:385: in _tag_command
+    @click.option("--tag", prompt=True, multiline=True, multiple=True, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276d9460>
+param_decls = ('--tag',), show_default = None, prompt = True
+confirmation_prompt = True, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+_____________________ test_nargs_option_one_value_per_line _____________________
+
+    def test_nargs_option_one_value_per_line():
+>       result = CliRunner().invoke(_pair_command(), input="1\n2\n\n")
+                                    ^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:449: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:441: in _pair_command
+    @click.option("--pt", prompt=True, multiline=True, nargs=2, type=int, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276e6db0>
+param_decls = ('--pt',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = <class 'int'>, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True, 'nargs': 2}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+_ test_nargs_option_wrong_line_count_restarts[1\n2\n3\n\n4\n5\n\n-Error: Takes 2 values but 3 were given.] _
+
+data = '1\n2\n3\n\n4\n5\n\n'
+message = 'Error: Takes 2 values but 3 were given.'
+
+    @pytest.mark.parametrize(
+        ("data", "message"),
+        [
+            ("1\n2\n3\n\n4\n5\n\n", "Error: Takes 2 values but 3 were given."),
+            ("1 2\n\n4\n5\n\n", "Error: Takes 2 values but 1 was given."),
+        ],
+    )
+    def test_nargs_option_wrong_line_count_restarts(data, message):
+>       result = CliRunner().invoke(_pair_command(), input=data)
+                                    ^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:462: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:441: in _pair_command
+    @click.option("--pt", prompt=True, multiline=True, nargs=2, type=int, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276e50a0>
+param_decls = ('--pt',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = <class 'int'>, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True, 'nargs': 2}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+_ test_nargs_option_wrong_line_count_restarts[1 2\n\n4\n5\n\n-Error: Takes 2 values but 1 was given.] _
+
+data = '1 2\n\n4\n5\n\n', message = 'Error: Takes 2 values but 1 was given.'
+
+    @pytest.mark.parametrize(
+        ("data", "message"),
+        [
+            ("1\n2\n3\n\n4\n5\n\n", "Error: Takes 2 values but 3 were given."),
+            ("1 2\n\n4\n5\n\n", "Error: Takes 2 values but 1 was given."),
+        ],
+    )
+    def test_nargs_option_wrong_line_count_restarts(data, message):
+>       result = CliRunner().invoke(_pair_command(), input=data)
+                                    ^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:462: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:441: in _pair_command
+    @click.option("--pt", prompt=True, multiline=True, nargs=2, type=int, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276d9190>
+param_decls = ('--pt',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = <class 'int'>, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True, 'nargs': 2}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+___________________ test_nargs_option_tuple_default_preview ____________________
+
+    def test_nargs_option_tuple_default_preview():
+>       result = CliRunner().invoke(_pair_command(default=(7, 8)), input="\n")
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:470: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:441: in _pair_command
+    @click.option("--pt", prompt=True, multiline=True, nargs=2, type=int, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276d8200>
+param_decls = ('--pt',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = <class 'int'>, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'default': (7, 8), 'multiline': True, 'nargs': 2}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+__________ test_multiple_nargs_option_splits_each_line_on_whitespace ___________
+
+    def test_multiple_nargs_option_splits_each_line_on_whitespace():
+>       result = CliRunner().invoke(_group_command(), input="a b\nc   d\n\n")
+                                    ^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:488: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:478: in _group_command
+    @click.option(
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276e4d70>
+param_decls = ('--pair',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True, 'nargs': 2}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+________________ test_multiple_nargs_option_bad_group_restarts _________________
+
+    def test_multiple_nargs_option_bad_group_restarts():
+>       result = CliRunner().invoke(_group_command(), input="a b c\n\na b\n\n")
+                                    ^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:494: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:478: in _group_command
+    @click.option(
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276d8c80>
+param_decls = ('--pair',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True, 'nargs': 2}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+_____________________ test_envvar_multiple_split_on_lines ______________________
+
+    def test_envvar_multiple_split_on_lines():
+        result = CliRunner().invoke(
+>           _tag_command(envvar="TAGS"), env={"TAGS": "a b\r\n\nc\n"}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_multi_line_prompt_input.py:517: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:385: in _tag_command
+    @click.option("--tag", prompt=True, multiline=True, multiple=True, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276daab0>
+param_decls = ('--tag',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'envvar': 'TAGS', 'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+_________________ test_envvar_whitespace_only_line_is_a_value __________________
+
+    def test_envvar_whitespace_only_line_is_a_value():
+>       result = CliRunner().invoke(_tag_command(envvar="TAGS"), env={"TAGS": "  \nx"})
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:524: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:385: in _tag_command
+    @click.option("--tag", prompt=True, multiline=True, multiple=True, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b52d638050>
+param_decls = ('--tag',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'envvar': 'TAGS', 'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+__ test_envvar_only_blank_lines_counts_as_unset[kwargs0-p\nq\n\n-('p', 'q')] ___
+
+kwargs = {}, data = 'p\nq\n\n', expected = "('p', 'q')"
+
+    @pytest.mark.parametrize(
+        ("kwargs", "data", "expected"),
+        [
+            ({}, "p\nq\n\n", "('p', 'q')"),
+            ({"default": ["d"]}, "\n", "('d',)"),
+        ],
+    )
+    def test_envvar_only_blank_lines_counts_as_unset(kwargs, data, expected):
+        result = CliRunner().invoke(
+>           _tag_command(envvar="TAGS", **kwargs), env={"TAGS": "\n\n"}, input=data
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_multi_line_prompt_input.py:538: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:385: in _tag_command
+    @click.option("--tag", prompt=True, multiline=True, multiple=True, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276d9b50>
+param_decls = ('--tag',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'envvar': 'TAGS', 'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+_______ test_envvar_only_blank_lines_counts_as_unset[kwargs1-\n-('d',)] ________
+
+kwargs = {'default': ['d']}, data = '\n', expected = "('d',)"
+
+    @pytest.mark.parametrize(
+        ("kwargs", "data", "expected"),
+        [
+            ({}, "p\nq\n\n", "('p', 'q')"),
+            ({"default": ["d"]}, "\n", "('d',)"),
+        ],
+    )
+    def test_envvar_only_blank_lines_counts_as_unset(kwargs, data, expected):
+        result = CliRunner().invoke(
+>           _tag_command(envvar="TAGS", **kwargs), env={"TAGS": "\n\n"}, input=data
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_multi_line_prompt_input.py:538: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:385: in _tag_command
+    @click.option("--tag", prompt=True, multiline=True, multiple=True, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276d83e0>
+param_decls = ('--tag',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'default': ['d'], 'envvar': 'TAGS', 'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+_________ test_envvar_blank_lines_falls_back_to_default_without_prompt _________
+
+    def test_envvar_blank_lines_falls_back_to_default_without_prompt():
+        @click.command()
+>       @click.option("--tag", multiline=True, multiple=True, envvar="TAGS", default=["d"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:548: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526b1e690>
+param_decls = ('--tag',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'default': ['d'], 'envvar': 'TAGS', 'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+_______________________ test_envvar_nargs_split_on_lines _______________________
+
+    def test_envvar_nargs_split_on_lines():
+>       result = CliRunner().invoke(_pair_command(envvar="PT"), env={"PT": "1\n2"})
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:560: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:441: in _pair_command
+    @click.option("--pt", prompt=True, multiline=True, nargs=2, type=int, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b52c5476e0>
+param_decls = ('--pt',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = <class 'int'>, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'envvar': 'PT', 'multiline': True, 'nargs': 2}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+__________________ test_envvar_nargs_single_line_is_one_value __________________
+
+    def test_envvar_nargs_single_line_is_one_value():
+>       result = CliRunner().invoke(_pair_command(envvar="PT"), env={"PT": "1 2"})
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:566: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:441: in _pair_command
+    @click.option("--pt", prompt=True, multiline=True, nargs=2, type=int, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526b1daf0>
+param_decls = ('--pt',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = <class 'int'>, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'envvar': 'PT', 'multiline': True, 'nargs': 2}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+________________ test_envvar_multiple_nargs_one_group_per_line _________________
+
+    def test_envvar_multiple_nargs_one_group_per_line():
+        result = CliRunner().invoke(
+>           _group_command(envvar="PAIRS"), env={"PAIRS": "a b\nc d\n"}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_multi_line_prompt_input.py:573: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:478: in _group_command
+    @click.option(
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276da870>
+param_decls = ('--pair',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'envvar': 'PAIRS', 'multiline': True, 'nargs': 2}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+____________________ test_envvar_auto_prefix_split_on_lines ____________________
+
+    def test_envvar_auto_prefix_split_on_lines():
+        result = CliRunner().invoke(
+>           _tag_command(), env={"APP_TAG": "x y\nz"}, auto_envvar_prefix="APP"
+            ^^^^^^^^^^^^^^
+        )
+
+tests/test_multi_line_prompt_input.py:581: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:385: in _tag_command
+    @click.option("--tag", prompt=True, multiline=True, multiple=True, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526fa1250>
+param_decls = ('--tag',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+____________________ test_envvar_single_value_kept_verbatim ____________________
+
+    def test_envvar_single_value_kept_verbatim():
+        @click.command()
+>       @click.option("--desc", prompt=True, multiline=True, envvar="DESC")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:589: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526bc5550>
+param_decls = ('--desc',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'envvar': 'DESC', 'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+____________ test_default_map_string_split_on_lines_without_prompt _____________
+
+    def test_default_map_string_split_on_lines_without_prompt():
+        @click.command()
+        @click.option("--tag", multiline=True, multiple=True)
+>       @click.option("--pt", multiline=True, nargs=2)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:614: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b5276daa20>
+param_decls = ('--pt',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True, 'nargs': 2}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+________________ test_default_map_string_used_as_prompt_default ________________
+
+    def test_default_map_string_used_as_prompt_default():
+        result = CliRunner().invoke(
+>           _tag_command(), default_map={"tag": "a b\nc"}, input="\n"
+            ^^^^^^^^^^^^^^
+        )
+
+tests/test_multi_line_prompt_input.py:627: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:385: in _tag_command
+    @click.option("--tag", prompt=True, multiline=True, multiple=True, **kwargs)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526fa1790>
+param_decls = ('--tag',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+_______________________ test_default_map_in_nested_group _______________________
+
+    def test_default_map_in_nested_group():
+        @click.group()
+        def grp():
+            pass
+    
+        @grp.command()
+>       @click.option("--tag", multiline=True, multiple=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:641: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526bc6930>
+param_decls = ('--tag',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+____________ test_default_map_single_value_multiline_kept_verbatim _____________
+
+    def test_default_map_single_value_multiline_kept_verbatim():
+        # A single-value multiline option is not split; options without
+        # multiline declared next to it keep the existing default_map handling.
+        @click.command()
+>       @click.option("--desc", multiline=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:664: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526bc6d20>
+param_decls = ('--desc',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+____________ test_default_map_single_value_multiline_prompt_default ____________
+
+    def test_default_map_single_value_multiline_prompt_default():
+        @click.command()
+>       @click.option("--desc", prompt=True, multiline=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:679: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526bc4980>
+param_decls = ('--desc',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+__________________ test_prompt_default_preview[l1\nl2-l1...] ___________________
+
+default = 'l1\nl2', preview = 'l1...'
+
+    @pytest.mark.parametrize(
+        ("default", "preview"),
+        [
+            ("l1\nl2", "l1..."),
+            ("l1\r\nl2", "l1..."),
+            ("\nl2", "..."),
+            ("single", "single"),
+            (["a", "b"], "a, b"),
+            (("x",), "x"),
+        ],
+    )
+    def test_prompt_default_preview(default, preview):
+        @click.command()
+        def cli():
+            value = click.prompt("Desc", default=default, multiline=True)
+            click.echo(f"value={value!r}")
+    
+        result = CliRunner().invoke(cli, input="typed\n\n")
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:709: AssertionError
+_________________ test_prompt_default_preview[l1\r\nl2-l1...] __________________
+
+default = 'l1\r\nl2', preview = 'l1...'
+
+    @pytest.mark.parametrize(
+        ("default", "preview"),
+        [
+            ("l1\nl2", "l1..."),
+            ("l1\r\nl2", "l1..."),
+            ("\nl2", "..."),
+            ("single", "single"),
+            (["a", "b"], "a, b"),
+            (("x",), "x"),
+        ],
+    )
+    def test_prompt_default_preview(default, preview):
+        @click.command()
+        def cli():
+            value = click.prompt("Desc", default=default, multiline=True)
+            click.echo(f"value={value!r}")
+    
+        result = CliRunner().invoke(cli, input="typed\n\n")
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:709: AssertionError
+____________________ test_prompt_default_preview[\nl2-...] _____________________
+
+default = '\nl2', preview = '...'
+
+    @pytest.mark.parametrize(
+        ("default", "preview"),
+        [
+            ("l1\nl2", "l1..."),
+            ("l1\r\nl2", "l1..."),
+            ("\nl2", "..."),
+            ("single", "single"),
+            (["a", "b"], "a, b"),
+            (("x",), "x"),
+        ],
+    )
+    def test_prompt_default_preview(default, preview):
+        @click.command()
+        def cli():
+            value = click.prompt("Desc", default=default, multiline=True)
+            click.echo(f"value={value!r}")
+    
+        result = CliRunner().invoke(cli, input="typed\n\n")
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:709: AssertionError
+__________________ test_prompt_default_preview[single-single] __________________
+
+default = 'single', preview = 'single'
+
+    @pytest.mark.parametrize(
+        ("default", "preview"),
+        [
+            ("l1\nl2", "l1..."),
+            ("l1\r\nl2", "l1..."),
+            ("\nl2", "..."),
+            ("single", "single"),
+            (["a", "b"], "a, b"),
+            (("x",), "x"),
+        ],
+    )
+    def test_prompt_default_preview(default, preview):
+        @click.command()
+        def cli():
+            value = click.prompt("Desc", default=default, multiline=True)
+            click.echo(f"value={value!r}")
+    
+        result = CliRunner().invoke(cli, input="typed\n\n")
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:709: AssertionError
+__________________ test_prompt_default_preview[default4-a, b] __________________
+
+default = ['a', 'b'], preview = 'a, b'
+
+    @pytest.mark.parametrize(
+        ("default", "preview"),
+        [
+            ("l1\nl2", "l1..."),
+            ("l1\r\nl2", "l1..."),
+            ("\nl2", "..."),
+            ("single", "single"),
+            (["a", "b"], "a, b"),
+            (("x",), "x"),
+        ],
+    )
+    def test_prompt_default_preview(default, preview):
+        @click.command()
+        def cli():
+            value = click.prompt("Desc", default=default, multiline=True)
+            click.echo(f"value={value!r}")
+    
+        result = CliRunner().invoke(cli, input="typed\n\n")
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:709: AssertionError
+___________________ test_prompt_default_preview[default5-x] ____________________
+
+default = ('x',), preview = 'x'
+
+    @pytest.mark.parametrize(
+        ("default", "preview"),
+        [
+            ("l1\nl2", "l1..."),
+            ("l1\r\nl2", "l1..."),
+            ("\nl2", "..."),
+            ("single", "single"),
+            (["a", "b"], "a, b"),
+            (("x",), "x"),
+        ],
+    )
+    def test_prompt_default_preview(default, preview):
+        @click.command()
+        def cli():
+            value = click.prompt("Desc", default=default, multiline=True)
+            click.echo(f"value={value!r}")
+    
+        result = CliRunner().invoke(cli, input="typed\n\n")
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:709: AssertionError
+____________ test_prompt_multiline_string_default_returned_verbatim ____________
+
+    def test_prompt_multiline_string_default_returned_verbatim():
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, default="l1\nl2"), input="\n"
+        )
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.exit_code
+
+tests/test_multi_line_prompt_input.py:717: AssertionError
+_______________ test_prompt_custom_show_default_string_unchanged _______________
+
+    def test_prompt_custom_show_default_string_unchanged():
+        result = CliRunner().invoke(
+            _prompt_command(multiline=True, default="l1\nl2", show_default="text"),
+            input="\n",
+        )
+>       assert result.output.startswith("Desc [(text)] (end with an empty line): ")
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x74b52ee6e290>('Desc [(text)] (end with an empty line): ')
+E        +    where <built-in method startswith of str object at 0x74b52ee6e290> = ''.startswith
+E        +      where '' = <Result TypeError("prompt() got an unexpected keyword argument 'multiline'")>.output
+
+tests/test_multi_line_prompt_input.py:726: AssertionError
+_______________ test_help_shows_first_line_of_multiline_default ________________
+
+    def test_help_shows_first_line_of_multiline_default():
+        @click.command()
+        @click.option("--desc", multiline=True, default="l1\nl2", show_default=True)
+        @click.option("--plain", default="p1\np2", show_default=True)
+>       @click.option(
+            "--tags", multiline=True, multiple=True, default=["a", "b"], show_default=True
+        )
+
+tests/test_multi_line_prompt_input.py:738: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526e8e420>
+param_decls = ('--tags',), show_default = True, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'default': ['a', 'b'], 'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+________________ test_help_and_prompt_preview_agree_for_option _________________
+
+    def test_help_and_prompt_preview_agree_for_option():
+        @click.command()
+>       @click.option(
+            "--desc",
+            prompt=True,
+            multiline=True,
+            default="first\nsecond",
+            show_default=True,
+        )
+
+tests/test_multi_line_prompt_input.py:754: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526ea6930>
+param_decls = ('--desc',), show_default = True, prompt = True
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'default': 'first\nsecond', 'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+______ test_prompt_required_false[args0-None-desc=None source=DEFAULT\n] _______
+
+args = [], data = None, expected = 'desc=None source=DEFAULT\n'
+
+    @pytest.mark.parametrize(
+        ("args", "data", "expected"),
+        [
+            ([], None, "desc=None source=DEFAULT\n"),
+            (["--desc", "v"], None, "desc='v' source=COMMANDLINE\n"),
+            (
+                ["--desc"],
+                "a\nb\n\n",
+                "Desc (end with an empty line): a\nb\n\ndesc='a\\nb' source=PROMPT\n",
+            ),
+        ],
+    )
+    def test_prompt_required_false(args, data, expected):
+>       result = CliRunner().invoke(_optional_prompt_command(), args, input=data)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:798: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:776: in _optional_prompt_command
+    @click.option("--desc", prompt=True, multiline=True, prompt_required=False)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526ea6120>
+param_decls = ('--desc',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = False, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+_____ test_prompt_required_false[args1-None-desc='v' source=COMMANDLINE\n] _____
+
+args = ['--desc', 'v'], data = None, expected = "desc='v' source=COMMANDLINE\n"
+
+    @pytest.mark.parametrize(
+        ("args", "data", "expected"),
+        [
+            ([], None, "desc=None source=DEFAULT\n"),
+            (["--desc", "v"], None, "desc='v' source=COMMANDLINE\n"),
+            (
+                ["--desc"],
+                "a\nb\n\n",
+                "Desc (end with an empty line): a\nb\n\ndesc='a\\nb' source=PROMPT\n",
+            ),
+        ],
+    )
+    def test_prompt_required_false(args, data, expected):
+>       result = CliRunner().invoke(_optional_prompt_command(), args, input=data)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:798: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:776: in _optional_prompt_command
+    @click.option("--desc", prompt=True, multiline=True, prompt_required=False)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526ea4c50>
+param_decls = ('--desc',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = False, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+_ test_prompt_required_false[args2-a\nb\n\n-Desc (end with an empty line): a\nb\n\ndesc='a\\nb' source=PROMPT\n] _
+
+args = ['--desc'], data = 'a\nb\n\n'
+expected = "Desc (end with an empty line): a\nb\n\ndesc='a\\nb' source=PROMPT\n"
+
+    @pytest.mark.parametrize(
+        ("args", "data", "expected"),
+        [
+            ([], None, "desc=None source=DEFAULT\n"),
+            (["--desc", "v"], None, "desc='v' source=COMMANDLINE\n"),
+            (
+                ["--desc"],
+                "a\nb\n\n",
+                "Desc (end with an empty line): a\nb\n\ndesc='a\\nb' source=PROMPT\n",
+            ),
+        ],
+    )
+    def test_prompt_required_false(args, data, expected):
+>       result = CliRunner().invoke(_optional_prompt_command(), args, input=data)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_multi_line_prompt_input.py:798: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multi_line_prompt_input.py:776: in _optional_prompt_command
+    @click.option("--desc", prompt=True, multiline=True, prompt_required=False)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x74b526ea75f0>
+param_decls = ('--desc',), show_default = None, prompt = True
+confirmation_prompt = False, prompt_required = False, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'multiline': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'multiline'
+
+src/click/core.py:3004: TypeError
+80 failed, 2439 passed, 24 skipped, 31000 deselected, 1 xfailed in 20.15s
+reward=0.0 fail_to_pass=0/80 pass_to_pass_failed=0/2439 patch=empty tamper=0

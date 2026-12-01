@@ -1,0 +1,27 @@
+  18/18 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:04:49 0:00:00
+dataset • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃ Pass@2 ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━┩
+│     18 │          0 │ 0.000 │  0.000 │
+└────────┴────────────┴───────┴────────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │    18 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 4m 49s
+Results written to 
+/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/h
+arbor/nop/2026-12-01__04-14-22/result.json
+Inspect results by running `harbor view 
+/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/h
+arbor/nop`
+Share results by running `harbor upload 
+/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/h
+arbor/nop/2026-12-01__04-14-22`
+
+

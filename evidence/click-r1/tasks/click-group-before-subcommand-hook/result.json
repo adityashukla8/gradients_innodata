@@ -1,0 +1,108 @@
+{
+  "task_id": "click-group-before-subcommand-hook",
+  "candidate": {
+    "title": "Group before-subcommand hook",
+    "axis": "extension-hooks",
+    "change_type": "new-feature",
+    "primary_module": "src/click/core.py",
+    "other_modules": [],
+    "summary": "Add Group.before_invoke decorator registering callbacks run after the group callback and immediately before each subcommand callback, receiving the subcommand's context; works for chained groups too.",
+    "user_story": "Plugins want to run auth checks, logging or telemetry for every subcommand without modifying each command or the group callback.",
+    "public_api": [
+      "Group.before_invoke(f)",
+      "Group.before_invoke_callbacks"
+    ],
+    "behaviours": [
+      "@cli.before_invoke registers f(ctx) and returns f unchanged; multiple hooks run in registration order",
+      "Hooks receive the subcommand's Context (ctx.command is the subcommand, ctx.parent is the group context) and run after the group callback",
+      "In chain mode, hooks run once per subcommand, each just before that subcommand runs",
+      "Hooks are not run when the group is invoked without a subcommand (invoke_without_command=True)",
+      "An exception raised in a hook (e.g. click.UsageError) aborts the subcommand; in standalone mode the usual error output and exit code are produced",
+      "Hooks of a parent group also run for subcommands of nested groups? No: hooks fire only for the group's direct subcommands",
+      "Hooks are not triggered by --help on the subcommand (help exits during parsing)"
+    ],
+    "interactions": "Requires understanding Group.invoke, chain mode, sub-context creation, and the with-ctx scope lifecycle.",
+    "difficulty": "medium",
+    "cid": "c06",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "before_invoke",
+        "before_invoke_callbacks"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "test_file": "tests/test_group_before_subcommand_hook.py",
+    "task_id": "click-group-before-subcommand-hook"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 21,
+        "pass_to_pass": 2435,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\ntests/test_group_before_subcommand_hook.py::test_group_without_hooks_runs_normally"
+      ]
+    }
+  ],
+  "implement_summary": "I added `Group.before_invoke`. The full test suite passes (2456 passed, 24 skipped, 1 xfailed). With the source changes stashed and only the test file kept, 21 of the 22 new tests fail. The one that still passes is `test_group_without_hooks_runs_normally`, which checks that a group with no hooks behaves as before, so it should pass either way. I then restored the changes and dropped the stash.\n\n## Public interface (`src/click/core.py`)\n- **`Group.before_invoke(self, f: F) -> F`** registers `f(ctx)` and returns `f` unchanged. `F` is the module's existing callable TypeVar.\n- **`Group.before_invoke_callbacks: list[Callable[[Context], Any]]`** holds the registered callbacks in order. It is set per instance in `__init__` and defaults to `[]`. Separate groups don't share it.\n- I added no new constructor parameter. Both the decorator and the attribute are marked `versionadded:: 8.6`, and `CHANGES.md` has a new `## Unreleased` entry.\n\n## Behaviour rules (all tested)\n1. Hooks run in registration order. Their return values are ignored, and the subcommand's return value passes through unchanged.\n2. Each hook receives the subcommand's `Context`:\n   - `ctx.command` is the subcommand and `ctx.params` holds its already-parsed parameters.\n   - `ctx.parent` is the group's context, with `invoked_subcommand` already set.\n   - Hooks run inside the subcommand's context, so `click.get_current_context()` returns that context.\n3. Hooks run after the group's callback and before the subcommand's callback. In chain mode the result callback runs after all subcommands, as before.\n4. In chain mode, hooks run once per subcommand, each time just before that subcommand.\n5. Hooks don't run when the group is invoked without a subcommand (`invoke_without_command=True`), in either chain or non-chain mode.\n6. If a hook raises, the subcommand doesn't run and neither do later hooks. In chain mode the remaining subcommands don't run either.\n   - In standalone mode, the usual Click error output and exit codes apply: `UsageError` exits with 2, `ClickException` and `Abort` with 1.\n   - With `standalone_mode=False`, other exceptions propagate.\n   - The subcommand context's close callbacks still run.\n7. Hooks fire only for the group's own direct subcommands. A nested group's subcommands trigger only that nested group's hooks.\n8. Hooks are not triggered by `--help`, whether on the subcommand (chain or not) or on the group.\n\n## Exact strings the tests assert\n- A hook raising `click.UsageError(\"Not authorized.\", ctx)` gives:\n  `\"group\\nUsage: cli sub [OPTIONS]\\nTry 'cli sub --help' for help.\\n\\nError: Not authorized.\\n\"` with exit code 2.\n- A hook raising `click.ClickException(\"denied\")` gives `\"Error: denied\\n\"` with exit code 1.\n- A hook raising `click.Abort()` gives `\"Aborted!\\n\"` with exit code 1.\n\nThese are Click's existing error formats, not new messages. The other output assertions only check text that the tests' own callbacks echo.\n\nThe changes are in `src/click/core.py`, `CHANGES.md` and the new `tests/test_group_before_subcommand_hook.py`. No other files were touched, and nothing is committed.",
+  "mutation_initial": {
+    "total": 7,
+    "killed": 7,
+    "score": 1.0
+  },
+  "mutation": {
+    "total": 7,
+    "killed": 7,
+    "score": 1.0
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 0,
+        "leak": false,
+        "typos": 0,
+        "realism": 5
+      }
+    ],
+    "realism": {
+      "score": 5,
+      "comment": "Click users often ask for per-subcommand pre-invoke hooks, for things like auth, logging and shared state. The API fits existing decorators such as `result_callback`, and the change is small and idiomatic."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 21,
+    "pass_to_pass": 2435,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_group_before_subcommand_hook.py"
+  ],
+  "new_test_files": [
+    "tests/test_group_before_subcommand_hook.py"
+  ],
+  "seconds": 202
+}

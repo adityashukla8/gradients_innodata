@@ -1,0 +1,80 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..bd94c50 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,8 @@
++## Unreleased
++
++-   Add {meth}`CliRunner.collect_help`, which returns the help page of a command
++    and all its nested subcommands without running any callback.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..22491d7 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -592,6 +592,62 @@ class CliRunner:
+             formatting.FORCED_WIDTH = old_forced_width
+             pdb.Pdb.__init__ = old_pdb_init  # type: ignore[method-assign]
+ 
++    def collect_help(
++        self,
++        cli: Command,
++        include_hidden: bool = False,
++        prog_name: str | None = None,
++        *,
++        env: cabc.Mapping[str, str | None] | None = None,
++        color: bool = False,
++    ) -> dict[str, str]:
++        """Collect the help page of a command and all its nested
++        subcommands, without calling any command callback.
++
++        Returns a dict mapping each command path (root name followed by
++        subcommand names, separated by spaces) to its help text, equal to
++        the output of invoking that path with ``--help``. Keys are in
++        depth-first pre-order following ``list_commands``.
++
++        :param cli: the root command.
++        :param include_hidden: also include hidden commands and their
++            subcommands.
++        :param prog_name: the root name. Defaults to
++            :meth:`get_default_prog_name`.
++        :param env: environment overrides, applied only during the call.
++        :param color: keep ANSI style codes if true, strip them otherwise.
++
++        .. versionadded:: 8.6
++        """
++        from .core import Context
++        from .core import Group
++
++        if prog_name is None:
++            prog_name = self.get_default_prog_name(cli)
++
++        pages: dict[str, str] = {}
++
++        def visit(cmd: Command, name: str, path: str, parent: Context | None) -> None:
++            with Context(cmd, info_name=name, parent=parent) as ctx:
++                text = cmd.get_help(ctx)
++                if not color:
++                    text = _compat.strip_ansi(text)
++                pages[path] = text + "\n"
++
++                if isinstance(cmd, Group):
++                    for sub_name in cmd.list_commands(ctx):
++                        sub = cmd.get_command(ctx, sub_name)
++                        if sub is None:
++                            continue
++                        if sub.hidden and not include_hidden:
++                            continue
++                        visit(sub, sub_name, f"{path} {sub_name}", ctx)
++
++        with self.isolation(env=env, color=color):
++            visit(cli, prog_name, prog_name, None)
++
++        return pages
++
+     def invoke(
+         self,
+         cli: Command,

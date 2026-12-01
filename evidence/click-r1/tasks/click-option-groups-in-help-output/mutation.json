@@ -1,0 +1,488 @@
+{
+  "total": 23,
+  "killed": 23,
+  "score": 1.0,
+  "mutants": [
+    {
+      "file": "src/click/core.py",
+      "line": 3270,
+      "operator": "statement deleted",
+      "original_line": "info_dict[\"help_group\"] = self.help_group",
+      "mutated_line": "pass",
+      "id": "m00",
+      "reward": 0.9,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_info_dict_in_command_info",
+        "tests/test_option_groups_in_help_output.py::test_info_dict_includes_help_group"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1309,
+      "operator": "statement deleted",
+      "original_line": "help_option = self.get_help_option(ctx)",
+      "mutated_line": "pass",
+      "id": "m01",
+      "reward": 0.5,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order",
+        "tests/test_option_groups_in_help_output.py::test_help_option_stays_in_options_when_all_others_grouped",
+        "tests/test_option_groups_in_help_output.py::test_hidden_options_omitted_from_group",
+        "tests/test_option_groups_in_help_output.py::test_no_options_heading_when_every_visible_option_is_grouped"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3075,
+      "operator": "statement deleted",
+      "original_line": "self.help_group = help_group",
+      "mutated_line": "pass",
+      "id": "m02",
+      "reward": 0.3,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order",
+        "tests/test_option_groups_in_help_output.py::test_help_group_attribute_is_stored",
+        "tests/test_option_groups_in_help_output.py::test_help_group_defaults_to_none",
+        "tests/test_option_groups_in_help_output.py::test_help_option_stays_in_options_when_all_others_grouped"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3042,
+      "operator": "`is not` -> `is`",
+      "original_line": "if help_group is not None:",
+      "mutated_line": "if help_group is None:",
+      "id": "m03",
+      "reward": 0.1,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_empty_help_group_raises_value_error[   ]",
+        "tests/test_option_groups_in_help_output.py::test_empty_help_group_raises_value_error[]",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_group_with_only_hidden_options_has_no_heading",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1335,
+      "operator": "statement deleted",
+      "original_line": "formatter.write_dl(records)",
+      "mutated_line": "pass",
+      "id": "m04",
+      "reward": 0.55,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order",
+        "tests/test_option_groups_in_help_output.py::test_help_option_stays_in_options_when_all_others_grouped",
+        "tests/test_option_groups_in_help_output.py::test_hidden_options_omitted_from_group",
+        "tests/test_option_groups_in_help_output.py::test_no_options_heading_when_every_visible_option_is_grouped"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3047,
+      "operator": "statement deleted",
+      "original_line": "raise ValueError(\"'help_group' must not be empty.\")",
+      "mutated_line": "pass",
+      "id": "m05",
+      "reward": 0.9,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_empty_help_group_raises_value_error[   ]",
+        "tests/test_option_groups_in_help_output.py::test_empty_help_group_raises_value_error[]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3269,
+      "operator": "`is not` -> `is`",
+      "original_line": "if self.help_group is not None:",
+      "mutated_line": "if self.help_group is None:",
+      "id": "m06",
+      "reward": 0.9,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_info_dict_in_command_info",
+        "tests/test_option_groups_in_help_output.py::test_info_dict_includes_help_group"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1314,
+      "operator": "negated `if` condition",
+      "original_line": "if isinstance(param, Argument):",
+      "mutated_line": "if not (isinstance(param, Argument)):",
+      "id": "m07",
+      "reward": 0.45,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_group_with_only_hidden_options_has_no_heading",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order",
+        "tests/test_option_groups_in_help_output.py::test_help_option_stays_in_options_when_all_others_grouped",
+        "tests/test_option_groups_in_help_output.py::test_hidden_options_omitted_from_group"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3046,
+      "operator": "dropped `not`",
+      "original_line": "if not help_group.strip():",
+      "mutated_line": "if help_group.strip():",
+      "id": "m08",
+      "reward": 0.2,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_empty_help_group_raises_value_error[   ]",
+        "tests/test_option_groups_in_help_output.py::test_empty_help_group_raises_value_error[]",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_group_with_only_hidden_options_has_no_heading",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1324,
+      "operator": "`is` -> `is not`",
+      "original_line": "if group is None or param is help_option:",
+      "mutated_line": "if group is None or param is not help_option:",
+      "id": "m09",
+      "reward": 0.5,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order",
+        "tests/test_option_groups_in_help_output.py::test_help_option_stays_in_options_when_all_others_grouped",
+        "tests/test_option_groups_in_help_output.py::test_hidden_options_omitted_from_group",
+        "tests/test_option_groups_in_help_output.py::test_no_options_heading_when_every_visible_option_is_grouped"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1319,
+      "operator": "`is` -> `is not`",
+      "original_line": "if rv is None:",
+      "mutated_line": "if rv is not None:",
+      "id": "m10",
+      "reward": 0.45,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_group_with_only_hidden_options_has_no_heading",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order",
+        "tests/test_option_groups_in_help_output.py::test_help_option_stays_in_options_when_all_others_grouped",
+        "tests/test_option_groups_in_help_output.py::test_hidden_options_omitted_from_group"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3043,
+      "operator": "dropped `not`",
+      "original_line": "if not isinstance(help_group, str):",
+      "mutated_line": "if isinstance(help_group, str):",
+      "id": "m11",
+      "reward": 0.05,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_empty_help_group_raises_value_error[   ]",
+        "tests/test_option_groups_in_help_output.py::test_empty_help_group_raises_value_error[]",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_group_with_only_hidden_options_has_no_heading",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1322,
+      "operator": "statement deleted",
+      "original_line": "group = getattr(param, \"help_group\", None)",
+      "mutated_line": "pass",
+      "id": "m12",
+      "reward": 0.45,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_group_with_only_hidden_options_has_no_heading",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order",
+        "tests/test_option_groups_in_help_output.py::test_help_option_stays_in_options_when_all_others_grouped",
+        "tests/test_option_groups_in_help_output.py::test_hidden_options_omitted_from_group"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3044,
+      "operator": "statement deleted",
+      "original_line": "raise TypeError(\"'help_group' must be a string or None.\")",
+      "mutated_line": "pass",
+      "id": "m13",
+      "reward": 0.85,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_non_string_help_group_raises_type_error[1]",
+        "tests/test_option_groups_in_help_output.py::test_non_string_help_group_raises_type_error[Network]",
+        "tests/test_option_groups_in_help_output.py::test_non_string_help_group_raises_type_error[value1]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1327,
+      "operator": "statement deleted",
+      "original_line": "groups.setdefault(group, []).append(rv)",
+      "mutated_line": "pass",
+      "id": "m14",
+      "reward": 0.55,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order",
+        "tests/test_option_groups_in_help_output.py::test_help_option_stays_in_options_when_all_others_grouped",
+        "tests/test_option_groups_in_help_output.py::test_hidden_options_omitted_from_group",
+        "tests/test_option_groups_in_help_output.py::test_no_options_heading_when_every_visible_option_is_grouped"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3042,
+      "operator": "negated `if` condition",
+      "original_line": "if help_group is not None:",
+      "mutated_line": "if not (help_group is not None):",
+      "id": "m15",
+      "reward": 0.1,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_empty_help_group_raises_value_error[   ]",
+        "tests/test_option_groups_in_help_output.py::test_empty_help_group_raises_value_error[]",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_group_with_only_hidden_options_has_no_heading",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3269,
+      "operator": "negated `if` condition",
+      "original_line": "if self.help_group is not None:",
+      "mutated_line": "if not (self.help_group is not None):",
+      "id": "m16",
+      "reward": 0.9,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_info_dict_in_command_info",
+        "tests/test_option_groups_in_help_output.py::test_info_dict_includes_help_group"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3046,
+      "operator": "negated `if` condition",
+      "original_line": "if not help_group.strip():",
+      "mutated_line": "if not (not help_group.strip()):",
+      "id": "m17",
+      "reward": 0.2,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_empty_help_group_raises_value_error[   ]",
+        "tests/test_option_groups_in_help_output.py::test_empty_help_group_raises_value_error[]",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_group_with_only_hidden_options_has_no_heading",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1324,
+      "operator": "`or` -> `and`",
+      "original_line": "if group is None or param is help_option:",
+      "mutated_line": "if group is None and param is help_option:",
+      "id": "m18",
+      "reward": 0.85,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_group_with_only_hidden_options_has_no_heading"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1319,
+      "operator": "negated `if` condition",
+      "original_line": "if rv is None:",
+      "mutated_line": "if not (rv is None):",
+      "id": "m19",
+      "reward": 0.45,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_group_with_only_hidden_options_has_no_heading",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order",
+        "tests/test_option_groups_in_help_output.py::test_help_option_stays_in_options_when_all_others_grouped",
+        "tests/test_option_groups_in_help_output.py::test_hidden_options_omitted_from_group"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3043,
+      "operator": "negated `if` condition",
+      "original_line": "if not isinstance(help_group, str):",
+      "mutated_line": "if not (not isinstance(help_group, str)):",
+      "id": "m20",
+      "reward": 0.05,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_empty_help_group_raises_value_error[   ]",
+        "tests/test_option_groups_in_help_output.py::test_empty_help_group_raises_value_error[]",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_group_with_only_hidden_options_has_no_heading",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1324,
+      "operator": "`is` -> `is not`",
+      "original_line": "if group is None or param is help_option:",
+      "mutated_line": "if group is not None or param is help_option:",
+      "id": "m21",
+      "reward": 0.45,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_group_with_only_hidden_options_has_no_heading",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order",
+        "tests/test_option_groups_in_help_output.py::test_help_option_stays_in_options_when_all_others_grouped",
+        "tests/test_option_groups_in_help_output.py::test_hidden_options_omitted_from_group"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1324,
+      "operator": "negated `if` condition",
+      "original_line": "if group is None or param is help_option:",
+      "mutated_line": "if not (group is None or param is help_option):",
+      "id": "m22",
+      "reward": 0.45,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_option_groups_in_help_output.py::test_arguments_are_not_put_in_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_custom_help_option_names_stay_in_options",
+        "tests/test_option_groups_in_help_output.py::test_each_section_aligns_columns_independently",
+        "tests/test_option_groups_in_help_output.py::test_group_commands_section_after_option_groups",
+        "tests/test_option_groups_in_help_output.py::test_group_name_used_verbatim_as_heading",
+        "tests/test_option_groups_in_help_output.py::test_group_section_after_options",
+        "tests/test_option_groups_in_help_output.py::test_group_with_only_hidden_options_has_no_heading",
+        "tests/test_option_groups_in_help_output.py::test_groups_ordered_by_first_declared_option_and_keep_option_order",
+        "tests/test_option_groups_in_help_output.py::test_help_option_stays_in_options_when_all_others_grouped",
+        "tests/test_option_groups_in_help_output.py::test_hidden_options_omitted_from_group"
+      ]
+    }
+  ]
+}

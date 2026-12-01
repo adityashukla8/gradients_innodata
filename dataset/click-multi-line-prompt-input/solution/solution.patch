@@ -1,0 +1,346 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..7257dbd 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,21 @@
++## Unreleased
++
++- Add a `multiline` parameter to {func}`prompt` and {class}`Option`. When it is
++  enabled, the prompt shows `(end with an empty line)`, reads lines until an
++  empty line or EOF, and joins them with `\n` before type conversion,
++  confirmation and default handling. It cannot be combined with `hide_input`,
++  and an `Option` cannot combine it with `is_flag`.
++  - For options that take several values (`multiple=True` or `nargs > 1`),
++    each entered line is one value. With both, each line is split on
++    whitespace into one group. Prompting such options used to fail with
++    "Value must be an iterable."
++  - For those options, environment variable and `default_map` string values
++    are split on line breaks instead of whitespace. Empty lines are ignored,
++    and an environment variable made only of blank lines counts as not set.
++  - In a multi-line prompt, a sequence default is shown joined with `", "`.
++    A string default with line breaks is shown as its first line followed by
++    `...`, both in the prompt and in `--help`.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..d73c48c 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -37,6 +37,7 @@ from .globals import pop_context
+ from .globals import push_context
+ from .parser import _OptionParser
+ from .parser import _split_opt
++from .termui import _first_line_preview
+ from .termui import confirm
+ from .termui import prompt
+ from .termui import style
+@@ -2552,8 +2553,8 @@ class Parameter(ABC):
+ 
+                 # A string from default_map must be split for multi-value
+                 # parameters, matching value_from_envvar behavior.
+-                if isinstance(value, str) and self.nargs != 1:
+-                    value = self.type.split_envvar_value(value)
++                if isinstance(value, str):
++                    value = self._split_default_map_string(value)
+ 
+         if value is UNSET:
+             default_value = self.get_default(ctx)
+@@ -2619,6 +2620,15 @@ class Parameter(ABC):
+ 
+         return convert(value)
+ 
++    def _split_default_map_string(self, value: str) -> t.Any:
++        """Split a string found in :attr:`Context.default_map` the same way
++        an environment variable value is split for this parameter.
++        """
++        if self.nargs != 1:
++            return self.type.split_envvar_value(value)
++
++        return value
++
+     def value_is_missing(self, value: t.Any) -> bool:
+         """A value is considered missing if:
+ 
+@@ -2916,6 +2926,15 @@ class Option(Parameter):
+         without a value.
+     :param hide_input: If this is ``True`` then the input on the prompt
+         will be hidden from the user. This is useful for password input.
++    :param multiline: If this is ``True`` the prompt reads lines until an
++        empty line or EOF and joins them with ``\\n`` before conversion.
++        See :func:`prompt`. If the option takes several values
++        (``multiple`` or ``nargs`` greater than 1), each line is one value,
++        and environment variable and ``default_map`` string values are
++        split on line breaks instead of whitespace; an environment variable
++        containing only blank lines counts as not set. A string default with
++        line breaks is shown as its first line followed by ``...`` in help
++        and in the prompt. Cannot be used with ``hide_input`` or with flags.
+     :param is_flag: forces this option to act as a flag.  The default is
+                     auto detection.
+     :param flag_value: which value should be used for this flag if it's
+@@ -2934,6 +2953,9 @@ class Option(Parameter):
+     :param hidden: hide this option from help outputs.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
++    .. versionchanged:: 8.6.0
++        Added the ``multiline`` parameter.
++
+     .. versionchanged:: 8.4.0
+         Non-basic ``flag_value`` types (not ``str``, ``int``, ``float``, or
+         ``bool``) are passed through unchanged instead of being stringified.
+@@ -2966,6 +2988,7 @@ class Option(Parameter):
+     confirmation_prompt: bool | str
+     prompt_required: bool
+     hide_input: bool
++    multiline: bool
+     hidden: bool
+ 
+     _flag_needs_value: bool
+@@ -2988,6 +3011,7 @@ class Option(Parameter):
+         confirmation_prompt: bool | str = False,
+         prompt_required: bool = True,
+         hide_input: bool = False,
++        multiline: bool = False,
+         is_flag: bool | None = None,
+         flag_value: t.Any = UNSET,
+         multiple: bool = False,
+@@ -3026,6 +3050,7 @@ class Option(Parameter):
+         self.confirmation_prompt = confirmation_prompt
+         self.prompt_required = prompt_required
+         self.hide_input = hide_input
++        self.multiline = multiline
+         self.hidden = hidden
+ 
+         # Phase 2: flag-kind inference.
+@@ -3191,6 +3216,10 @@ class Option(Parameter):
+             raise TypeError("Secondary flag is not valid for non-boolean flag.")
+         if self.is_bool_flag and self.hide_input and self.prompt is not None:
+             raise TypeError("'prompt' with 'hide_input' is not valid for boolean flag.")
++        if self.multiline and self.hide_input:
++            raise TypeError("'multiline' cannot be used with 'hide_input'.")
++        if self.multiline and self.is_flag:
++            raise TypeError("'multiline' is not valid with 'is_flag'.")
+         if self.count:
+             if self.multiple:
+                 raise TypeError("'count' is not valid with 'multiple'.")
+@@ -3482,6 +3511,8 @@ class Option(Parameter):
+                 default_string = ""
+             elif isinstance(default_value, str) and default_value == "":
+                 default_string = '""'
++            elif self.multiline and isinstance(default_value, str):
++                default_string = _first_line_preview(default_value)
+             else:
+                 default_string = str(default_value)
+ 
+@@ -3548,10 +3579,43 @@ class Option(Parameter):
+             hide_input=self.hide_input,
+             show_choices=self.show_choices,
+             confirmation_prompt=self.confirmation_prompt,
+-            value_proc=lambda x: self.process_value(ctx, x),
++            value_proc=lambda x: self.process_value(
++                ctx, self._split_multiline_value(x)
++            ),
++            multiline=self.multiline,
+             **prompt_kwargs,
+         )
+ 
++    def _split_multiline_value(self, value: t.Any) -> t.Any:
++        """Split text from a multi-line prompt or environment variable into
++        one value per line if this option takes several values. Empty lines
++        are dropped. With both ``multiple`` and ``nargs`` greater than 1,
++        each line is split further with the type's
++        :meth:`~click.ParamType.split_envvar_value` into one group.
++
++        Values that are not strings, such as a sequence default, and options
++        that take a single value are returned unchanged.
++        """
++        if (
++            not self.multiline
++            or not isinstance(value, str)
++            or (self.nargs == 1 and not self.multiple)
++        ):
++            return value
++
++        lines = [line for line in value.splitlines() if line]
++
++        if self.multiple and self.nargs != 1:
++            return [tuple(self.type.split_envvar_value(line)) for line in lines]
++
++        return lines
++
++    def _split_default_map_string(self, value: str) -> t.Any:
++        if self.multiline and (self.multiple or self.nargs != 1):
++            return self._split_multiline_value(value)
++
++        return super()._split_default_map_string(value)
++
+     def resolve_envvar_value(self, ctx: Context) -> str | None:
+         """:class:`Option` resolves its environment variable the same way as
+         :func:`Parameter.resolve_envvar_value`, but it also supports
+@@ -3615,6 +3679,10 @@ class Option(Parameter):
+ 
+         # Split the envvar value if it is allowed to be repeated.
+         value_depth = (self.nargs != 1) + bool(self.multiple)
++        if value_depth > 0 and self.multiline:
++            # One value (or one group of values) per line. A value made only of
++            # blank lines is treated like an empty one: as not set.
++            return self._split_multiline_value(rv) or None
+         if value_depth > 0:
+             multi_rv = self.type.split_envvar_value(rv)
+             if self.multiple and self.nargs != 1:
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..7f04e6d 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -112,6 +112,7 @@ def _build_prompt(
+     default: object | None = None,
+     show_choices: bool = True,
+     type: object | None = None,
++    multiline: bool = False,
+ ) -> str:
+     prompt = text
+     if type is not None and show_choices and isinstance(type, Choice):
+@@ -121,10 +122,37 @@ def _build_prompt(
+         if isinstance(show_default, str):
+             default_preview = f" [({show_default})]"
+         elif default is not None:
+-            default_preview = f" [{_format_default(default)}]"
++            if multiline:
++                default_preview = f" [{_format_multiline_default(default)}]"
++            else:
++                default_preview = f" [{_format_default(default)}]"
+     return f"{prompt}{default_preview}{suffix}"
+ 
+ 
++def _first_line_preview(value: str) -> str:
++    """Shorten a string containing line breaks to its first line followed
++    by ``...``. Strings without line breaks are returned unchanged.
++    """
++    if "\n" not in value and "\r" not in value:
++        return value
++
++    return f"{value.splitlines()[0]}..."
++
++
++def _format_multiline_default(default: object) -> str:
++    """Format a default for a multi-line prompt the same way help output
++    does: sequences are joined with ``", "`` and a string with line breaks
++    is shortened to its first line followed by ``...``.
++    """
++    if isinstance(default, (list, tuple)):
++        return ", ".join(str(d) for d in default)
++
++    if isinstance(default, str):
++        return _first_line_preview(default)
++
++    return str(_format_default(default))
++
++
+ def _format_default(default: V) -> V | str:
+     if isinstance(default, (io.IOBase, _LazyFile)):
+         name = getattr(default, "name", None)
+@@ -147,6 +175,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    multiline: bool = False,
+ ) -> str: ...
+ 
+ 
+@@ -162,6 +191,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    multiline: bool = False,
+ ) -> V: ...
+ 
+ 
+@@ -176,6 +206,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    multiline: bool = False,
+ ) -> V:
+     """Prompts a user for input.  This is a convenience function that can
+     be used to prompt a user for input later.
+@@ -205,6 +236,18 @@ def prompt(
+                          For example if type is a Choice of either day or week,
+                          show_choices is true and text is "Group by" then the
+                          prompt will be "Group by (day, week): ".
++    :param multiline: Read several lines of input instead of one. The
++        prompt (with `` (end with an empty line)`` added before the
++        suffix) is shown once, then lines are read until an empty line or
++        EOF and joined with ``\\n``. Type conversion, confirmation and the
++        default apply to the joined text. An empty first line uses the
++        default, and EOF before any line aborts. The default is previewed
++        like in help output: sequences are joined with ``", "`` and a
++        string with line breaks shows only its first line followed by
++        ``...``. Cannot be used with ``hide_input``.
++
++    .. versionchanged:: 8.6.0
++        Added the ``multiline`` parameter.
+ 
+     .. versionchanged:: 8.5.0
+         Generically typed: the return type is narrowed by ``type``,
+@@ -231,6 +274,8 @@ def prompt(
+         Added the `err` parameter.
+ 
+     """
++    if multiline and hide_input:
++        raise TypeError("'multiline' cannot be used with 'hide_input'.")
+ 
+     def prompt_func(text: str) -> str:
+         f = hidden_prompt_func if hide_input else visible_prompt_func
+@@ -244,11 +289,32 @@ def prompt(
+                 echo(None, err=err)
+             raise Abort() from None
+ 
++    def read_value(text: str) -> str:
++        first = prompt_func(text)
++        if not multiline or not first:
++            return first
++        lines = [first]
++        while True:
++            try:
++                line = _readline_prompt(visible_prompt_func, "", err)
++            except EOFError:
++                # EOF after at least one line ends the input normally.
++                break
++            except KeyboardInterrupt:
++                raise Abort() from None
++            if not line:
++                break
++            lines.append(line)
++        return "\n".join(lines)
++
+     if value_proc is None:
+         value_proc = convert_type(type, default)
+ 
++    if multiline:
++        prompt_suffix = _(" (end with an empty line)") + prompt_suffix
++
+     prompt = _build_prompt(
+-        text, prompt_suffix, show_default, default, show_choices, type
++        text, prompt_suffix, show_default, default, show_choices, type, multiline
+     )
+ 
+     if confirmation_prompt:
+@@ -259,7 +325,7 @@ def prompt(
+ 
+     while True:
+         while True:
+-            value = prompt_func(prompt)
++            value = read_value(prompt)
+             if value:
+                 break
+             elif default is not None:
+@@ -277,7 +343,7 @@ def prompt(
+         if not confirmation_prompt:
+             return result
+         while True:
+-            value2 = prompt_func(confirmation_prompt)
++            value2 = read_value(confirmation_prompt)
+             is_empty = not value and not value2
+             if value2 or is_empty:
+                 break

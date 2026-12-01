@@ -1,0 +1,12 @@
+{
+  "task": "click-terminal-hyperlinks-in-style",
+  "model": "haiku",
+  "reward": 1.0,
+  "f2p_passed": 34,
+  "f2p_total": 34,
+  "p2p_failed": 0,
+  "missed_tests": [],
+  "cost_usd": 0.015,
+  "turns": 19,
+  "patch_lines": 101
+}

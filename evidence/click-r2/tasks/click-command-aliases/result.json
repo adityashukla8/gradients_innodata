@@ -1,0 +1,133 @@
+{
+  "task_id": "click-command-aliases",
+  "candidate": {
+    "title": "Command aliases",
+    "axis": "presentation",
+    "change_type": "new-feature",
+    "primary_module": "src/click/core.py",
+    "other_modules": [
+      "src/click/decorators.py",
+      "src/click/shell_completion.py"
+    ],
+    "summary": "Add `aliases: Sequence[str]` to Command. Group.add_command registers each alias so that get_command resolves it. Help lists the command once as `name (alias1, alias2)`. Conflicts are detected, and ctx.info_name and completion behave consistently.",
+    "user_story": "Users want `rm` for `remove` and `ls` for `list`. Today the only option is to register the same command twice, which makes help show duplicates, or to override get_command by hand as the docs suggest.",
+    "public_api": [
+      "Command.aliases",
+      "click.command(aliases=...)",
+      "Group.command(aliases=...)"
+    ],
+    "behaviours": [
+      "`cli rm x` invokes the `remove` command, and `ctx.info_name` in the subcommand is `'rm'`, i.e. what the user typed.",
+      "`list_commands` returns only primary names, so aliases are not duplicated. The Commands section of help shows `remove (rm, del)` in the left column.",
+      "Registering an alias that matches an existing command name or alias in the same group raises ValueError(`\"Alias 'rm' for command 'remove' conflicts with existing command 'rm'.\"`).",
+      "An unknown command's 'Did you mean' suggestions consider aliases as well as names.",
+      "Shell completion of subcommand names returns primary names only, unless the incomplete value matches only an alias. In that case the alias is returned.",
+      "Hidden commands' aliases still resolve but never appear in help or completion. `Command.to_info_dict` includes `aliases` as a list.",
+      "`add_command(cmd, name='other')` registers `other` plus cmd.aliases, and removing or overriding a name does not leave dangling aliases visible in help."
+    ],
+    "interactions": "Touches Group.add_command/get_command/resolve_command, format_commands row rendering and short help, NoSuchCommand possibilities, _complete_visible_commands and to_info_dict.",
+    "difficulty": "medium",
+    "cid": "c05",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "aliases"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_command_aliases.py",
+    "task_id": "click-command-aliases"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "v0-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 46,
+        "pass_to_pass": 2436,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\ntests/test_command_aliases.py::test_same_command_registered_without_aliases_twice_unchanged\ntests/test_command_aliases.py::test_to_info_dict_omits_aliases_when_none"
+      ]
+    }
+  ],
+  "implement_summary": "Command aliases are implemented in `src/click/core.py`, with a changelog entry under a new \"Unreleased\" heading in `CHANGES.md` and 48 tests in `tests/test_command_aliases.py`. The full suite passes (2482 passed, 24 skipped, 1 xfailed). With the source changes stashed, 46 of the new tests fail. The 2 that still pass check behaviour that hasn't changed: no `aliases` key in `to_info_dict` when a command has none, and registering one command twice without aliases still works. The source changes are restored and the stash entry is dropped. Type checking was not run because mypy isn't installed in `.venv`.\n\n## Public interface\n- `Command.__init__(..., deprecated=False, aliases: cabc.Sequence[str] | None = None)`. It is stored as `Command.aliases: tuple[str, ...]`. The default is `()`, and a plain string counts as one alias (`\"rm\"` becomes `(\"rm\",)`).\n- `click.command(aliases=...)`, `click.group(aliases=...)`, `Group.command(aliases=...)` and `Group.group(aliases=...)` all accept it and pass it through to the class.\n- No method signatures changed. `Group.add_command`, `get_command`, `list_commands`, `format_commands`, `resolve_command`, `to_info_dict` and shell completion now handle aliases.\n\n## Behaviour rules\n1. `add_command(cmd, name=None)` registers the name plus every `cmd.aliases`. Commands passed to `Group(commands=...)` get their aliases registered too.\n2. `get_command` resolves aliases. `cli rm x` runs `remove`; `ctx.info_name`, `ctx.invoked_subcommand` and `command_path` use what was typed (`rm`), while `cmd.name` stays `remove`. This also works with `token_normalize_func`, chain mode, nested groups and `CommandCollection` sources.\n3. `list_commands` returns primary names only. Help lists each command once as `remove (rm, del)`, with aliases in the order they were declared. The short-help truncation width allows for the longer left column.\n4. Conflicts raise `ValueError` and nothing is registered:\n   - an alias matches an existing command name\n   - an alias matches another command's alias\n   - a new command name matches an existing alias\n   - an alias matches its own command name\n5. Registering under an existing name replaces the old command and drops its aliases. Removing or replacing a command directly in `Group.commands` also stops its aliases resolving, so they never show in help, completion or suggestions, and can be reused.\n6. \"Did you mean\" suggestions include live aliases as well as names.\n7. Completion works per command: it offers the primary name if that matches. Otherwise it offers the aliases that match, with the command's short help. This also applies to chained groups.\n8. Hidden commands' aliases still resolve but never appear in help or completion.\n9. `Command.to_info_dict` includes `\"aliases\": [...]` only when the command has aliases, and a group's `commands` dict is keyed by primary names only.\n\n## Decisions to review\n- **`to_info_dict` leaves the key out when there are no aliases.** Always including it would break the exact-dict comparisons in the existing `tests/test_info_dict.py`, which I wasn't allowed to change.\n- **Two conflict cases you didn't specify:** a clash with another command's alias gets its own message, and so does an alias equal to its own name (both listed below).\n\n## Exact strings the tests assert\n- `\"Alias 'rm' for command 'remove' conflicts with existing command 'rm'.\"`\n- `\"Alias 'rm' for command 'remove' conflicts with existing alias 'rm' of command 'delete'.\"`\n- `\"Command 'rm' conflicts with existing alias 'rm' of command 'remove'.\"`\n- `\"Alias 'remove' for command 'remove' is the same as the command name.\"`\n- Help rows: `\"  deploy            Deploy it.\"`, `\"  list (ls)         List files.\"`, `\"  remove (rm, del)  Remove a file.\"`\n- Suggestion: `\"No such command 'lss'.\"` and `\"Did you mean 'ls'?\"`\n- Subcommand usage: `\"Usage: cli rm [OPTIONS] PATH\"`",
+  "mutation": {
+    "total": 24,
+    "killed": 22,
+    "score": 0.917
+  },
+  "mutation_initial": {
+    "total": 24,
+    "killed": 22,
+    "score": 0.917
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 0,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "Click users have asked for command aliases many times, and the API shape (an aliases keyword on Command, a help label like 'name (a, b)') matches libraries in the same space. Upstream Click has historically pushed back on built-in aliases, but the request is still plausible."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 46,
+    "pass_to_pass": 2436,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_command_aliases.py"
+  ],
+  "new_test_files": [
+    "tests/test_command_aliases.py"
+  ],
+  "calibration": {
+    "probe_weak_model": "haiku",
+    "probe_weak_reward": 0.978261,
+    "probe_strong_model": "opus",
+    "probe_strong_reward": 1.0,
+    "difficulty": "medium",
+    "spec_sufficiency": "sufficient",
+    "history": [
+      {
+        "stage": "v0-probe",
+        "haiku": {
+          "reward": 0.978261,
+          "f2p": "45/46"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "46/46"
+        }
+      }
+    ]
+  },
+  "seconds": 574
+}

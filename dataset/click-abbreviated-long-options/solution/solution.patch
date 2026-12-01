@@ -1,0 +1,153 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..7661997 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,13 @@
++## Unreleased
++
++- Add the `allow_abbreviated_options` context setting, default `False`. When
++  enabled, a long option may be given by any unambiguous prefix of its name,
++  such as `--verb` for `--verbose`, like argparse's `allow_abbrev`. An exact
++  match always wins, and a prefix of several options fails with
++  `Option '--ver' is ambiguous (--verbose, --version).` Short option clusters
++  and subcommand names are not affected. The setting is inherited by
++  sub-contexts.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..150af42 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -280,6 +280,15 @@ class Context:
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+         specific command.
++    :param allow_abbreviated_options: Allow a long option to be given by
++        any unambiguous prefix of its name, for example ``--verb`` for
++        ``--verbose``. An exact match always wins over a prefix match, and
++        a prefix of several options is an error. If this value is not set,
++        it defaults to the value from the parent context, otherwise
++        ``False``.
++
++    .. versionchanged:: 8.6
++        Added the ``allow_abbreviated_options`` parameter.
+ 
+     .. versionchanged:: 8.2
+         The ``protected_args`` attribute is deprecated and will be removed in
+@@ -336,6 +345,7 @@ class Context:
+     auto_envvar_prefix: str | None
+     color: bool | None
+     show_default: bool | None
++    allow_abbreviated_options: bool
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+@@ -360,6 +370,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        allow_abbreviated_options: bool | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +518,17 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        if allow_abbreviated_options is None:
++            allow_abbreviated_options = (
++                parent.allow_abbreviated_options if parent is not None else False
++            )
++
++        #: Allow long options to be given by an unambiguous prefix of
++        #: their name, such as ``--verb`` for ``--verbose``.
++        #:
++        #: .. versionadded:: 8.6
++        self.allow_abbreviated_options: bool = allow_abbreviated_options
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..660f496 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -252,10 +252,15 @@ class _OptionParser:
+         #: second mode where it will ignore it and continue processing
+         #: after shifting all the unknown options into the resulting args.
+         self.ignore_unknown_options: bool = False
++        #: This controls whether a long option may be given by any
++        #: unambiguous prefix of its name, like ``--verb`` for
++        #: ``--verbose``.
++        self.allow_abbreviated_options: bool = False
+ 
+         if ctx is not None:
+             self.allow_interspersed_args = ctx.allow_interspersed_args
+             self.ignore_unknown_options = ctx.ignore_unknown_options
++            self.allow_abbreviated_options = ctx.allow_abbreviated_options
+ 
+         self._short_opt: dict[str, _Option] = {}
+         self._long_opt: dict[str, _Option] = {}
+@@ -360,11 +365,59 @@ class _OptionParser:
+         # *empty* -- still a subset of [arg0, ..., arg(i-1)], but
+         # not a very interesting subset!
+ 
++    def _resolve_abbreviated_opt(self, opt: str) -> str | None:
++        """Find the long option that ``opt`` is an unambiguous prefix of.
++
++        Only called when ``opt`` is not an exact match. Returns ``None`` if
++        ``opt`` is not eligible for abbreviation or no long option starts
++        with it. Raises :exc:`BadOptionUsage` if it is a prefix of more than
++        one distinct option.
++        """
++        prefix, name = _split_opt(opt)
++
++        if not prefix or not name:
++            return None
++
++        # A single-prefix token like "-v" is a short option, and one like
++        # "-vx" is a short option cluster if "-v" exists.
++        if len(prefix) == 1 and (
++            len(name) < 2 or f"{prefix}{name[0]}" in self._short_opt
++        ):
++            return None
++
++        candidates = sorted(
++            long_opt
++            for long_opt in self._long_opt
++            if _split_opt(long_opt)[0] == prefix and long_opt.startswith(opt)
++        )
++
++        if not candidates:
++            return None
++
++        if len({id(self._long_opt[c]) for c in candidates}) > 1:
++            raise BadOptionUsage(
++                opt,
++                _("Option {name!r} is ambiguous ({candidates}).").format(
++                    name=opt, candidates=", ".join(candidates)
++                ),
++                ctx=self.ctx,
++            )
++
++        return candidates[0]
++
+     def _match_long_opt(
+         self, opt: str, explicit_value: str | None, state: _ParsingState
+     ) -> None:
+         if opt not in self._long_opt:
+-            raise NoSuchOption(opt, possibilities=self._long_opt, ctx=self.ctx)
++            resolved = None
++
++            if self.allow_abbreviated_options:
++                resolved = self._resolve_abbreviated_opt(opt)
++
++            if resolved is None:
++                raise NoSuchOption(opt, possibilities=self._long_opt, ctx=self.ctx)
++
++            opt = resolved
+ 
+         option = self._long_opt[opt]
+         if option.takes_value:

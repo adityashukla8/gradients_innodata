@@ -1,0 +1,195 @@
+{
+  "review": {
+    "pass": true,
+    "traceability": [
+      {
+        "test": "test_abort_in_hook",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_before_invoke_returns_function_unchanged",
+        "requirements": [
+          1,
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_chain_error_stops_remaining_subcommands",
+        "requirements": [
+          5,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_chain_mode_result_callback_after_hooks",
+        "requirements": [
+          4,
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_chain_mode_runs_before_each_subcommand",
+        "requirements": [
+          3,
+          4,
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_click_exception_exit_code",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_callbacks_empty",
+        "requirements": [
+          1
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_exception_propagates_without_standalone",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_hook_can_share_state_via_obj",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_hook_exception_runs_subcontext_cleanup",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_hook_receives_subcommand_context",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_hook_return_value_ignored",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_hooks_run_in_order_between_group_and_subcommand",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_independent_between_groups",
+        "requirements": [
+          1
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nested_group_hooks_only_direct_subcommands",
+        "requirements": [
+          4,
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_not_run_for_group_help",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_not_run_for_subcommand_help[False]",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_not_run_for_subcommand_help[True]",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_not_run_without_subcommand[False]",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_not_run_without_subcommand[True]",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_usage_error_aborts_subcommand",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      }
+    ],
+    "untested_requirements": [
+      "Req 10 (groups with no callbacks behave as before) is checked only by test_group_without_hooks_runs_normally. That test is not in fail_to_pass because it already passes on the base commit, which is acceptable.",
+      "Req 7: the case where a nested group's subcommand runs and the outer hooks must not fire again is checked only indirectly, through the exact output of the nested test. That is enough."
+    ],
+    "solution_leak": {
+      "leak": false,
+      "details": "The document describes only observable behaviour and the public interface (`before_invoke_callbacks`, `before_invoke`). It does not mention the private helper `_invoke_subcommand` or show any implementation code."
+    },
+    "typos": [],
+    "realism": {
+      "score": 5,
+      "comment": "Click users often ask for per-subcommand pre-invoke hooks, for things like auth, logging and shared state. The API fits existing decorators such as `result_callback`, and the change is small and idiomatic."
+    },
+    "test_quality": {
+      "ok": true,
+      "comment": "The tests use CliRunner and the public API only, and they are deterministic. Exact output strings come from documented ordering plus standard Click error formatting. The tests use `list(...)` on the callbacks attribute, so the check is not tied to a concrete type. None of the tests use private internals. I reviewed the tests statically only; running pytest was not permitted in this environment.",
+      "overconstraining_tests": []
+    },
+    "structured_data_schema": {
+      "applicable": false,
+      "ok": true
+    },
+    "fixes": []
+  },
+  "history": [
+    {
+      "round": 0,
+      "pass": true,
+      "uncovered": 0,
+      "untraced": 0,
+      "leak": false,
+      "typos": 0,
+      "realism": 5
+    }
+  ],
+  "pass": true
+}

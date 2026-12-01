@@ -1,0 +1,639 @@
+{
+  "upstream_head": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "candidates": [
+    {
+      "title": "Duration parameter type",
+      "axis": "value-types",
+      "change_type": "new-feature",
+      "primary_module": "src/click/types.py",
+      "other_modules": [
+        "src/click/__init__.py"
+      ],
+      "summary": "Add click.Duration, a ParamType converting strings such as '90s', '1h30m', '2d', '1.5h' into datetime.timedelta, with optional min/max bounds and a default unit for bare numbers.",
+      "user_story": "CLI authors repeatedly hand-roll parsing for --timeout/--retention options; a built-in type with consistent errors and help metavar removes boilerplate.",
+      "public_api": [
+        "click.Duration",
+        "Duration.__init__(min=None, max=None, default_unit='s')",
+        "Duration.name == 'duration'"
+      ],
+      "behaviours": [
+        "'90s' -> timedelta(seconds=90); '1h30m' -> timedelta(hours=1, minutes=30); '2d' -> timedelta(days=2); supported units are ms, s, m, h, d, w (case-insensitive) and components must appear in strictly decreasing unit order",
+        "A bare number such as '45' or '2.5' uses default_unit: Duration(default_unit='m') converts '45' to timedelta(minutes=45); default_unit not in the supported units raises ValueError in __init__",
+        "A timedelta value passed from Python (e.g. as default) is returned unchanged",
+        "Invalid input like '1x', '', 'h', '1m1h' (wrong order) or '1h1h' (repeated unit) fails with BadParameter message \"'<value>' is not a valid duration.\"",
+        "With min/max (timedelta) set, an out-of-range value fails with message \"<value> is not in the range <min>..<max>.\" style matching IntRange wording, using str(timedelta) for bounds; bounds are inclusive",
+        "get_metavar returns 'DURATION'; to_info_dict includes 'min', 'max', 'default_unit'",
+        "Negative values such as '-5s' are rejected as invalid durations"
+      ],
+      "interactions": "Plugs into ParamType.convert/fail, help metavar rendering, to_info_dict, and default/envvar conversion via type_cast_value.",
+      "difficulty": "medium",
+      "cid": "c00",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "Duration",
+          "default_unit",
+          "duration"
+        ],
+        "already_in_base": {
+          "__init__": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_compat.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_termui_impl.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_winconsole.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/exceptions.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/formatting.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/parser.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/shell_completion.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/testing.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/utils.py"
+          ]
+        },
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "ByteSize parameter type",
+      "axis": "value-types",
+      "change_type": "new-feature",
+      "primary_module": "src/click/types.py",
+      "other_modules": [
+        "src/click/__init__.py"
+      ],
+      "summary": "Add click.ByteSize, converting human-readable sizes ('10MB', '1.5GiB', '512') into an int number of bytes, distinguishing SI (k, M, G, T = 1000^n) and binary (Ki, Mi, Gi, Ti = 1024^n) suffixes, with optional min/max.",
+      "user_story": "Tools with --max-size, --cache-size or --chunk-size options want users to type '64MiB' rather than raw byte counts.",
+      "public_api": [
+        "click.ByteSize",
+        "ByteSize.__init__(min=None, max=None)",
+        "ByteSize.name == 'byte size'"
+      ],
+      "behaviours": [
+        "'512' and '512B' -> 512; '10KB' and '10kB' -> 10000; '1KiB' -> 1024; '1.5GiB' -> 1610612736; suffix matching is case-insensitive except that the 'i' binary marker is required to select 1024 multiples",
+        "Whitespace between number and unit is allowed: '10 MB' -> 10000000",
+        "A fractional result that is not a whole number of bytes, e.g. '1.5B', fails with \"'1.5B' is not a whole number of bytes.\"",
+        "Unknown units or malformed values ('10XB', 'MB', '-1KB') fail with BadParameter \"'<value>' is not a valid byte size.\"",
+        "An int passed from Python is returned unchanged; a bool is rejected",
+        "min/max are inclusive ints; violations fail with \"<n> is not in the range <min>..<max>.\" (single-sided forms '>=min' / '<=max' as IntRange)",
+        "get_metavar returns 'SIZE'; to_info_dict reports min and max"
+      ],
+      "interactions": "Uses ParamType.convert/fail and mirrors _NumberRangeBase range-error wording; integrates with defaults, envvars and help metavar.",
+      "difficulty": "medium",
+      "cid": "c01",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "ByteSize"
+        ],
+        "already_in_base": {
+          "__init__": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_compat.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_termui_impl.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_winconsole.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/exceptions.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/formatting.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/parser.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/shell_completion.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/testing.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/utils.py"
+          ],
+          "byte": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_compat.py"
+          ],
+          "size": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/termui.py"
+          ]
+        },
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "Mutually exclusive options via conflicts_with",
+      "axis": "cross-constraints",
+      "change_type": "new-feature",
+      "primary_module": "src/click/core.py",
+      "other_modules": [
+        "src/click/decorators.py"
+      ],
+      "summary": "Option accepts conflicts_with: a sequence of parameter names. If this option and any listed parameter are both supplied from the command line or environment, a UsageError is raised after parsing.",
+      "user_story": "Users regularly ask for --json vs --yaml or --quiet vs --verbose exclusivity without writing custom callbacks.",
+      "public_api": [
+        "Option(conflicts_with=...)",
+        "Option.conflicts_with"
+      ],
+      "behaviours": [
+        "@option('--json', is_flag=True, conflicts_with=['yaml']) with --json --yaml exits 2 with \"Error: Option '--json' cannot be used together with '--yaml'.\" (names rendered via the conflicting params' error hints)",
+        "Only values with ParameterSource COMMANDLINE or ENVIRONMENT count as supplied; values coming from default or default_map never conflict",
+        "Declaring the constraint on only one side is sufficient; checking happens once per pair, and the first conflict in declaration order is reported",
+        "A name in conflicts_with that does not match a parameter of the command raises TypeError when the context is created/parsed: \"Option '--json' conflicts with unknown parameter 'yml'.\"",
+        "Conflict checking runs after all parameters are processed, so it is skipped for eager options like --help that exit early",
+        "Option.to_info_dict includes 'conflicts_with' as a list (empty by default)"
+      ],
+      "interactions": "Needs Context.get_parameter_source, Command.parse_args/param processing order, error hints and UsageError formatting.",
+      "difficulty": "medium",
+      "cid": "c02",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "conflicts_with"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "Conditionally required options (required_if)",
+      "axis": "cross-constraints",
+      "change_type": "new-feature",
+      "primary_module": "src/click/core.py",
+      "other_modules": [],
+      "summary": "Option accepts required_if: a mapping {param_name: value}. When every listed parameter has the given resolved value, the option becomes required and a MissingParameter is raised if it has no value.",
+      "user_story": "Commands like `deploy --mode remote --host X` need --host only in remote mode; today authors write callbacks that depend on processing order.",
+      "public_api": [
+        "Option(required_if=...)",
+        "Option.required_if"
+      ],
+      "behaviours": [
+        "@option('--mode', type=Choice(['local','remote'])) and @option('--host', required_if={'mode':'remote'}): '--mode remote' without --host exits 2 with \"Error: Missing option '--host' (required when '--mode' is 'remote').\"",
+        "'--mode local' without --host succeeds and host is None",
+        "Comparison uses the converted value of the referenced parameter, independent of declaration order of the two options",
+        "Multiple entries are AND-ed: the option is required only if all conditions hold",
+        "A value supplied via default_map, envvar or default for --host satisfies the requirement",
+        "Referencing an unknown parameter name raises TypeError naming the option and the unknown name",
+        "Combining required=True with required_if raises TypeError at Option construction"
+      ],
+      "interactions": "Interacts with value processing order (iter_params_for_processing), MissingParameter message formatting, prompts (a prompting option with required_if unmet should not prompt-fail), and defaults sources.",
+      "difficulty": "hard",
+      "cid": "c03",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "required_if"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "Option groups in help output",
+      "axis": "presentation",
+      "change_type": "new-feature",
+      "primary_module": "src/click/core.py",
+      "other_modules": [
+        "src/click/decorators.py"
+      ],
+      "summary": "Option accepts help_group: str | None. Command.format_options renders ungrouped options under 'Options' and each named group as its own section titled with the group name, in order of first appearance.",
+      "user_story": "Large CLIs (docker-, kubectl-style) need to split dozens of options into readable sections like 'Network options' and 'Output options'.",
+      "public_api": [
+        "Option(help_group=None)",
+        "Option.help_group"
+      ],
+      "behaviours": [
+        "Options without help_group render in the 'Options:' section exactly as today",
+        "Options with help_group='Network' render under a 'Network:' heading after the 'Options' section; groups appear in the order their first option was declared",
+        "Within a group options keep declaration order; the --help option is always in the default 'Options' section",
+        "If every visible option belongs to a group, no empty 'Options:' heading is written",
+        "Hidden options are omitted and a group whose options are all hidden produces no heading",
+        "Column alignment of each section is computed independently, as write_dl already does per call",
+        "to_info_dict for an Option includes 'help_group'"
+      ],
+      "interactions": "Touches Command.format_options, Group.format_options (which appends commands), HelpFormatter.section/write_dl and hidden option handling.",
+      "difficulty": "medium",
+      "cid": "c04",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "help_group"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "Terminal hyperlinks in style()",
+      "axis": "presentation",
+      "change_type": "new-feature",
+      "primary_module": "src/click/termui.py",
+      "other_modules": [
+        "src/click/_compat.py"
+      ],
+      "summary": "click.style and click.secho accept link=URL, wrapping the text in an OSC 8 hyperlink escape. unstyle and echo's ANSI stripping remove OSC 8 sequences while keeping visible text.",
+      "user_story": "Modern terminals support clickable links; CLIs want to print links to docs or dashboards that degrade to plain text when output is piped.",
+      "public_api": [
+        "style(..., link=None)",
+        "secho(..., link=...)"
+      ],
+      "behaviours": [
+        "style('docs', link='https://x.y') == '\\x1b]8;;https://x.y\\x1b\\\\docs\\x1b]8;;\\x1b\\\\'",
+        "Combined with fg/bold, the color codes are inside the link wrapper: the result starts with the OSC 8 opener, then the SGR codes, the text, the reset, then the OSC 8 closer",
+        "unstyle(style('docs', link=url, fg='red')) == 'docs'",
+        "echo(style('docs', link=url), color=False) writes 'docs' only",
+        "A URL containing control characters (ord < 32 or ESC) raises ValueError('Invalid hyperlink URL.')",
+        "link='' or link=None produces no OSC 8 wrapper; with reset=False the closer is still emitted so links never leak",
+        "term_len of a linked string equals the visible text length"
+      ],
+      "interactions": "Must extend the ANSI stripping regex in _compat used by strip_ansi/term_len/unstyle and should_strip_ansi logic in echo; interacts with style's reset handling.",
+      "difficulty": "medium",
+      "cid": "c05",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "link"
+        ],
+        "already_in_base": {
+          "secho": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/termui.py"
+          ],
+          "style": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/termui.py"
+          ]
+        },
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "Group before-subcommand hook",
+      "axis": "extension-hooks",
+      "change_type": "new-feature",
+      "primary_module": "src/click/core.py",
+      "other_modules": [],
+      "summary": "Add Group.before_invoke decorator registering callbacks run after the group callback and immediately before each subcommand callback, receiving the subcommand's context; works for chained groups too.",
+      "user_story": "Plugins want to run auth checks, logging or telemetry for every subcommand without modifying each command or the group callback.",
+      "public_api": [
+        "Group.before_invoke(f)",
+        "Group.before_invoke_callbacks"
+      ],
+      "behaviours": [
+        "@cli.before_invoke registers f(ctx) and returns f unchanged; multiple hooks run in registration order",
+        "Hooks receive the subcommand's Context (ctx.command is the subcommand, ctx.parent is the group context) and run after the group callback",
+        "In chain mode, hooks run once per subcommand, each just before that subcommand runs",
+        "Hooks are not run when the group is invoked without a subcommand (invoke_without_command=True)",
+        "An exception raised in a hook (e.g. click.UsageError) aborts the subcommand; in standalone mode the usual error output and exit code are produced",
+        "Hooks of a parent group also run for subcommands of nested groups? No: hooks fire only for the group's direct subcommands",
+        "Hooks are not triggered by --help on the subcommand (help exits during parsing)"
+      ],
+      "interactions": "Requires understanding Group.invoke, chain mode, sub-context creation, and the with-ctx scope lifecycle.",
+      "difficulty": "medium",
+      "cid": "c06",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "before_invoke",
+          "before_invoke_callbacks"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "Registry mapping Python types to ParamTypes",
+      "axis": "extension-hooks",
+      "change_type": "new-feature",
+      "primary_module": "src/click/types.py",
+      "other_modules": [
+        "src/click/__init__.py"
+      ],
+      "summary": "Add click.register_type(py_type, param_type) and click.unregister_type(py_type) so that convert_type (and hence type=... and default inference) resolves registered Python types to the given ParamType instance.",
+      "user_story": "Libraries want `type=Decimal` or `type=ipaddress.IPv4Address` to use a proper ParamType with good errors and metavar instead of the generic FuncParamType.",
+      "public_api": [
+        "click.register_type",
+        "click.unregister_type"
+      ],
+      "behaviours": [
+        "After register_type(Decimal, DECIMAL_TYPE), @option('--x', type=Decimal) uses that ParamType instance (param.type is DECIMAL_TYPE)",
+        "Type inference from default uses the registry: default=Decimal('1.5') with no type yields the registered ParamType",
+        "Registering for a subclass lookup: only exact type matches are used; a subclass of a registered type is not matched",
+        "Built-in mappings (str, int, float, bool) cannot be overridden: register_type(int, X) raises ValueError(\"Cannot override the built-in type for int.\")",
+        "param_type must be a ParamType instance; passing a class or other object raises TypeError",
+        "unregister_type(T) removes the mapping and returns the previous ParamType; unregistering an unknown type raises KeyError",
+        "Registering an already registered type replaces it and returns the previous ParamType (None if none)"
+      ],
+      "interactions": "Hooks into convert_type/_guess_type, Tuple element conversion and default inference in Parameter.__init__.",
+      "difficulty": "medium",
+      "cid": "c07",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "register_type",
+          "unregister_type"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "Abbreviated long options",
+      "axis": "behaviour-change",
+      "change_type": "behaviour-change",
+      "primary_module": "src/click/parser.py",
+      "other_modules": [
+        "src/click/core.py"
+      ],
+      "summary": "New context setting allow_abbreviated_options (default False). When True, a long option may be given by any unambiguous prefix (e.g. --verb for --verbose), like argparse's allow_abbrev.",
+      "user_story": "Users migrating from argparse expect `--verb` to work; maintainers want it opt-in to keep backward compatibility.",
+      "public_api": [
+        "Context(allow_abbreviated_options=False)",
+        "Context.allow_abbreviated_options"
+      ],
+      "behaviours": [
+        "Default: --verb with only --verbose defined fails with NoSuchOption as before",
+        "Enabled: --verb resolves to --verbose; --verb=3 also works for value options",
+        "An exact match always wins over prefix matches (--ver resolves to --ver when both --ver and --verbose exist)",
+        "An ambiguous prefix fails with exit 2 and \"Error: Option '--ver' is ambiguous (--verbose, --version).\" with candidates sorted",
+        "Prefix matching applies after token_normalize_func normalization and only to long options (two-character prefixes like -- or long opts starting with a single prefix char of length > 2)",
+        "Setting is inherited by sub-contexts like other context settings; subcommand names are not abbreviated",
+        "Short option clusters (-abc) are unaffected"
+      ],
+      "interactions": "Requires _OptionParser._match_long_opt, _normalize_opt, NoSuchOption/BadOptionUsage errors and Context setting inheritance.",
+      "difficulty": "medium",
+      "cid": "c08",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "allow_abbreviated_options"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "Report all missing required parameters at once",
+      "axis": "behaviour-change",
+      "change_type": "behaviour-change",
+      "primary_module": "src/click/core.py",
+      "other_modules": [
+        "src/click/exceptions.py"
+      ],
+      "summary": "New context setting report_all_missing (default False). When True, Click processes all parameters and, if several required ones are missing, raises a single MissingParameter listing all of them instead of stopping at the first.",
+      "user_story": "Users fix one missing option only to be told about the next one; listing them all at once saves round trips.",
+      "public_api": [
+        "Context(report_all_missing=False)",
+        "Context.report_all_missing",
+        "MissingParameter.params"
+      ],
+      "behaviours": [
+        "Default behaviour unchanged: only the first missing parameter is reported",
+        "Enabled with two missing options --a and --b: exit 2, message \"Error: Missing options '--a', '--b'.\" in processing order",
+        "Mixed kinds: missing argument SRC and option --a gives \"Error: Missing parameters: 'SRC', '--a'.\"",
+        "A single missing parameter produces exactly the same message as with the setting disabled",
+        "Other errors (BadParameter) raised during processing are still raised immediately and take priority",
+        "MissingParameter.params is a list of the missing Parameter objects (single-element list in default mode)",
+        "Setting is inherited by sub-contexts"
+      ],
+      "interactions": "Touches Command.parse_args param processing loop, Parameter.process_value raising MissingParameter, augment_usage_errors and MissingParameter.format_message.",
+      "difficulty": "medium",
+      "cid": "c09",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "report_all_missing"
+        ],
+        "already_in_base": {
+          "MissingParameter": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/exceptions.py"
+          ],
+          "params": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/decorators.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/shell_completion.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py"
+          ]
+        },
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "Recursive help-page export",
+      "axis": "developer-tooling",
+      "change_type": "new-feature",
+      "primary_module": "src/click/testing.py",
+      "other_modules": [
+        "src/click/core.py"
+      ],
+      "summary": "Add CliRunner.collect_help(cli, include_hidden=False, prog_name=None) returning a dict mapping each command path (e.g. 'cli sub leaf') to its rendered help text, walking nested groups.",
+      "user_story": "Projects snapshot-test or generate docs for every help page; today they write recursive walkers by hand.",
+      "public_api": [
+        "CliRunner.collect_help"
+      ],
+      "behaviours": [
+        "For group cli with commands a and b, returns keys ['cli', 'cli a', 'cli b'] in depth-first order with commands in list_commands order",
+        "Each value equals the output of invoking the path with --help (same width and color settings as the runner)",
+        "Hidden commands are skipped unless include_hidden=True",
+        "prog_name overrides the root name used in keys and usage lines; default comes from get_default_prog_name",
+        "A command whose get_command returns None for a listed name is skipped without error",
+        "Help rendering errors propagate as exceptions rather than being captured in a Result",
+        "Does not invoke any command callbacks"
+      ],
+      "interactions": "Uses Context creation with resilient_parsing, Group.list_commands/get_command, hidden flags, Command.get_help and runner isolation.",
+      "difficulty": "medium",
+      "cid": "c10",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "collect_help"
+        ],
+        "already_in_base": {
+          "CliRunner": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/testing.py"
+          ]
+        },
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "CliRunner.complete for testing shell completion",
+      "axis": "developer-tooling",
+      "change_type": "new-feature",
+      "primary_module": "src/click/testing.py",
+      "other_modules": [
+        "src/click/shell_completion.py"
+      ],
+      "summary": "Add CliRunner.complete(cli, args, incomplete='', env=None) returning the list of CompletionItem objects Click would offer, without needing the shell env-var protocol.",
+      "user_story": "Testing custom shell_complete callbacks currently requires internal helpers or simulating COMP_WORDS; a public helper makes it straightforward.",
+      "public_api": [
+        "CliRunner.complete"
+      ],
+      "behaviours": [
+        "complete(cli, [], 'su') returns CompletionItems for subcommands starting with 'su'",
+        "complete(cli, ['sub'], '--') returns option names of 'sub' not already used",
+        "args may be a string, split with split_arg_string, or a sequence",
+        "env overrides apply during completion (so envvar-dependent callbacks see them) and are restored afterwards",
+        "Callbacks are not invoked; parameters are processed in resilient-parsing mode",
+        "An exception raised by a custom shell_complete callback propagates to the caller",
+        "Returned list preserves Click's ordering and includes help/type metadata"
+      ],
+      "interactions": "Wraps _resolve_context/_resolve_incomplete in shell_completion, reuses runner isolation and make_env.",
+      "difficulty": "easy",
+      "cid": "c11",
+      "novelty": {
+        "verdict": "no-new-api",
+        "new_identifiers": [],
+        "already_in_base": {
+          "CliRunner": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/testing.py"
+          ],
+          "complete": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/shell_completion.py"
+          ]
+        },
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "Strict default_map validation",
+      "axis": "configuration",
+      "change_type": "new-feature",
+      "primary_module": "src/click/core.py",
+      "other_modules": [],
+      "summary": "New context setting strict_default_map (default False). When True, keys in default_map that match neither a parameter of the command nor (for groups) a subcommand name raise a UsageError, catching config-file typos.",
+      "user_story": "Apps loading defaults from config files silently ignore typos like 'verbsoe'; strict mode surfaces them.",
+      "public_api": [
+        "Context(strict_default_map=False)",
+        "Context.strict_default_map"
+      ],
+      "behaviours": [
+        "Default: unknown keys are ignored as today",
+        "Strict with default_map={'verbsoe': True}: exit 2 with \"Error: Unknown key in default map: 'verbsoe'.\"",
+        "Several unknown keys are reported in one message, sorted: \"Unknown keys in default map: 'a', 'b'.\"",
+        "For groups, keys equal to a subcommand name are accepted (they hold nested maps) and the nested map is validated against that subcommand when it is invoked",
+        "Keys matching a parameter's internal name (e.g. 'dry_run' for --dry-run) are accepted; the option spelling '--dry-run' is not",
+        "Validation happens during parse_args before callbacks run, and is skipped in resilient_parsing mode",
+        "Setting inherited by sub-contexts"
+      ],
+      "interactions": "Touches Context.__init__ default_map inheritance, Command.parse_args, Group subcommand lookup, and resilient parsing.",
+      "difficulty": "medium",
+      "cid": "c12",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "strict_default_map"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "Environment file as envvar source",
+      "axis": "configuration",
+      "change_type": "new-feature",
+      "primary_module": "src/click/core.py",
+      "other_modules": [
+        "src/click/utils.py"
+      ],
+      "summary": "New context setting env_file: a path to a dotenv-style KEY=VALUE file. Option envvar lookups (explicit and auto_envvar_prefix) consult real os.environ first and fall back to values from the file.",
+      "user_story": "Developers keep per-project settings in .env files and want CLI options to pick them up without a third-party dotenv dependency.",
+      "public_api": [
+        "Context(env_file=None)",
+        "Context.env_file",
+        "click.utils.parse_env_file"
+      ],
+      "behaviours": [
+        "parse_env_file parses 'KEY=value' lines, ignores blank lines and '#' comments, strips an optional 'export ' prefix and surrounding single or double quotes from values",
+        "A real environment variable takes precedence over the file; the file value is used only when the variable is absent",
+        "get_parameter_source reports ParameterSource.ENVIRONMENT for values taken from the file",
+        "A missing file is ignored silently; a malformed line (no '=') raises UsageError \"Invalid line <n> in environment file '<path>'.\"",
+        "env_file is inherited by sub-contexts and read at most once per root context",
+        "Command-line values still override file values, and file values override default_map and defaults",
+        "Multi-value options split file values with split_envvar_value like real env vars"
+      ],
+      "interactions": "Affects Parameter.resolve_envvar_value/Option.resolve_envvar_value, auto_envvar_prefix naming, ParameterSource precedence and context setting inheritance.",
+      "difficulty": "hard",
+      "cid": "c13",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "env_file",
+          "parse_env_file"
+        ],
+        "already_in_base": {
+          "utils": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/__init__.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_termui_impl.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/decorators.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/exceptions.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/shell_completion.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/termui.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/utils.py"
+          ]
+        },
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "Limit prompt retry attempts",
+      "axis": "io-interaction",
+      "change_type": "new-feature",
+      "primary_module": "src/click/termui.py",
+      "other_modules": [
+        "src/click/core.py"
+      ],
+      "summary": "click.prompt gains max_attempts: int | None (default None = unlimited). After that many invalid answers or confirmation mismatches, it raises Abort. Option(prompt=...) gains prompt_max_attempts passed through.",
+      "user_story": "Scripts driven by unattended stdin loop forever on bad input; limiting attempts makes failures terminate.",
+      "public_api": [
+        "prompt(..., max_attempts=None)",
+        "Option(prompt_max_attempts=None)"
+      ],
+      "behaviours": [
+        "max_attempts=2 with inputs 'x', 'y' for type=int prints the error twice then raises click.Abort",
+        "A valid value on the last allowed attempt is returned normally",
+        "Confirmation mismatches count as failed attempts",
+        "Empty input with no default re-prompts without consuming an attempt",
+        "max_attempts < 1 raises ValueError('max_attempts must be at least 1.')",
+        "In a command, exceeding prompt_max_attempts produces 'Aborted!' and exit code 1",
+        "Hidden-input masking of error messages remains unchanged"
+      ],
+      "interactions": "Modifies the prompt loop, value_proc error handling, confirmation_prompt flow and Option.prompt_for_value.",
+      "difficulty": "easy",
+      "cid": "c14",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "max_attempts",
+          "prompt_max_attempts"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      }
+    },
+    {
+      "title": "Numbered choice menu prompt",
+      "axis": "io-interaction",
+      "change_type": "new-feature",
+      "primary_module": "src/click/termui.py",
+      "other_modules": [
+        "src/click/__init__.py"
+      ],
+      "summary": "Add click.choose(text, choices, default=None, err=False) that prints a numbered list of choices, prompts for a number (or exact choice text), and returns the selected choice.",
+      "user_story": "Interactive setup wizards want 'pick one of these' menus; Choice prompts require typing full values.",
+      "public_api": [
+        "click.choose"
+      ],
+      "behaviours": [
+        "choose('Pick', ['red','green']) prints '  1) red' and '  2) green' lines, then prompts 'Pick [1-2]: '; input '2' returns 'green'",
+        "Typing the exact choice text 'red' also returns 'red'",
+        "default='green' shows 'Pick [1-2] (2): ' and empty input returns 'green'; a default not in choices raises ValueError",
+        "Out-of-range or unknown input prints \"Error: '7' is not a valid choice.\" and re-prompts",
+        "Empty choices raises ValueError('choices must not be empty.')",
+        "Choices may be non-string objects; they are displayed via str() and the original object is returned",
+        "err=True writes the menu and prompt to stderr"
+      ],
+      "interactions": "Builds on prompt(), echo(), Abort on EOF/KeyboardInterrupt and err stream handling; testable via CliRunner input.",
+      "difficulty": "easy",
+      "cid": "c15",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "choose"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "task_id": "click-accept-negative-numbers-as-values",
+  "candidate": {
+    "title": "Accept negative numbers as values",
+    "axis": "behaviour-change",
+    "change_type": "behaviour-change",
+    "primary_module": "src/click/parser.py",
+    "other_modules": [
+      "src/click/core.py"
+    ],
+    "summary": "Add an opt-in context setting `allow_negative_numbers` (default False). When it is on, tokens that look like negative numbers (`-5`, `-1.5`, `-1e3`) are treated as positional arguments or option values instead of unknown short options, unless the command declares an option that looks like a number.",
+    "user_story": "`calc add -3 4` or `--offset -5` fail with 'No such option: -3'. argparse handles this case, and users ask for parity without having to write `--` everywhere.",
+    "public_api": [
+      "Context.allow_negative_numbers",
+      "context_settings={'allow_negative_numbers': True}"
+    ],
+    "behaviours": [
+      "With the setting on, `cmd -3 4` where the command takes `a b` (type int) -> a=-3, b=4. With it off (the default), the existing 'No such option: -3' error is unchanged.",
+      "An option that takes a value consumes a following negative number: `--offset -5` -> -5. This already works; with nargs=2, `--pt -1 -2` -> (-1, -2) when the setting is on.",
+      "Recognised numeric forms: optional `-`, digits with an optional fraction, and an optional exponent (`-5`, `-0.5`, `-.5`, `-1e-3`). `-5x` and `-e` are still parsed as options.",
+      "If the command, or a short option, declares an option whose name looks like a negative number (e.g. `-1`), negative-number handling is disabled for that parser and the declared option wins.",
+      "The setting is inherited by child contexts like other context settings and can be overridden per subcommand. With `chain=True` groups, a negative number after a subcommand is passed to that subcommand.",
+      "`--` still works as before, and a negative number after `--` is always an argument."
+    ],
+    "interactions": "Requires changes to _OptionParser._process_args_for_options and _get_value_from_state, inheritance in Context.__init__ alongside allow_interspersed_args, and how Group.parse_args passes the remaining args.",
+    "difficulty": "medium",
+    "cid": "c08",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "allow_negative_numbers"
+      ],
+      "already_in_base": {
+        "context_settings": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_accept_negative_numbers_as.py",
+    "task_id": "click-accept-negative-numbers-as-values"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "v0-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 39,
+        "pass_to_pass": 2435,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\ntests/test_accept_negative_numbers_as.py::test_default_off_negative_number_is_unknown_option"
+      ]
+    },
+    {
+      "stage": "v1-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 66,
+        "pass_to_pass": 2437,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\ntests/test_accept_negative_numbers_as.py::test_default_off_negative_number_is_unknown_option\ntests/test_accept_negative_numbers_as.py::test_disabled_error_without_setting_is_plain\ntests/test_accept_negative_numbers_as.py::test_group_negative_number_in_command_position_off"
+      ]
+    }
+  ],
+  "implement_summary": "I added the `allow_negative_numbers` context setting. The full test suite passes (2474 passed, 24 skipped, 1 xfailed). With the source changes set aside, 39 of the 40 new tests fail, and they pass again once the changes are restored. All my changes are in `src/click/parser.py`, `src/click/core.py`, `CHANGES.md` (new \"Unreleased\" entry) and `tests/test_accept_negative_numbers_as.py`.\n\n## Public interface\n- **`Context.__init__(..., allow_negative_numbers: bool | None = None)`**: a new keyword-only parameter, added last.\n- **`Context.allow_negative_numbers: bool`**: the resolved value.\n- **Usage:** `@click.command(context_settings={\"allow_negative_numbers\": True})`, the same way as for groups.\n- I didn't add a class attribute on `Command` for it, and I didn't add it to `Context.to_info_dict()`, so existing info-dict output stays the same.\n\n## Behaviour rules\n1. **Default is `False`.** Without the setting, `cli -3 4` still fails with exit code 2 and the existing error, which reads `No such option '-3'.` (not `No such option: -3` as the proposal wrote it).\n2. **With it on, negative numbers are positional arguments.** `cli -3 4` with int arguments `a b` gives `a=-3, b=4`. They can be mixed with real options, e.g. `-1.5 -v -2 3`.\n3. **Option values:**\n   - `--offset -5` and `-o -5` give -5. This already worked before, with or without the setting.\n   - `--pt -1 -2` with `nargs=2` gives `(-1, -2)`.\n   - An option whose value can be left out (`is_flag=False, flag_value=...`) now takes a following negative number as its value. With the setting off, it still treats `-5` as an option and errors.\n4. **Which tokens count as numbers:** they must match `^-(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][-+]?\\d+)?$`. So `-5`, `-0.5`, `-.5`, `-5.`, `-1e3`, `-1E3`, `-1e-3` and `-2.5e+2` are values. `-5x`, `-e`, `-1e`, `-.`, `-1.2.3` and `--5` are still parsed as options.\n5. **A declared number-like option wins.** If a command declares any option whose name matches that pattern (e.g. `-1` or `-1.5`), negative-number handling is turned off for that command's parser. Other numbers such as `-5` are then options again. This only affects that one command, not its parent or subcommands.\n6. **Inheritance:** a child context takes the parent's value unless the subcommand's `context_settings` overrides it, in either direction. In `chain=True` groups, a negative number after a subcommand goes to that subcommand (`a -3 b -1.5 a 4` works).\n7. **`--` is unchanged.** Anything after `--` is an argument, even when the command declares a `-1` option.\n8. **With `ignore_unknown_options`:** negative numbers are positional arguments, and unknown options are still collected as before.\n\n## Design decision\nThe proposal listed changes to `Group.parse_args`, but none were needed. Groups already stop parsing at the subcommand name, and the leftover tokens go to the subcommand's own parser, which applies the setting. So I left `Group.parse_args` alone.\n\n## Exact strings the tests assert\n- `No such option '-3'.`, `No such option '-5'.` and `No such option '-7'.`: Click's existing error text, used for the default/off cases, for a declared number-like option, and for a subcommand that turns the setting off.\n- `No such option`: a substring check for the tokens that still parse as options.",
+  "mutation": {
+    "total": 24,
+    "killed": 20,
+    "score": 0.833
+  },
+  "mutation_initial": {
+    "total": 24,
+    "killed": 20,
+    "score": 0.833
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 0,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "Negative-number handling is a long-standing request in Click's issue tracker, and argparse has a similar heuristic. The opt-in context setting, the inheritance through child contexts and the 'declared number-like option disables it' rule fit Click's existing design (ignore_unknown_options, show_default). The explanatory error and the completion parity are a bit more polished than a typical upstream PR, but still plausible."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 66,
+    "pass_to_pass": 2437,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_accept_negative_numbers_as.py"
+  ],
+  "new_test_files": [
+    "tests/test_accept_negative_numbers_as.py"
+  ],
+  "calibration": {
+    "probe_weak_model": "haiku",
+    "probe_weak_reward": 1.0,
+    "probe_strong_model": "opus",
+    "probe_strong_reward": 1.0,
+    "difficulty": "easy",
+    "spec_sufficiency": "sufficient",
+    "history": [
+      {
+        "stage": "v0-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "39/39"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "39/39"
+        }
+      },
+      {
+        "stage": "v1-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "66/66"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "66/66"
+        }
+      }
+    ]
+  },
+  "seconds": 1176
+}

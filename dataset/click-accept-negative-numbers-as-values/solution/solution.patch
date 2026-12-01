@@ -1,0 +1,275 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..77be385 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,19 @@
++## Unreleased
++
++- Add the `allow_negative_numbers` context setting, default `False`. When
++  enabled, tokens that look like negative numbers (`-5`, `-0.5`, `-.5`,
++  `-1e-3`) are treated as arguments or option values instead of unknown short
++  options, unless the command declares an option whose name looks like a
++  negative number. The setting is inherited by child contexts and can be
++  overridden per command with `context_settings` or the new
++  `Command.allow_negative_numbers` class attribute.
++  - If a declared number-like option (such as `-1`) disables the handling, an
++    unknown number-like token reports the whole token, the option responsible,
++    and suggests `--`.
++  - Shell completion follows the same rules: an incomplete negative number is
++    completed as a value instead of an option name, and negative values do not
++    end an option's `nargs` values.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..5c3e07e 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -264,6 +264,13 @@ class Context:
+     :param ignore_unknown_options: instructs click to ignore options it does
+                                    not know and keeps them for later
+                                    processing.
++    :param allow_negative_numbers: if this is set to `True` then tokens
++        that look like negative numbers (``-5``, ``-0.5``, ``-1e3``) are
++        treated as arguments or option values instead of unknown short
++        options, unless the command declares an option whose name looks
++        like a negative number. The default is
++        :attr:`Command.allow_negative_numbers` if it is not ``None``,
++        otherwise the parent context's value, otherwise `False`.
+     :param help_option_names: optionally a list of strings that define how
+                               the default help parameter is named.  The
+                               default is ``['--help']``.
+@@ -281,6 +288,9 @@ class Context:
+         context. ``Command.show_default`` overrides this default for the
+         specific command.
+ 
++    .. versionchanged:: 8.6
++        Added the ``allow_negative_numbers`` parameter.
++
+     .. versionchanged:: 8.2
+         The ``protected_args`` attribute is deprecated and will be removed in
+         Click 9.0. ``args`` will contain remaining unparsed tokens.
+@@ -330,6 +340,7 @@ class Context:
+     allow_extra_args: bool
+     allow_interspersed_args: bool
+     ignore_unknown_options: bool
++    allow_negative_numbers: bool
+     help_option_names: list[str]
+     token_normalize_func: t.Callable[[str], str] | None
+     resilient_parsing: bool
+@@ -360,6 +371,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        allow_negative_numbers: bool | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -454,6 +466,22 @@ class Context:
+         #: .. versionadded:: 4.0
+         self.ignore_unknown_options = ignore_unknown_options
+ 
++        if allow_negative_numbers is None:
++            allow_negative_numbers = command.allow_negative_numbers
++
++        if allow_negative_numbers is None:
++            allow_negative_numbers = (
++                parent.allow_negative_numbers if parent is not None else False
++            )
++
++        #: Treat tokens that look like negative numbers as arguments or
++        #: option values instead of short options. Defaults to
++        #: :attr:`Command.allow_negative_numbers`, then to the parent
++        #: context's value, then to `False`.
++        #:
++        #: .. versionadded:: 8.6
++        self.allow_negative_numbers = allow_negative_numbers
++
+         if help_option_names is None:
+             if parent is not None:
+                 help_option_names = parent.help_option_names
+@@ -1019,6 +1047,12 @@ class Command:
+     #: the default for the :attr:`Context.ignore_unknown_options` flag.
+     ignore_unknown_options = False
+ 
++    #: the default for the :attr:`Context.allow_negative_numbers` flag.
++    #: ``None`` inherits the value from the parent context.
++    #:
++    #: .. versionadded:: 8.6
++    allow_negative_numbers: bool | None = None
++
+     name: str | None
+     context_settings: cabc.MutableMapping[str, t.Any]
+     callback: t.Callable[..., t.Any] | None
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..7bbbf8b 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -25,6 +25,7 @@ Copyright 2002-2006 Python Software Foundation. All rights reserved.
+ from __future__ import annotations
+ 
+ import collections.abc as cabc
++import re
+ import typing as t
+ from collections import deque
+ from gettext import gettext as _
+@@ -37,6 +38,10 @@ from .exceptions import BadOptionUsage
+ from .exceptions import NoSuchOption
+ from .exceptions import UsageError
+ 
++#: Matches tokens that look like negative numbers, such as ``-5``,
++#: ``-0.5``, ``-.5`` and ``-1e-3``.
++_negative_number_re = re.compile(r"^-(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$")
++
+ if t.TYPE_CHECKING:
+     from ._utils import T_FLAG_NEEDS_VALUE
+     from ._utils import T_UNSET
+@@ -252,15 +257,24 @@ class _OptionParser:
+         #: second mode where it will ignore it and continue processing
+         #: after shifting all the unknown options into the resulting args.
+         self.ignore_unknown_options: bool = False
++        #: If this is set to `True`, tokens that look like negative
++        #: numbers are treated as values instead of short options,
++        #: unless an option whose name looks like a negative number has
++        #: been added to the parser.
++        self.allow_negative_numbers: bool = False
+ 
+         if ctx is not None:
+             self.allow_interspersed_args = ctx.allow_interspersed_args
+             self.ignore_unknown_options = ctx.ignore_unknown_options
++            self.allow_negative_numbers = ctx.allow_negative_numbers
+ 
+         self._short_opt: dict[str, _Option] = {}
+         self._long_opt: dict[str, _Option] = {}
+         self._opt_prefixes = {"-", "--"}
+         self._args: list[_Argument] = []
++        # Declared option names that look like negative numbers, in
++        # declaration order. Any entry disables negative number handling.
++        self._number_like_opts: list[str] = []
+ 
+     def add_option(
+         self,
+@@ -286,6 +300,9 @@ class _OptionParser:
+             self._short_opt[opt] = option
+         for opt in option._long_opts:
+             self._long_opt[opt] = option
++        self._number_like_opts.extend(
++            opt for opt in opts if _negative_number_re.match(opt)
++        )
+ 
+     def add_argument(self, obj: CoreArgument, dest: str | None, nargs: int = 1) -> None:
+         """Adds a positional argument named `dest` to the parser.
+@@ -313,6 +330,48 @@ class _OptionParser:
+                 raise
+         return state.opts, state.largs, state.order
+ 
++    def _is_negative_number(self, arg: str) -> bool:
++        """Whether ``arg`` should be treated as a negative number value
++        rather than as an option. This is only the case if
++        :attr:`allow_negative_numbers` is enabled and no declared option
++        name itself looks like a negative number.
++        """
++        return (
++            self.allow_negative_numbers
++            and not self._number_like_opts
++            and _negative_number_re.match(arg) is not None
++        )
++
++    def _negative_number_error(self, arg: str, error: NoSuchOption) -> NoSuchOption:
++        """If negative number handling is enabled but was disabled by a
++        declared number-like option, replace the error raised for an
++        unknown number-like ``arg`` with one that explains why.
++        """
++        if (
++            not self.allow_negative_numbers
++            or not self._number_like_opts
++            or _negative_number_re.match(arg) is None
++        ):
++            return error
++
++        return NoSuchOption(
++            arg,
++            message=_(
++                "No such option {name!r}. Negative numbers are parsed as"
++                " options because the option {opt!r} looks like a number."
++                " Use '--' to pass them as arguments."
++            ).format(name=arg, opt=self._number_like_opts[0]),
++            ctx=self.ctx,
++        )
++
++    def _looks_like_option(self, arg: str) -> bool:
++        """Whether ``arg`` should be processed as an option."""
++        return (
++            arg[:1] in self._opt_prefixes
++            and len(arg) > 1
++            and not self._is_negative_number(arg)
++        )
++
+     def _process_args_for_args(self, state: _ParsingState) -> None:
+         pargs, args = _unpack_args(
+             state.largs + state.rargs, [x.nargs for x in self._args]
+@@ -327,13 +386,20 @@ class _OptionParser:
+     def _process_args_for_options(self, state: _ParsingState) -> None:
+         while state.rargs:
+             arg = state.rargs.pop(0)
+-            arglen = len(arg)
+             # Double dashes always handled explicitly regardless of what
+             # prefixes are valid.
+             if arg == "--":
+                 return
+-            elif arg[:1] in self._opt_prefixes and arglen > 1:
+-                self._process_opts(arg, state)
++            elif self._looks_like_option(arg):
++                try:
++                    self._process_opts(arg, state)
++                except NoSuchOption as e:
++                    new_error = self._negative_number_error(arg, e)
++
++                    if new_error is e:
++                        raise
++
++                    raise new_error from None
+             elif self.allow_interspersed_args:
+                 state.largs.append(arg)
+             else:
+@@ -453,8 +519,7 @@ class _OptionParser:
+             if (
+                 option.obj._flag_needs_value
+                 and isinstance(next_rarg, str)
+-                and next_rarg[:1] in self._opt_prefixes
+-                and len(next_rarg) > 1
++                and self._looks_like_option(next_rarg)
+             ):
+                 # The next arg looks like the start of an option, don't
+                 # use it as the value if omitting the value is allowed.
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..9aa840b 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -654,13 +654,24 @@ def _is_incomplete_argument(ctx: Context, param: Parameter) -> bool:
+     )
+ 
+ 
++def _is_negative_number(ctx: Context, value: str) -> bool:
++    """Check if the value is a negative number that the command's parser
++    would treat as a value rather than as an option, see
++    :attr:`Context.allow_negative_numbers`.
++    """
++    if not ctx.allow_negative_numbers:
++        return False
++
++    return ctx.command.make_parser(ctx)._is_negative_number(value)
++
++
+ def _start_of_option(ctx: Context, value: str) -> bool:
+     """Check if the value looks like the start of an option."""
+     if not value:
+         return False
+ 
+     c = value[0]
+-    return c in ctx._opt_prefixes
++    return c in ctx._opt_prefixes and not _is_negative_number(ctx, value)
+ 
+ 
+ def _is_incomplete_option(ctx: Context, args: list[str], param: Parameter) -> bool:

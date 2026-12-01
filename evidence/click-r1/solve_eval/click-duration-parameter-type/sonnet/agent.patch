@@ -1,0 +1,171 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..61f8c42 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..442efec 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,11 +4,13 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -590,6 +592,140 @@ class DateTime(ParamType[datetime]):
+         return "DateTime"
+ 
+ 
++_DURATION_UNITS: dict[str, int] = {
++    "w": 7 * 24 * 3600 * 10**6,
++    "d": 24 * 3600 * 10**6,
++    "h": 3600 * 10**6,
++    "m": 60 * 10**6,
++    "s": 10**6,
++    "ms": 10**3,
++}
++_DURATION_ORDER = list(_DURATION_UNITS)
++_DURATION_COMPONENT = re.compile(r"([0-9]+(?:\.[0-9]+)?)(ms|w|d|h|m|s)", re.IGNORECASE)
++_DURATION_BARE = re.compile(r"[0-9]+(?:\.[0-9]+)?")
++
++
++class DurationInfoDict(ParamTypeInfoDict):
++    min: timedelta | None
++    max: timedelta | None
++    default_unit: str
++
++
++class Duration(ParamType[timedelta]):
++    """Converts strings like ``1h30m`` or ``90s`` into :class:`~datetime.timedelta`.
++
++    Components (number plus unit ``w``, ``d``, ``h``, ``m``, ``s``, ``ms``) must
++    appear in strictly decreasing unit order. A bare number is interpreted in
++    ``default_unit``.
++
++    :param min: Inclusive lower bound, or ``None``.
++    :param max: Inclusive upper bound, or ``None``.
++    :param default_unit: Unit used for a bare number.
++    """
++
++    name = "duration"
++
++    def __init__(
++        self,
++        min: timedelta | None = None,
++        max: timedelta | None = None,
++        default_unit: str = "s",
++    ) -> None:
++        unit = default_unit.lower() if isinstance(default_unit, str) else default_unit
++        if unit not in _DURATION_UNITS:
++            raise ValueError(
++                f"default_unit must be one of {', '.join(_DURATION_UNITS)}, "
++                f"got {default_unit!r}."
++            )
++        self.min = min
++        self.max = max
++        self.default_unit = unit
++
++    def to_info_dict(self) -> DurationInfoDict:  # type: ignore[override]
++        info = super().to_info_dict()
++        return {  # type: ignore[return-value]
++            **info,
++            "min": self.min,
++            "max": self.max,
++            "default_unit": self.default_unit,
++        }
++
++    def get_metavar(self, param: Parameter, ctx: Context) -> str:
++        return "DURATION"
++
++    def _parse(self, text: str) -> timedelta | None:
++        text = text.strip()
++
++        def scaled(number: str, unit: str) -> tuple[int, int]:
++            # Exact (numerator, denominator) in microseconds.
++            whole, _sep, frac = number.partition(".")
++            return int(whole + frac) * _DURATION_UNITS[unit], 10 ** len(frac)
++
++        if _DURATION_BARE.fullmatch(text):
++            num, den = scaled(text, self.default_unit)
++        else:
++            num, den = 0, 1
++            pos = 0
++            last = -1
++            while pos < len(text):
++                m = _DURATION_COMPONENT.match(text, pos)
++                if m is None:
++                    return None
++                idx = _DURATION_ORDER.index(m.group(2).lower())
++                if idx <= last:
++                    return None
++                last = idx
++                n, d = scaled(m.group(1), _DURATION_ORDER[idx])
++                num = num * d + n * den
++                den *= d
++                pos = m.end()
++            if pos == 0:
++                return None
++        try:
++            # Round half to even, exactly.
++            q, r = divmod(num, den)
++            if 2 * r > den or (2 * r == den and q % 2):
++                q += 1
++            return timedelta(microseconds=q)
++        except OverflowError:
++            return None
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        if isinstance(value, timedelta):
++            result: timedelta | None = value
++        else:
++            result = self._parse(value if isinstance(value, str) else str(value))
++
++        if result is None:
++            self.fail(
++                _("{value!r} is not a valid duration.").format(value=value),
++                param,
++                ctx,
++            )
++
++        if (self.min is not None and result < self.min) or (
++            self.max is not None and result > self.max
++        ):
++            if self.min is not None and self.max is not None:
++                rng = f"{self.min}<=x<={self.max}"
++            elif self.min is not None:
++                rng = f"x>={self.min}"
++            else:
++                rng = f"x<={self.max}"
++            self.fail(
++                _("{td} is not in the range {range}.").format(td=result, range=rng),
++                param,
++                ctx,
++            )
++
++        return result
++
++    def __repr__(self) -> str:
++        return "Duration"
++
++
+ class _NumberParamTypeBase(
+     ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]
+ ):

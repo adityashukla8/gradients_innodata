@@ -1,0 +1,506 @@
+{
+  "total": 24,
+  "killed": 24,
+  "score": 1.0,
+  "mutants": [
+    {
+      "file": "src/click/termui.py",
+      "line": 267,
+      "operator": "constant 0 -> 1",
+      "original_line": "failed_attempts = 0",
+      "mutated_line": "failed_attempts = 1",
+      "id": "m00",
+      "reward": 0.483871,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_abort_raised_directly",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_match_on_last_attempt",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_default_used_within_limit",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_between_failures_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[2]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[3]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[5]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3040,
+      "operator": "`<` -> `<=`",
+      "original_line": "if prompt_max_attempts is not None and prompt_max_attempts < 1:",
+      "mutated_line": "if prompt_max_attempts is not None and prompt_max_attempts <= 1:",
+      "id": "m01",
+      "reward": 0.935484,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_option_confirmation_mismatch_aborts",
+        "tests/test_limit_prompt_retry_attempts.py::test_option_not_prompted_when_value_given"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 261,
+      "operator": "`is not` -> `is`",
+      "original_line": "if max_attempts is not None and max_attempts < 1:",
+      "mutated_line": "if max_attempts is None and max_attempts < 1:",
+      "id": "m02",
+      "reward": 0.870968,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_explicit_none_is_unlimited",
+        "tests/test_limit_prompt_retry_attempts.py::test_prompt_invalid_max_attempts[-10]",
+        "tests/test_limit_prompt_retry_attempts.py::test_prompt_invalid_max_attempts[-1]",
+        "tests/test_limit_prompt_retry_attempts.py::test_prompt_invalid_max_attempts[0]"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 272,
+      "operator": "constant 1 -> 2",
+      "original_line": "failed_attempts += 1",
+      "mutated_line": "failed_attempts += 2",
+      "id": "m03",
+      "reward": 0.483871,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_abort_raised_directly",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_match_on_last_attempt",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_default_used_within_limit",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_between_failures_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[2]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[3]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[5]"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 271,
+      "operator": "statement deleted",
+      "original_line": "echo(message, err=err)",
+      "mutated_line": "pass",
+      "id": "m04",
+      "reward": 0.419355,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_match_on_last_attempt",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_between_failures_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_explicit_none_is_unlimited",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget",
+        "tests/test_limit_prompt_retry_attempts.py::test_limit_applies_to_err_stream",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[1]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[2]"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 313,
+      "operator": "statement deleted",
+      "original_line": "fail(_(\"Error: The two entered values do not match.\"))",
+      "mutated_line": "pass",
+      "id": "m05",
+      "reward": 0.83871,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_match_on_last_attempt",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak",
+        "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget",
+        "tests/test_limit_prompt_retry_attempts.py::test_option_confirmation_mismatch_aborts"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 275,
+      "operator": "statement deleted",
+      "original_line": "raise Abort()",
+      "mutated_line": "pass",
+      "id": "m06",
+      "reward": 0.548387,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_abort_raised_directly",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget",
+        "tests/test_limit_prompt_retry_attempts.py::test_limit_applies_to_err_stream",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[1]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[2]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[3]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[5]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3041,
+      "operator": "statement deleted",
+      "original_line": "raise ValueError(\"max_attempts must be at least 1.\")",
+      "mutated_line": "pass",
+      "id": "m07",
+      "reward": 0.935484,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_option_invalid_prompt_max_attempts[-3]",
+        "tests/test_limit_prompt_retry_attempts.py::test_option_invalid_prompt_max_attempts[0]"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 302,
+      "operator": "statement deleted",
+      "original_line": "fail(_(\"Error: {message}\").format(message=message))",
+      "mutated_line": "pass",
+      "id": "m08",
+      "reward": 0.516129,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_abort_raised_directly",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_between_failures_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_explicit_none_is_unlimited",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget",
+        "tests/test_limit_prompt_retry_attempts.py::test_limit_applies_to_err_stream",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[1]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[2]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[3]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[5]"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 262,
+      "operator": "statement deleted",
+      "original_line": "raise ValueError(\"max_attempts must be at least 1.\")",
+      "mutated_line": "pass",
+      "id": "m09",
+      "reward": 0.903226,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_prompt_invalid_max_attempts[-10]",
+        "tests/test_limit_prompt_retry_attempts.py::test_prompt_invalid_max_attempts[-1]",
+        "tests/test_limit_prompt_retry_attempts.py::test_prompt_invalid_max_attempts[0]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3043,
+      "operator": "statement deleted",
+      "original_line": "self.prompt_max_attempts = prompt_max_attempts",
+      "mutated_line": "pass",
+      "id": "m10",
+      "reward": 0.83871,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_option_confirmation_mismatch_aborts",
+        "tests/test_limit_prompt_retry_attempts.py::test_option_exceeding_attempts_aborts",
+        "tests/test_limit_prompt_retry_attempts.py::test_option_stores_prompt_max_attempts",
+        "tests/test_limit_prompt_retry_attempts.py::test_option_valid_on_last_attempt"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 274,
+      "operator": "`and` -> `or`",
+      "original_line": "if max_attempts is not None and failed_attempts >= max_attempts:",
+      "mutated_line": "if max_attempts is not None or failed_attempts >= max_attempts:",
+      "id": "m11",
+      "reward": 0.451613,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_abort_raised_directly",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_match_on_last_attempt",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_default_used_within_limit",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_between_failures_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_explicit_none_is_unlimited",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[2]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[3]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3040,
+      "operator": "`and` -> `or`",
+      "original_line": "if prompt_max_attempts is not None and prompt_max_attempts < 1:",
+      "mutated_line": "if prompt_max_attempts is not None or prompt_max_attempts < 1:",
+      "id": "m12",
+      "reward": 0.193548,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_match_on_last_attempt",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_default_used_within_limit",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_confirmation_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_between_failures_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_explicit_none_is_unlimited",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 261,
+      "operator": "`<` -> `<=`",
+      "original_line": "if max_attempts is not None and max_attempts < 1:",
+      "mutated_line": "if max_attempts is not None and max_attempts <= 1:",
+      "id": "m13",
+      "reward": 0.774194,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_confirmation_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak",
+        "tests/test_limit_prompt_retry_attempts.py::test_limit_applies_to_err_stream",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[1]",
+        "tests/test_limit_prompt_retry_attempts.py::test_option_confirmation_mismatch_aborts",
+        "tests/test_limit_prompt_retry_attempts.py::test_valid_on_last_attempt[1]"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 272,
+      "operator": "statement deleted",
+      "original_line": "failed_attempts += 1",
+      "mutated_line": "pass",
+      "id": "m14",
+      "reward": 0.548387,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_abort_raised_directly",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget",
+        "tests/test_limit_prompt_retry_attempts.py::test_limit_applies_to_err_stream",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[1]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[2]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[3]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[5]"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 274,
+      "operator": "`is not` -> `is`",
+      "original_line": "if max_attempts is not None and failed_attempts >= max_attempts:",
+      "mutated_line": "if max_attempts is None and failed_attempts >= max_attempts:",
+      "id": "m15",
+      "reward": 0.516129,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_abort_raised_directly",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_explicit_none_is_unlimited",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget",
+        "tests/test_limit_prompt_retry_attempts.py::test_limit_applies_to_err_stream",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[1]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[2]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[3]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3040,
+      "operator": "`is not` -> `is`",
+      "original_line": "if prompt_max_attempts is not None and prompt_max_attempts < 1:",
+      "mutated_line": "if prompt_max_attempts is None and prompt_max_attempts < 1:",
+      "id": "m16",
+      "reward": 0.129032,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_match_on_last_attempt",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_default_used_within_limit",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_confirmation_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_between_failures_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_explicit_none_is_unlimited",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 261,
+      "operator": "`and` -> `or`",
+      "original_line": "if max_attempts is not None and max_attempts < 1:",
+      "mutated_line": "if max_attempts is not None or max_attempts < 1:",
+      "id": "m17",
+      "reward": 0.225806,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_abort_raised_directly",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_match_on_last_attempt",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_default_used_within_limit",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_confirmation_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_between_failures_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_explicit_none_is_unlimited",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 274,
+      "operator": "negated `if` condition",
+      "original_line": "if max_attempts is not None and failed_attempts >= max_attempts:",
+      "mutated_line": "if not (max_attempts is not None and failed_attempts >= max_attempts):",
+      "id": "m18",
+      "reward": 0.322581,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_abort_raised_directly",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_match_on_last_attempt",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_default_used_within_limit",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_between_failures_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_explicit_none_is_unlimited",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget",
+        "tests/test_limit_prompt_retry_attempts.py::test_limit_applies_to_err_stream"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3040,
+      "operator": "negated `if` condition",
+      "original_line": "if prompt_max_attempts is not None and prompt_max_attempts < 1:",
+      "mutated_line": "if not (prompt_max_attempts is not None and prompt_max_attempts < 1):",
+      "id": "m19",
+      "reward": 0.129032,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_match_on_last_attempt",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_default_used_within_limit",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_confirmation_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_between_failures_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_explicit_none_is_unlimited",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 261,
+      "operator": "constant 1 -> 2",
+      "original_line": "if max_attempts is not None and max_attempts < 1:",
+      "mutated_line": "if max_attempts is not None and max_attempts < 2:",
+      "id": "m20",
+      "reward": 0.774194,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_confirmation_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak",
+        "tests/test_limit_prompt_retry_attempts.py::test_limit_applies_to_err_stream",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[1]",
+        "tests/test_limit_prompt_retry_attempts.py::test_option_confirmation_mismatch_aborts",
+        "tests/test_limit_prompt_retry_attempts.py::test_valid_on_last_attempt[1]"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 274,
+      "operator": "`>=` -> `>`",
+      "original_line": "if max_attempts is not None and failed_attempts >= max_attempts:",
+      "mutated_line": "if max_attempts is not None and failed_attempts > max_attempts:",
+      "id": "m21",
+      "reward": 0.548387,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_abort_raised_directly",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_invalid_and_mismatch_share_budget",
+        "tests/test_limit_prompt_retry_attempts.py::test_limit_applies_to_err_stream",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[1]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[2]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[3]",
+        "tests/test_limit_prompt_retry_attempts.py::test_number_of_errors_matches_limit[5]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3040,
+      "operator": "constant 1 -> 2",
+      "original_line": "if prompt_max_attempts is not None and prompt_max_attempts < 1:",
+      "mutated_line": "if prompt_max_attempts is not None and prompt_max_attempts < 2:",
+      "id": "m22",
+      "reward": 0.935484,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_option_confirmation_mismatch_aborts",
+        "tests/test_limit_prompt_retry_attempts.py::test_option_not_prompted_when_value_given"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 261,
+      "operator": "negated `if` condition",
+      "original_line": "if max_attempts is not None and max_attempts < 1:",
+      "mutated_line": "if not (max_attempts is not None and max_attempts < 1):",
+      "id": "m23",
+      "reward": 0.129032,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_limit_prompt_retry_attempts.py::test_abort_raised_directly",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_match_on_last_attempt",
+        "tests/test_limit_prompt_retry_attempts.py::test_confirmation_mismatches_abort",
+        "tests/test_limit_prompt_retry_attempts.py::test_default_used_within_limit",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_confirmation_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_between_failures_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_empty_input_does_not_count",
+        "tests/test_limit_prompt_retry_attempts.py::test_explicit_none_is_unlimited",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_confirmation_mismatch_does_not_leak",
+        "tests/test_limit_prompt_retry_attempts.py::test_hidden_input_masked_until_abort"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "task": "click-clirunner-shell-completion-helper",
+  "model": "haiku",
+  "reward": 1.0,
+  "f2p_passed": 52,
+  "f2p_total": 52,
+  "p2p_failed": 0,
+  "missed_tests": [],
+  "cost_usd": 0.038,
+  "turns": 38,
+  "patch_lines": 385
+}

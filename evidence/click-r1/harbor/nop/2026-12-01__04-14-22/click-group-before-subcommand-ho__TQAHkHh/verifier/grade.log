@@ -1,0 +1,353 @@
+no agent changes found; grading the unmodified repository
++ /usr/local/bin/python3 -m pytest -p outcome_plugin -p no:cacheprovider -q --no-header -rN --continue-on-collection-errors -p ...
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+.....................................FFF.FFFFFFFFFFFFFFFFFF............. [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+..........................................................ssssssssssssss [ 63%]
+sssssss..................ss............................................. [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.............................s.......................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+_________________________ test_default_callbacks_empty _________________________
+
+    def test_default_callbacks_empty():
+        @click.group()
+        def cli():
+            pass
+    
+>       assert list(cli.before_invoke_callbacks) == []
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke_callbacks'
+
+tests/test_group_before_subcommand_hook.py:24: AttributeError
+________________ test_before_invoke_returns_function_unchanged _________________
+
+    def test_before_invoke_returns_function_unchanged():
+        @click.group()
+        def cli():
+            pass
+    
+        def hook(ctx):
+            pass
+    
+>       result = cli.before_invoke(hook)
+                 ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:35: AttributeError
+_______________________ test_independent_between_groups ________________________
+
+    def test_independent_between_groups():
+        @click.group()
+        def a():
+            pass
+    
+        @click.group()
+        def b():
+            pass
+    
+>       @a.before_invoke
+         ^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:49: AttributeError
+_____________ test_hooks_run_in_order_between_group_and_subcommand _____________
+
+runner = <click.testing.CliRunner object at 0x7955718e2570>
+
+    def test_hooks_run_in_order_between_group_and_subcommand(runner):
+        @click.group()
+        def cli():
+            click.echo("group")
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:78: AttributeError
+________________________ test_hook_return_value_ignored ________________________
+
+runner = <click.testing.CliRunner object at 0x795576eb7200>
+
+    def test_hook_return_value_ignored(runner):
+        @click.group()
+        def cli():
+            pass
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:100: AttributeError
+____________________ test_hook_receives_subcommand_context _____________________
+
+runner = <click.testing.CliRunner object at 0x7955718e1e50>
+
+    def test_hook_receives_subcommand_context(runner):
+        seen = {}
+    
+        @click.group()
+        @click.option("--user", default="anon")
+        def cli(user):
+            pass
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:122: AttributeError
+______________________ test_hook_can_share_state_via_obj _______________________
+
+runner = <click.testing.CliRunner object at 0x7955718e0f20>
+
+    def test_hook_can_share_state_via_obj(runner):
+        @click.group()
+        @click.pass_context
+        def cli(ctx):
+            ctx.obj = {"calls": []}
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:154: AttributeError
+_________________ test_chain_mode_runs_before_each_subcommand __________________
+
+runner = <click.testing.CliRunner object at 0x7955718e2c00>
+
+    def test_chain_mode_runs_before_each_subcommand(runner):
+        @click.group(chain=True)
+        def cli():
+            click.echo("group")
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:177: AttributeError
+_________________ test_chain_mode_result_callback_after_hooks __________________
+
+runner = <click.testing.CliRunner object at 0x7955718e3d70>
+
+    def test_chain_mode_result_callback_after_hooks(runner):
+        @click.group(chain=True)
+        def cli():
+            pass
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:208: AttributeError
+____________________ test_not_run_without_subcommand[False] ____________________
+
+runner = <click.testing.CliRunner object at 0x79557178adb0>, chain = False
+
+    @pytest.mark.parametrize("chain", [False, True])
+    def test_not_run_without_subcommand(runner, chain):
+        calls = []
+    
+        @click.group(invoke_without_command=True, chain=chain)
+        def cli():
+            click.echo("group")
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:240: AttributeError
+____________________ test_not_run_without_subcommand[True] _____________________
+
+runner = <click.testing.CliRunner object at 0x79557178b020>, chain = True
+
+    @pytest.mark.parametrize("chain", [False, True])
+    def test_not_run_without_subcommand(runner, chain):
+        calls = []
+    
+        @click.group(invoke_without_command=True, chain=chain)
+        def cli():
+            click.echo("group")
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:240: AttributeError
+______________________ test_usage_error_aborts_subcommand ______________________
+
+runner = <click.testing.CliRunner object at 0x79557178b8c0>
+
+    def test_usage_error_aborts_subcommand(runner):
+        @click.group()
+        def cli():
+            click.echo("group")
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:262: AttributeError
+________________________ test_click_exception_exit_code ________________________
+
+runner = <click.testing.CliRunner object at 0x7955717891f0>
+
+    def test_click_exception_exit_code(runner):
+        @click.group()
+        def cli():
+            pass
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:290: AttributeError
+______________________________ test_abort_in_hook ______________________________
+
+runner = <click.testing.CliRunner object at 0x795571789a00>
+
+    def test_abort_in_hook(runner):
+        @click.group()
+        def cli():
+            pass
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:308: AttributeError
+_________________ test_exception_propagates_without_standalone _________________
+
+    def test_exception_propagates_without_standalone():
+        @click.group()
+        def cli():
+            pass
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:326: AttributeError
+_________________ test_chain_error_stops_remaining_subcommands _________________
+
+runner = <click.testing.CliRunner object at 0x79557178b170>
+
+    def test_chain_error_stops_remaining_subcommands(runner):
+        @click.group(chain=True)
+        def cli():
+            pass
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:343: AttributeError
+_________________ test_hook_exception_runs_subcontext_cleanup __________________
+
+runner = <click.testing.CliRunner object at 0x7955718e2a50>
+
+    def test_hook_exception_runs_subcontext_cleanup(runner):
+        events = []
+    
+        @click.group()
+        def cli():
+            pass
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:372: AttributeError
+_______________ test_nested_group_hooks_only_direct_subcommands ________________
+
+runner = <click.testing.CliRunner object at 0x7955718e0800>
+
+    def test_nested_group_hooks_only_direct_subcommands(runner):
+        @click.group()
+        def cli():
+            pass
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:394: AttributeError
+___________________ test_not_run_for_subcommand_help[False] ____________________
+
+runner = <click.testing.CliRunner object at 0x7955718e0aa0>, chain = False
+
+    @pytest.mark.parametrize("chain", [False, True])
+    def test_not_run_for_subcommand_help(runner, chain):
+        calls = []
+    
+        @click.group(chain=chain)
+        def cli():
+            pass
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:426: AttributeError
+____________________ test_not_run_for_subcommand_help[True] ____________________
+
+runner = <click.testing.CliRunner object at 0x795577a9d0a0>, chain = True
+
+    @pytest.mark.parametrize("chain", [False, True])
+    def test_not_run_for_subcommand_help(runner, chain):
+        calls = []
+    
+        @click.group(chain=chain)
+        def cli():
+            pass
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:426: AttributeError
+_________________________ test_not_run_for_group_help __________________________
+
+runner = <click.testing.CliRunner object at 0x795571788560>
+
+    def test_not_run_for_group_help(runner):
+        calls = []
+    
+        @click.group()
+        def cli():
+            pass
+    
+>       @cli.before_invoke
+         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'before_invoke'
+
+tests/test_group_before_subcommand_hook.py:447: AttributeError
+21 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 18.69s
+reward=0.0 fail_to_pass=0/21 pass_to_pass_failed=0/2435 patch=empty tamper=0

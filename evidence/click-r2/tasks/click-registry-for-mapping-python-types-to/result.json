@@ -1,0 +1,158 @@
+{
+  "task_id": "click-registry-for-mapping-python-types-to",
+  "candidate": {
+    "title": "Registry for mapping Python types to ParamTypes",
+    "axis": "extension-hooks",
+    "change_type": "new-feature",
+    "primary_module": "src/click/types.py",
+    "other_modules": [
+      "src/click/core.py",
+      "src/click/__init__.py"
+    ],
+    "summary": "Add `click.register_type(py_type, param_type_or_factory)` and `click.unregister_type(py_type)`. Then `type=Decimal` or `default=Decimal('1')` resolves to the registered ParamType through convert_type, with lookup by MRO and correct behaviour for tuple defaults.",
+    "user_story": "Projects pass `type=pathlib.Path`, `type=Decimal` or their own enums and get the confusing FuncParamType or STRING fallback. They want to register a proper ParamType once and use the plain Python type everywhere.",
+    "public_api": [
+      "click.register_type",
+      "click.unregister_type"
+    ],
+    "behaviours": [
+      "After `register_type(Decimal, MyDecimalType())`, `click.option('--x', type=Decimal)` has `param.type` equal to that instance.",
+      "A callable factory with no ParamType (e.g. a class) is called with no arguments once per convert_type call, so each parameter gets a fresh instance.",
+      "Lookup walks the MRO, so registering for a base class covers subclasses. An exact registration takes priority over a base class registration.",
+      "Inferring the type from a default works: `default=Decimal('1')` with no type gives the registered type. A tuple default `(Decimal('1'), 2)` gives Tuple([registered, INT]).",
+      "Registering a builtin handled by Click (str, int, float, bool) raises ValueError(`\"Cannot override built-in type mapping for 'int'.\"`). Registering something that is not a class raises TypeError.",
+      "`unregister_type` on an unregistered type raises KeyError. After unregistering, behaviour returns to the previous fallback (FuncParamType for explicit types).",
+      "Registering an already registered type replaces the old entry."
+    ],
+    "interactions": "Changes convert_type/_guess_type, which Parameter.__init__ uses for both type and default inference, Tuple construction and FuncParamType fallback, while keeping the uninstantiated-ParamType assertion.",
+    "difficulty": "medium",
+    "cid": "c07",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "register_type",
+        "unregister_type"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_registry_for_mapping_python.py",
+    "task_id": "click-registry-for-mapping-python-types-to"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "v0-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 46,
+        "pass_to_pass": 2436,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\ntests/test_registry_for_mapping_python.py::test_uninstantiated_param_type_still_asserts\ntests/test_registry_for_mapping_python.py::test_unregistered_default_falls_back_to_string"
+      ]
+    },
+    {
+      "stage": "v1-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 97,
+        "pass_to_pass": 2437,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\ntests/test_registry_for_mapping_python.py::test_plain_tuple_class_unchanged\ntests/test_registry_for_mapping_python.py::test_uninstantiated_param_type_still_asserts\ntests/test_registry_for_mapping_python.py::test_unregistered_default_falls_back_to_string"
+      ]
+    }
+  ],
+  "implement_summary": "I added `click.register_type` and `click.unregister_type`. The full suite passes (2482 passed, 24 skipped, 1 xfailed), including the 48 new tests in `tests/test_registry_for_mapping_python.py`. With the source changes stashed, 46 of the new tests fail. The 2 that still pass check existing behaviour the feature must keep. I then restored the changes and dropped the stash entry. I couldn't run a linter or type checker because neither ruff nor mypy is installed in `.venv`.\n\n## Public interface\n```python\nclick.register_type(\n    py_type: type[Any],\n    param_type: ParamType[Any] | Callable[[], ParamType[Any]],\n) -> None\nclick.unregister_type(py_type: type[Any]) -> None\n```\nBoth are defined in `click/types.py`, exported from `click`, and marked `versionadded:: 8.6`. `convert_type` now checks the registry. There is a changelog entry under \"Unreleased\" in `CHANGES.md`.\n\n## Behaviour rules\n1. **Explicit type:** after `register_type(Decimal, inst)`, `type=Decimal` gives `param.type is inst`. One instance is shared by every parameter that uses it.\n2. **Factories:** anything callable that isn't a `ParamType` instance (for example a `ParamType` subclass or a function) is called with no arguments each time a type is resolved, so each parameter gets a new instance. If it returns something that isn't a `ParamType`, resolving the type raises `TypeError` with the message `\"The factory registered for 'Decimal' returned 'nope', which is not a ParamType instance.\"`.\n3. **MRO lookup:** registering a base class covers its subclasses, and the nearest registered class in the MRO wins. An exact registration beats a base-class one.\n4. **Defaults:** `default=Decimal('1')` gives the registered type, and so does `flag_value`. Without a registration it stays `STRING`, as before.\n5. **Tuple defaults (one change from your proposal):** a flat `(Decimal('1'), 2)` default can't give `Tuple([registered, INT])`. Click has always taken the type of a flat tuple default from its first item, with `nargs` set separately, so that default gives the registered type. `Tuple([registered, INT])` comes from a nested default, `multiple=True, default=[(Decimal('1'), 2)]`, which also sets `nargs=2`. `click.Tuple([Decimal, int])` uses the registry too.\n6. **Built-ins can't be overridden:** registering `str`, `int`, `float` or `bool` raises `ValueError`. I also block `object`, because a registration for `object` would catch every class.\n7. **Bad arguments:** a `py_type` that isn't a class raises `TypeError`, and so does a `param_type` that is neither a `ParamType` instance nor callable.\n8. **Unregistering:** `unregister_type` removes only the exact class and raises `KeyError` if that class isn't registered. Afterwards, `type=X` falls back to `FuncParamType` and a default falls back to `STRING`.\n9. **Re-registering** the same class replaces the old entry.\n10. **Existing behaviour kept:** the uninstantiated-`ParamType` assertion still applies to `type=` and runs before the registry is checked. An explicit `ParamType` instance always wins over the registry, and plain callables still become `FuncParamType`.\n\n## Strings the tests assert\n- Exact: `Cannot override built-in type mapping for 'int'.` (and the same for `str`, `float`, `bool`)\n- Exact: `Cannot register a type mapping for 'object'.`\n- Matched by substring only:\n  - `expects a class`, from the full message `register_type() expects a class as 'py_type', got <repr>.`\n  - `ParamType instance or a callable`, from the full message `register_type() expects a ParamType instance or a callable returning one as 'param_type', got <repr>.`\n  - `not a ParamType instance`, from the factory error in rule 2.\n  - `uninstantiated parameter type`, from the existing assertion message.",
+  "mutation": {
+    "total": 24,
+    "killed": 23,
+    "score": 0.958
+  },
+  "mutation_initial": {
+    "total": 24,
+    "killed": 23,
+    "score": 0.958
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 39,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "Users of Click often ask for a way to map custom classes such as Decimal, Path or Enum to a ParamType, and for tuple[...] annotation support. The API fits Click's style. Shipping both features in one task is a bit broad, but still plausible."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 97,
+    "pass_to_pass": 2437,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_registry_for_mapping_python.py"
+  ],
+  "new_test_files": [
+    "tests/test_registry_for_mapping_python.py"
+  ],
+  "calibration": {
+    "probe_weak_model": "haiku",
+    "probe_weak_reward": 1.0,
+    "probe_strong_model": "opus",
+    "probe_strong_reward": 1.0,
+    "difficulty": "easy",
+    "spec_sufficiency": "sufficient",
+    "history": [
+      {
+        "stage": "v0-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "46/46"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "46/46"
+        }
+      },
+      {
+        "stage": "v1-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "97/97"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "97/97"
+        }
+      }
+    ]
+  },
+  "seconds": 987
+}

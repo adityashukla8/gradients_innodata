@@ -1,0 +1,236 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..0c02b43 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,15 @@
++## Unreleased
++
++- Add {meth}`CliRunner.complete`, which returns the list of
++  {class}`~click.shell_completion.CompletionItem` Click would produce for the
++  given args and incomplete value, without setting shell-specific environment
++  variables. With `shell`, it returns a {class}`Result` whose output is the
++  formatted completion text for that shell and whose `return_value` is the
++  list of items. If `incomplete` is not given, it is taken from a string
++  `args` the way a shell would, respecting quotes and escapes. Extra keyword
++  arguments, such as `default_map`, `obj` or `auto_envvar_prefix`, are passed
++  to the top-level context. Command callbacks and prompts never run.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..c58412e 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -21,6 +21,7 @@ if t.TYPE_CHECKING:
+     from _typeshed import ReadableBuffer
+ 
+     from .core import Command
++    from .shell_completion import CompletionItem
+ 
+ if sys.platform == "win32":
+     CaptureMode: t.TypeAlias = t.Literal["sys"]  # pyright: ignore[reportRedeclaration]
+@@ -737,6 +738,203 @@ class CliRunner:
+             exc_info=exc_info,  # type: ignore
+         )
+ 
++    @t.overload
++    def complete(
++        self,
++        cli: Command,
++        args: str | cabc.Sequence[str] | None = ...,
++        incomplete: str | None = ...,
++        prog_name: str | None = ...,
++        shell: None = ...,
++        env: cabc.Mapping[str, str | None] | None = ...,
++        **extra: t.Any,
++    ) -> list[CompletionItem[str]]: ...
++
++    @t.overload
++    def complete(
++        self,
++        cli: Command,
++        args: str | cabc.Sequence[str] | None = ...,
++        incomplete: str | None = ...,
++        prog_name: str | None = ...,
++        *,
++        shell: str,
++        env: cabc.Mapping[str, str | None] | None = ...,
++        **extra: t.Any,
++    ) -> Result: ...
++
++    @t.overload
++    def complete(
++        self,
++        cli: Command,
++        args: str | cabc.Sequence[str] | None,
++        incomplete: str | None,
++        prog_name: str | None,
++        shell: str,
++        env: cabc.Mapping[str, str | None] | None = ...,
++        **extra: t.Any,
++    ) -> Result: ...
++
++    def complete(
++        self,
++        cli: Command,
++        args: str | cabc.Sequence[str] | None = None,
++        incomplete: str | None = None,
++        prog_name: str | None = None,
++        shell: str | None = None,
++        env: cabc.Mapping[str, str | None] | None = None,
++        **extra: t.Any,
++    ) -> list[CompletionItem[str]] | Result:
++        """Get the shell completions Click would produce for a command
++        line, without setting any shell-specific environment variables.
++
++        Completion runs in :meth:`isolation`, so ``env`` and
++        :attr:`env` are applied while completing. Parsing is resilient:
++        command callbacks are never invoked and prompts are never shown.
++
++        Without ``shell``, the list of
++        :class:`~click.shell_completion.CompletionItem` is returned, and
++        any exception raised while completing, for example by a
++        parameter's ``shell_complete`` callback, propagates.
++
++        With ``shell``, the items are formatted with that shell's
++        registered completion class (see
++        :func:`~click.shell_completion.add_completion_class`), and a
++        :class:`Result` is returned whose ``output`` is the text the
++        completion script would receive for the ``{shell}_complete``
++        instruction, and whose ``return_value`` is the list of items.
++        Exceptions are handled as in :meth:`invoke`: if
++        :attr:`catch_exceptions` is enabled they are stored in
++        :attr:`Result.exception` with an exit code of ``1``, otherwise
++        they are re-raised. :exc:`SystemExit` is always captured.
++
++        :param cli: The command to complete.
++        :param args: The arguments typed after the program name. A
++            string is split with
++            :func:`~click.shell_completion.split_arg_string`. ``None``
++            is the same as no arguments.
++        :param incomplete: The value being completed. May be empty. If
++            not given and ``args`` is a string, the last word of
++            ``args`` is the incomplete value, unless ``args`` is empty
++            or ends with whitespace that is not quoted or escaped, in
++            which case the incomplete value is empty. If not given and
++            ``args`` is a sequence, the incomplete value is empty.
++        :param prog_name: The program name. Defaults to
++            :meth:`get_default_prog_name`.
++        :param shell: The name of a registered shell, such as
++            ``"bash"``, ``"zsh"`` or ``"fish"``, to format the output
++            for.
++        :param env: The environment overrides.
++        :param extra: Keyword arguments passed to
++            :meth:`~click.Command.make_context` for the top-level
++            context, such as ``obj``, ``default_map`` or
++            ``auto_envvar_prefix``.
++        :raises TypeError: If ``resilient_parsing`` is passed in
++            ``extra``.
++        :raises ValueError: If ``shell`` is not a registered shell.
++
++        .. versionadded:: 8.6
++        """
++        from .shell_completion import get_completion_class
++        from .shell_completion import ShellComplete
++        from .shell_completion import split_arg_string
++
++        if "resilient_parsing" in extra:
++            raise TypeError(
++                "'resilient_parsing' cannot be passed to complete(),"
++                " completion always uses resilient parsing."
++            )
++
++        comp_cls: type[ShellComplete] = ShellComplete
++
++        if shell is not None:
++            found = get_completion_class(shell)
++
++            if found is None:
++                raise ValueError(f"Unknown shell {shell!r}.")
++
++            comp_cls = found
++
++        if args is None:
++            arg_list: list[str] = []
++        elif isinstance(args, str):
++            arg_list = split_arg_string(args)
++
++            if incomplete is None:
++                # If appending a character doesn't start a new word, the
++                # last word is still being typed. This respects quotes
++                # and escapes, unlike checking for trailing whitespace.
++                if arg_list and len(split_arg_string(f"{args}_")) == len(arg_list):
++                    incomplete = arg_list.pop()
++        else:
++            arg_list = list(args)
++
++        if incomplete is None:
++            incomplete = ""
++
++        if prog_name is None:
++            prog_name = self.get_default_prog_name(cli)
++
++        complete_name = prog_name.replace("-", "_").replace(".", "_")
++        complete_var = f"_{complete_name}_COMPLETE".upper()
++
++        with self.isolation(env=env) as outstreams:
++            comp = comp_cls(cli, dict(extra), prog_name, complete_var)
++
++            if shell is None:
++                return comp.get_completions(arg_list, incomplete)
++
++            return_value: list[CompletionItem[str]] | None = None
++            exception: BaseException | None = None
++            exc_info: t.Any = None
++            exit_code = 0
++
++            try:
++                items = comp.get_completions(arg_list, incomplete)
++                text = "\n".join(comp.format_completion(item) for item in items)
++                # Same bytes as written for the ``{shell}_complete`` instruction.
++                utils.echo(text.encode())
++                return_value = items
++            except SystemExit as e:
++                exc_info = sys.exc_info()
++                e_code = t.cast("int | t.Any | None", e.code)
++
++                if e_code is None:
++                    e_code = 0
++
++                if e_code != 0:
++                    exception = e
++
++                if not isinstance(e_code, int):
++                    sys.stdout.write(f"{e_code}\n")
++                    e_code = 1
++
++                exit_code = e_code
++            except Exception as e:
++                if not self.catch_exceptions:
++                    raise
++
++                exception = e
++                exit_code = 1
++                exc_info = sys.exc_info()
++            finally:
++                sys.stdout.flush()
++                sys.stderr.flush()
++                stdout = outstreams[0].getvalue()
++                stderr = outstreams[1].getvalue()
++                output = outstreams[2].getvalue()
++
++        return Result(
++            runner=self,
++            stdout_bytes=stdout,
++            stderr_bytes=stderr,
++            output_bytes=output,
++            return_value=return_value,
++            exit_code=exit_code,
++            exception=exception,
++            exc_info=exc_info,
++        )
++
+     @contextlib.contextmanager
+     def isolated_filesystem(
+         self, temp_dir: str | os.PathLike[str] | None = None

@@ -1,0 +1,1771 @@
+no agent changes found; grading the unmodified repository
++ /usr/local/bin/python3 -m pytest -p outcome_plugin -p no:cacheprovider -q --no-header -rN --continue-on-collection-errors -p ...
+........F.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFF.FFFFFF [  2%]
+FFFFF................................................................... [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+.............................x.......................................... [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+.................................sssssssssssssssssssss.................. [ 65%]
+ss...................................................................... [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+....s................................................................... [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+____________________________ test_default_is_false _____________________________
+
+    def test_default_is_false():
+        cli = _two_ints()
+        ctx = cli.make_context("cli", ["1", "2"])
+>       assert ctx.allow_negative_numbers is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'allow_negative_numbers'
+
+tests/test_accept_negative_numbers_as.py:44: AttributeError
+_______________________ test_explicit_false_keeps_error ________________________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c4f80>
+
+    def test_explicit_false_keeps_error(runner):
+        cli = _two_ints(context_settings={"allow_negative_numbers": False})
+        result = runner.invoke(cli, ["-3", "4"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:56: AssertionError
+_____________________ test_context_attribute_from_settings _____________________
+
+    def test_context_attribute_from_settings():
+        cli = _two_ints(context_settings=ON)
+>       ctx = cli.make_context("cli", ["-3", "4"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_accept_negative_numbers_as.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>, info_name = 'cli', args = ['-3', '4'], parent = None
+extra = {'allow_negative_numbers': True}, key = 'allow_negative_numbers'
+value = True
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -> Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+>       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'
+
+src/click/core.py:1361: TypeError
+_______________________ test_context_constructor_keyword _______________________
+
+    def test_context_constructor_keyword():
+        cli = _two_ints()
+>       ctx = click.Context(cli, allow_negative_numbers=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'
+
+tests/test_accept_negative_numbers_as.py:69: TypeError
+_______________________ test_positional_negative_numbers _______________________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c6060>
+
+    def test_positional_negative_numbers(runner):
+        result = runner.invoke(_two_ints(context_settings=ON), ["-3", "4"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:78: AssertionError
+____________ test_positional_both_negative_interspersed_with_option ____________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c6b10>
+
+    def test_positional_both_negative_interspersed_with_option(runner):
+        @click.command(context_settings=ON)
+        @click.option("-v", "--verbose", is_flag=True)
+        @click.argument("nums", nargs=-1, type=float)
+        def cli(verbose, nums):
+            click.echo(f"{verbose} {nums!r}")
+    
+        result = runner.invoke(cli, ["-1.5", "-v", "-2", "3"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:90: AssertionError
+___________________ test_option_value_negative_number[False] ___________________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c7530>, enabled = False
+
+    @pytest.mark.parametrize("enabled", [False, True])
+    def test_option_value_negative_number(runner, enabled):
+        @click.command(context_settings={"allow_negative_numbers": enabled})
+        @click.option("--offset", type=int)
+        def cli(offset):
+            click.echo(repr(offset))
+    
+        result = runner.invoke(cli, ["--offset", "-5"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:105: AssertionError
+___________________ test_option_value_negative_number[True] ____________________
+
+runner = <click.testing.CliRunner object at 0x72bdd62326c0>, enabled = True
+
+    @pytest.mark.parametrize("enabled", [False, True])
+    def test_option_value_negative_number(runner, enabled):
+        @click.command(context_settings={"allow_negative_numbers": enabled})
+        @click.option("--offset", type=int)
+        def cli(offset):
+            click.echo(repr(offset))
+    
+        result = runner.invoke(cli, ["--offset", "-5"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:105: AssertionError
+____________________ test_option_nargs_two_negative_numbers ____________________
+
+runner = <click.testing.CliRunner object at 0x72bdd6232cf0>
+
+    def test_option_nargs_two_negative_numbers(runner):
+        @click.command(context_settings=ON)
+        @click.option("--pt", nargs=2, type=int)
+        def cli(pt):
+            click.echo(repr(pt))
+    
+        result = runner.invoke(cli, ["--pt", "-1", "-2"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:116: AssertionError
+___________________ test_short_option_value_negative_number ____________________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c7680>
+
+    def test_short_option_value_negative_number(runner):
+        @click.command(context_settings=ON)
+        @click.option("-o", "--offset", type=int)
+        @click.argument("x", type=int)
+        def cli(offset, x):
+            click.echo(f"{offset} {x}")
+    
+        result = runner.invoke(cli, ["-o", "-5", "-6"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:128: AssertionError
+_____________ test_optional_value_option_takes_negative_number[on] _____________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c6b40>, enabled = True
+expected = "'-5'\n"
+
+    @pytest.mark.parametrize(
+        ("enabled", "expected"), [(True, "'-5'\n"), (False, None)], ids=["on", "off"]
+    )
+    def test_optional_value_option_takes_negative_number(runner, enabled, expected):
+        @click.command(context_settings={"allow_negative_numbers": enabled})
+        @click.option("--level", is_flag=False, flag_value="flag", default="none")
+        def cli(level):
+            click.echo(repr(level))
+    
+        result = runner.invoke(cli, ["--level", "-5"])
+    
+        if enabled:
+>           assert result.exit_code == 0, result.output
+E           AssertionError: 
+E           assert 1 == 0
+E            +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:144: AssertionError
+____________ test_optional_value_option_takes_negative_number[off] _____________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c64b0>, enabled = False
+expected = None
+
+    @pytest.mark.parametrize(
+        ("enabled", "expected"), [(True, "'-5'\n"), (False, None)], ids=["on", "off"]
+    )
+    def test_optional_value_option_takes_negative_number(runner, enabled, expected):
+        @click.command(context_settings={"allow_negative_numbers": enabled})
+        @click.option("--level", is_flag=False, flag_value="flag", default="none")
+        def cli(level):
+            click.echo(repr(level))
+    
+        result = runner.invoke(cli, ["--level", "-5"])
+    
+        if enabled:
+            assert result.exit_code == 0, result.output
+            assert result.output == expected
+        else:
+>           assert result.exit_code == 2
+E           assert 1 == 2
+E            +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:147: AssertionError
+____________________ test_numeric_forms_are_values[-5--5.0] ____________________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c5730>, token = '-5'
+expected = -5.0
+
+    @pytest.mark.parametrize(
+        ("token", "expected"),
+        [
+            ("-5", -5.0),
+            ("-0.5", -0.5),
+            ("-.5", -0.5),
+            ("-5.", -5.0),
+            ("-1e3", -1000.0),
+            ("-1E3", -1000.0),
+            ("-1e-3", -0.001),
+            ("-2.5e+2", -250.0),
+        ],
+    )
+    def test_numeric_forms_are_values(runner, token, expected):
+        @click.command(context_settings=ON)
+        @click.argument("x", type=float)
+        def cli(x):
+            click.echo(repr(x))
+    
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:174: AssertionError
+___________________ test_numeric_forms_are_values[-0.5--0.5] ___________________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c5190>, token = '-0.5'
+expected = -0.5
+
+    @pytest.mark.parametrize(
+        ("token", "expected"),
+        [
+            ("-5", -5.0),
+            ("-0.5", -0.5),
+            ("-.5", -0.5),
+            ("-5.", -5.0),
+            ("-1e3", -1000.0),
+            ("-1E3", -1000.0),
+            ("-1e-3", -0.001),
+            ("-2.5e+2", -250.0),
+        ],
+    )
+    def test_numeric_forms_are_values(runner, token, expected):
+        @click.command(context_settings=ON)
+        @click.argument("x", type=float)
+        def cli(x):
+            click.echo(repr(x))
+    
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:174: AssertionError
+___________________ test_numeric_forms_are_values[-.5--0.5] ____________________
+
+runner = <click.testing.CliRunner object at 0x72bdd6282cf0>, token = '-.5'
+expected = -0.5
+
+    @pytest.mark.parametrize(
+        ("token", "expected"),
+        [
+            ("-5", -5.0),
+            ("-0.5", -0.5),
+            ("-.5", -0.5),
+            ("-5.", -5.0),
+            ("-1e3", -1000.0),
+            ("-1E3", -1000.0),
+            ("-1e-3", -0.001),
+            ("-2.5e+2", -250.0),
+        ],
+    )
+    def test_numeric_forms_are_values(runner, token, expected):
+        @click.command(context_settings=ON)
+        @click.argument("x", type=float)
+        def cli(x):
+            click.echo(repr(x))
+    
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:174: AssertionError
+___________________ test_numeric_forms_are_values[-5.--5.0] ____________________
+
+runner = <click.testing.CliRunner object at 0x72bdd62316a0>, token = '-5.'
+expected = -5.0
+
+    @pytest.mark.parametrize(
+        ("token", "expected"),
+        [
+            ("-5", -5.0),
+            ("-0.5", -0.5),
+            ("-.5", -0.5),
+            ("-5.", -5.0),
+            ("-1e3", -1000.0),
+            ("-1E3", -1000.0),
+            ("-1e-3", -0.001),
+            ("-2.5e+2", -250.0),
+        ],
+    )
+    def test_numeric_forms_are_values(runner, token, expected):
+        @click.command(context_settings=ON)
+        @click.argument("x", type=float)
+        def cli(x):
+            click.echo(repr(x))
+    
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:174: AssertionError
+_________________ test_numeric_forms_are_values[-1e3--1000.0] __________________
+
+runner = <click.testing.CliRunner object at 0x72bdd6232c60>, token = '-1e3'
+expected = -1000.0
+
+    @pytest.mark.parametrize(
+        ("token", "expected"),
+        [
+            ("-5", -5.0),
+            ("-0.5", -0.5),
+            ("-.5", -0.5),
+            ("-5.", -5.0),
+            ("-1e3", -1000.0),
+            ("-1E3", -1000.0),
+            ("-1e-3", -0.001),
+            ("-2.5e+2", -250.0),
+        ],
+    )
+    def test_numeric_forms_are_values(runner, token, expected):
+        @click.command(context_settings=ON)
+        @click.argument("x", type=float)
+        def cli(x):
+            click.echo(repr(x))
+    
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:174: AssertionError
+_________________ test_numeric_forms_are_values[-1E3--1000.0] __________________
+
+runner = <click.testing.CliRunner object at 0x72bdd6233830>, token = '-1E3'
+expected = -1000.0
+
+    @pytest.mark.parametrize(
+        ("token", "expected"),
+        [
+            ("-5", -5.0),
+            ("-0.5", -0.5),
+            ("-.5", -0.5),
+            ("-5.", -5.0),
+            ("-1e3", -1000.0),
+            ("-1E3", -1000.0),
+            ("-1e-3", -0.001),
+            ("-2.5e+2", -250.0),
+        ],
+    )
+    def test_numeric_forms_are_values(runner, token, expected):
+        @click.command(context_settings=ON)
+        @click.argument("x", type=float)
+        def cli(x):
+            click.echo(repr(x))
+    
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:174: AssertionError
+_________________ test_numeric_forms_are_values[-1e-3--0.001] __________________
+
+runner = <click.testing.CliRunner object at 0x72bdd6230bf0>, token = '-1e-3'
+expected = -0.001
+
+    @pytest.mark.parametrize(
+        ("token", "expected"),
+        [
+            ("-5", -5.0),
+            ("-0.5", -0.5),
+            ("-.5", -0.5),
+            ("-5.", -5.0),
+            ("-1e3", -1000.0),
+            ("-1E3", -1000.0),
+            ("-1e-3", -0.001),
+            ("-2.5e+2", -250.0),
+        ],
+    )
+    def test_numeric_forms_are_values(runner, token, expected):
+        @click.command(context_settings=ON)
+        @click.argument("x", type=float)
+        def cli(x):
+            click.echo(repr(x))
+    
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:174: AssertionError
+________________ test_numeric_forms_are_values[-2.5e+2--250.0] _________________
+
+runner = <click.testing.CliRunner object at 0x72bdd6231280>, token = '-2.5e+2'
+expected = -250.0
+
+    @pytest.mark.parametrize(
+        ("token", "expected"),
+        [
+            ("-5", -5.0),
+            ("-0.5", -0.5),
+            ("-.5", -0.5),
+            ("-5.", -5.0),
+            ("-1e3", -1000.0),
+            ("-1E3", -1000.0),
+            ("-1e-3", -0.001),
+            ("-2.5e+2", -250.0),
+        ],
+    )
+    def test_numeric_forms_are_values(runner, token, expected):
+        @click.command(context_settings=ON)
+        @click.argument("x", type=float)
+        def cli(x):
+            click.echo(repr(x))
+    
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:174: AssertionError
+________________ test_non_numeric_forms_are_still_options[-5x] _________________
+
+runner = <click.testing.CliRunner object at 0x72bdd6233950>, token = '-5x'
+
+    @pytest.mark.parametrize("token", ["-5x", "-e", "-1e", "-.", "-1.2.3", "--5"])
+    def test_non_numeric_forms_are_still_options(runner, token):
+        @click.command(context_settings=ON)
+        @click.argument("x", required=False)
+        def cli(x):
+            click.echo(repr(x))
+    
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:186: AssertionError
+_________________ test_non_numeric_forms_are_still_options[-e] _________________
+
+runner = <click.testing.CliRunner object at 0x72bdd6232f90>, token = '-e'
+
+    @pytest.mark.parametrize("token", ["-5x", "-e", "-1e", "-.", "-1.2.3", "--5"])
+    def test_non_numeric_forms_are_still_options(runner, token):
+        @click.command(context_settings=ON)
+        @click.argument("x", required=False)
+        def cli(x):
+            click.echo(repr(x))
+    
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:186: AssertionError
+________________ test_non_numeric_forms_are_still_options[-1e] _________________
+
+runner = <click.testing.CliRunner object at 0x72bdd62313d0>, token = '-1e'
+
+    @pytest.mark.parametrize("token", ["-5x", "-e", "-1e", "-.", "-1.2.3", "--5"])
+    def test_non_numeric_forms_are_still_options(runner, token):
+        @click.command(context_settings=ON)
+        @click.argument("x", required=False)
+        def cli(x):
+            click.echo(repr(x))
+    
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:186: AssertionError
+_________________ test_non_numeric_forms_are_still_options[-.] _________________
+
+runner = <click.testing.CliRunner object at 0x72bdd62320f0>, token = '-.'
+
+    @pytest.mark.parametrize("token", ["-5x", "-e", "-1e", "-.", "-1.2.3", "--5"])
+    def test_non_numeric_forms_are_still_options(runner, token):
+        @click.command(context_settings=ON)
+        @click.argument("x", required=False)
+        def cli(x):
+            click.echo(repr(x))
+    
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:186: AssertionError
+_______________ test_non_numeric_forms_are_still_options[-1.2.3] _______________
+
+runner = <click.testing.CliRunner object at 0x72bdd6233b30>, token = '-1.2.3'
+
+    @pytest.mark.parametrize("token", ["-5x", "-e", "-1e", "-.", "-1.2.3", "--5"])
+    def test_non_numeric_forms_are_still_options(runner, token):
+        @click.command(context_settings=ON)
+        @click.argument("x", required=False)
+        def cli(x):
+            click.echo(repr(x))
+    
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:186: AssertionError
+________________ test_non_numeric_forms_are_still_options[--5] _________________
+
+runner = <click.testing.CliRunner object at 0x72bddc36d2b0>, token = '--5'
+
+    @pytest.mark.parametrize("token", ["-5x", "-e", "-1e", "-.", "-1.2.3", "--5"])
+    def test_non_numeric_forms_are_still_options(runner, token):
+        @click.command(context_settings=ON)
+        @click.argument("x", required=False)
+        def cli(x):
+            click.echo(repr(x))
+    
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:186: AssertionError
+_____________ test_non_numeric_form_matches_declared_short_options _____________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c5190>
+
+    def test_non_numeric_form_matches_declared_short_options(runner):
+        @click.command(context_settings=ON)
+        @click.option("-e", is_flag=True)
+        @click.option("-x", is_flag=True)
+        def cli(e, x):
+            click.echo(f"{e} {x}")
+    
+        result = runner.invoke(cli, ["-e", "-x"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:198: AssertionError
+___________________ test_declared_numeric_short_option_wins ____________________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c63f0>
+
+    def test_declared_numeric_short_option_wins(runner):
+        @click.command(context_settings=ON)
+        @click.option("-1", "one", is_flag=True)
+        @click.argument("x", required=False)
+        def cli(one, x):
+            click.echo(f"{one} {x!r}")
+    
+        result = runner.invoke(cli, ["-1"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:213: AssertionError
+_________________ test_declared_numeric_long_style_option_wins _________________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c4da0>
+
+    def test_declared_numeric_long_style_option_wins(runner):
+        @click.command(context_settings=ON)
+        @click.option("-1.5", "half", is_flag=True)
+        @click.argument("x", required=False)
+        def cli(half, x):
+            click.echo(f"{half} {x!r}")
+    
+        result = runner.invoke(cli, ["-1.5"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:231: AssertionError
+____________ test_declared_numeric_option_only_affects_its_command _____________
+
+runner = <click.testing.CliRunner object at 0x72bdd622ac90>
+
+    def test_declared_numeric_option_only_affects_its_command(runner):
+        @click.group(context_settings=ON)
+        @click.option("-1", "one", is_flag=True)
+        def cli(one):
+            click.echo(f"one={one}")
+    
+        @cli.command()
+        @click.argument("x", type=int)
+        def sub(x):
+            click.echo(f"x={x}")
+    
+        result = runner.invoke(cli, ["-1", "sub", "-7"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:247: AssertionError
+_________________________ test_inherited_by_subcommand _________________________
+
+runner = <click.testing.CliRunner object at 0x72bdd622a540>
+
+    def test_inherited_by_subcommand(runner):
+        @click.group(context_settings=ON)
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.argument("x", type=int)
+        def sub(x):
+            click.echo(f"x={x} {click.get_current_context().allow_negative_numbers}")
+    
+        result = runner.invoke(cli, ["sub", "-7"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:265: AssertionError
+_________________________ test_subcommand_can_disable __________________________
+
+runner = <click.testing.CliRunner object at 0x72bdd622bd70>
+
+    def test_subcommand_can_disable(runner):
+        @click.group(context_settings=ON)
+        def cli():
+            pass
+    
+        @cli.command(context_settings={"allow_negative_numbers": False})
+        @click.argument("x", type=int)
+        def sub(x):
+            click.echo(x)
+    
+        result = runner.invoke(cli, ["sub", "-7"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:280: AssertionError
+__________________________ test_subcommand_can_enable __________________________
+
+runner = <click.testing.CliRunner object at 0x72bdd622be60>
+
+    def test_subcommand_can_enable(runner):
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command(context_settings=ON)
+        @click.argument("x", type=int)
+        def sub(x):
+            click.echo(f"x={x}")
+    
+        @cli.command()
+        @click.argument("x", type=int)
+        def other(x):
+            click.echo(f"x={x}")
+    
+        result = runner.invoke(cli, ["sub", "-7"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:300: AssertionError
+___________ test_chained_group_passes_negative_number_to_subcommand ____________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c59d0>
+
+    def test_chained_group_passes_negative_number_to_subcommand(runner):
+        @click.group(chain=True, context_settings=ON)
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.argument("x", type=int)
+        def a(x):
+            click.echo(f"a={x}")
+    
+        @cli.command()
+        @click.argument("y", type=float)
+        def b(y):
+            click.echo(f"b={y}")
+    
+        result = runner.invoke(cli, ["a", "-3", "b", "-1.5", "a", "4"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:324: AssertionError
+___________________ test_group_option_value_negative_number ____________________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c6090>
+
+    def test_group_option_value_negative_number(runner):
+        @click.group(context_settings=ON)
+        @click.option("--offset", type=int)
+        def cli(offset):
+            click.echo(f"offset={offset}")
+    
+        @cli.command()
+        @click.argument("x", type=int)
+        def sub(x):
+            click.echo(f"x={x}")
+    
+        result = runner.invoke(cli, ["--offset", "-2", "sub", "-3"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:340: AssertionError
+_____________________ test_double_dash_still_works[False] ______________________
+
+runner = <click.testing.CliRunner object at 0x72bddc3778c0>, enabled = False
+
+    @pytest.mark.parametrize("enabled", [False, True])
+    def test_double_dash_still_works(runner, enabled):
+        cli = _two_ints(context_settings={"allow_negative_numbers": enabled})
+        result = runner.invoke(cli, ["--", "-3", "-4"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:351: AssertionError
+______________________ test_double_dash_still_works[True] ______________________
+
+runner = <click.testing.CliRunner object at 0x72bdd6231ca0>, enabled = True
+
+    @pytest.mark.parametrize("enabled", [False, True])
+    def test_double_dash_still_works(runner, enabled):
+        cli = _two_ints(context_settings={"allow_negative_numbers": enabled})
+        result = runner.invoke(cli, ["--", "-3", "-4"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:351: AssertionError
+________ test_double_dash_negative_number_with_numeric_option_declared _________
+
+runner = <click.testing.CliRunner object at 0x72bdd6230e00>
+
+    def test_double_dash_negative_number_with_numeric_option_declared(runner):
+        @click.command(context_settings=ON)
+        @click.option("-1", "one", is_flag=True)
+        @click.argument("x", type=int)
+        def cli(one, x):
+            click.echo(f"{one} {x}")
+    
+        result = runner.invoke(cli, ["--", "-1"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:363: AssertionError
+_______________________ test_with_ignore_unknown_options _______________________
+
+runner = <click.testing.CliRunner object at 0x72bdd6231c70>
+
+    def test_with_ignore_unknown_options(runner):
+        @click.command(
+            context_settings={"allow_negative_numbers": True, "ignore_unknown_options": True}
+        )
+        @click.argument("x", type=int)
+        @click.argument("rest", nargs=-1, type=click.UNPROCESSED)
+        def cli(x, rest):
+            click.echo(f"{x} {rest!r}")
+    
+        result = runner.invoke(cli, ["-3", "--unknown", "-4"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:380: AssertionError
+_________________ test_command_class_attribute_default_is_none _________________
+
+    def test_command_class_attribute_default_is_none():
+>       assert click.Command.allow_negative_numbers is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: type object 'Command' has no attribute 'allow_negative_numbers'
+
+tests/test_accept_negative_numbers_as.py:388: AttributeError
+_____________________ test_command_class_attribute_enables _____________________
+
+runner = <click.testing.CliRunner object at 0x72bdd6229700>
+
+    def test_command_class_attribute_enables(runner):
+        class NumberCommand(click.Command):
+            allow_negative_numbers = True
+    
+        @click.command(cls=NumberCommand)
+        @click.argument("x", type=int)
+        def cli(x):
+            click.echo(f"x={x}")
+    
+        result = runner.invoke(cli, ["-4"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Usage: cli [OPTIONS] X
+E         Try 'cli --help' for help.
+E         
+E         Error: No such option '-4'.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_accept_negative_numbers_as.py:402: AssertionError
+________________ test_command_class_attribute_overrides_parent _________________
+
+runner = <click.testing.CliRunner object at 0x72bdd622bef0>
+
+    def test_command_class_attribute_overrides_parent(runner):
+        class StrictCommand(click.Command):
+            allow_negative_numbers = False
+    
+        @click.group(context_settings=ON)
+        def cli():
+            pass
+    
+        @cli.command(cls=StrictCommand)
+        @click.argument("x", type=int)
+        def sub(x):
+            click.echo(x)
+    
+        result = runner.invoke(cli, ["sub", "-4"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:420: AssertionError
+____________ test_context_settings_override_command_class_attribute ____________
+
+runner = <click.testing.CliRunner object at 0x72bdd6228740>
+
+    def test_context_settings_override_command_class_attribute(runner):
+        class NumberCommand(click.Command):
+            allow_negative_numbers = True
+    
+        @click.command(
+            cls=NumberCommand, context_settings={"allow_negative_numbers": False}
+        )
+        @click.argument("x", type=int)
+        def cli(x):
+            click.echo(x)
+    
+        result = runner.invoke(cli, ["-4"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:436: AssertionError
+____________ test_command_class_attribute_inherited_by_subcommands _____________
+
+runner = <click.testing.CliRunner object at 0x72bdd6229a60>
+
+    def test_command_class_attribute_inherited_by_subcommands(runner):
+        class NumberGroup(click.Group):
+            allow_negative_numbers = True
+    
+        @click.group(cls=NumberGroup)
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.argument("x", type=int)
+        def sub(x):
+            click.echo(f"x={x}")
+    
+        result = runner.invoke(cli, ["sub", "-4"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Usage: cli sub [OPTIONS] X
+E         Try 'cli sub --help' for help.
+E         
+E         Error: No such option '-4'.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_accept_negative_numbers_as.py:454: AssertionError
+_____________ test_disabled_error_names_whole_token_and_option[-7] _____________
+
+runner = <click.testing.CliRunner object at 0x72bdd5b8aea0>, token = '-7'
+
+    @pytest.mark.parametrize("token", ["-7", "-17", "-1.5", "-1e3", "-.5"])
+    def test_disabled_error_names_whole_token_and_option(runner, token):
+        cli = _with_numeric_option("-1")
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:482: AssertionError
+____________ test_disabled_error_names_whole_token_and_option[-17] _____________
+
+runner = <click.testing.CliRunner object at 0x72bdd6228740>, token = '-17'
+
+    @pytest.mark.parametrize("token", ["-7", "-17", "-1.5", "-1e3", "-.5"])
+    def test_disabled_error_names_whole_token_and_option(runner, token):
+        cli = _with_numeric_option("-1")
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:482: AssertionError
+____________ test_disabled_error_names_whole_token_and_option[-1.5] ____________
+
+runner = <click.testing.CliRunner object at 0x72bdd6229eb0>, token = '-1.5'
+
+    @pytest.mark.parametrize("token", ["-7", "-17", "-1.5", "-1e3", "-.5"])
+    def test_disabled_error_names_whole_token_and_option(runner, token):
+        cli = _with_numeric_option("-1")
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:482: AssertionError
+____________ test_disabled_error_names_whole_token_and_option[-1e3] ____________
+
+runner = <click.testing.CliRunner object at 0x72bdd622bb30>, token = '-1e3'
+
+    @pytest.mark.parametrize("token", ["-7", "-17", "-1.5", "-1e3", "-.5"])
+    def test_disabled_error_names_whole_token_and_option(runner, token):
+        cli = _with_numeric_option("-1")
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:482: AssertionError
+____________ test_disabled_error_names_whole_token_and_option[-.5] _____________
+
+runner = <click.testing.CliRunner object at 0x72bdd6230230>, token = '-.5'
+
+    @pytest.mark.parametrize("token", ["-7", "-17", "-1.5", "-1e3", "-.5"])
+    def test_disabled_error_names_whole_token_and_option(runner, token):
+        cli = _with_numeric_option("-1")
+        result = runner.invoke(cli, [token])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:482: AssertionError
+_________ test_disabled_error_names_first_declared_number_like_option __________
+
+runner = <click.testing.CliRunner object at 0x72bdd6230d40>
+
+    def test_disabled_error_names_first_declared_number_like_option(runner):
+        @click.command(context_settings=ON)
+        @click.option("-x", "-2", "two", is_flag=True)
+        @click.option("-3", "three", is_flag=True)
+        def cli(two, three):
+            pass
+    
+        result = runner.invoke(cli, ["-9"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:494: AssertionError
+_________ test_disabled_number_like_tokens_still_cluster_short_options _________
+
+runner = <click.testing.CliRunner object at 0x72bdd6232d50>
+
+    def test_disabled_number_like_tokens_still_cluster_short_options(runner):
+        cli = _with_numeric_option("-1")
+        result = runner.invoke(cli, ["-15"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:501: AssertionError
+_______________ test_disabled_non_number_tokens_keep_plain_error _______________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c5550>
+
+    def test_disabled_non_number_tokens_keep_plain_error(runner):
+        cli = _with_numeric_option("-1")
+        result = runner.invoke(cli, ["-z"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:508: AssertionError
+__________ test_disabled_with_ignore_unknown_options_collects_tokens ___________
+
+runner = <click.testing.CliRunner object at 0x72bdd61c5130>
+
+    def test_disabled_with_ignore_unknown_options_collects_tokens(runner):
+        @click.command(
+            context_settings={"allow_negative_numbers": True, "ignore_unknown_options": True}
+        )
+        @click.option("-1", "one", is_flag=True)
+        @click.argument("rest", nargs=-1, type=click.UNPROCESSED)
+        def cli(one, rest):
+            click.echo(f"{one} {rest!r}")
+    
+        result = runner.invoke(cli, ["-7", "-1"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:533: AssertionError
+___________ test_optional_value_option_with_numeric_option_declared ____________
+
+runner = <click.testing.CliRunner object at 0x72bdd5b8bbc0>
+
+    def test_optional_value_option_with_numeric_option_declared(runner):
+        @click.command(context_settings=ON)
+        @click.option("-1", "one", is_flag=True)
+        @click.option("--level", is_flag=False, flag_value="flag", default="none")
+        def cli(one, level):
+            click.echo(f"{one} {level}")
+    
+        # The declared option wins: --level uses its flag value and -1 is the
+        # declared flag rather than the value of --level.
+        result = runner.invoke(cli, ["--level", "-1"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:550: AssertionError
+________________ test_group_negative_number_in_command_position ________________
+
+runner = <click.testing.CliRunner object at 0x72bdd5b8be90>
+
+    def test_group_negative_number_in_command_position(runner):
+        @click.group(context_settings=ON)
+        def cli():
+            pass
+    
+        @cli.command()
+        def sub():
+            pass
+    
+        result = runner.invoke(cli, ["-3"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:571: AssertionError
+____________ test_chain_leftover_negative_number_is_unknown_command ____________
+
+runner = <click.testing.CliRunner object at 0x72bdd5b88f80>
+
+    def test_chain_leftover_negative_number_is_unknown_command(runner):
+        @click.group(chain=True, context_settings=ON)
+        def cli():
+            pass
+    
+        @cli.command()
+        def a():
+            click.echo("a")
+    
+        result = runner.invoke(cli, ["a", "-3"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:599: AssertionError
+_________ test_group_argument_takes_negative_number_before_subcommand __________
+
+runner = <click.testing.CliRunner object at 0x72bdd5b8a9c0>
+
+    def test_group_argument_takes_negative_number_before_subcommand(runner):
+        @click.group(context_settings=ON)
+        @click.argument("base", type=int)
+        def cli(base):
+            click.echo(f"base={base}")
+    
+        @cli.command()
+        @click.argument("x", type=int)
+        def sub(x):
+            click.echo(f"x={x}")
+    
+        result = runner.invoke(cli, ["-10", "sub", "-3"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'")>.exit_code
+
+tests/test_accept_negative_numbers_as.py:615: AssertionError
+________________ test_completion_incomplete_negative_number[on] ________________
+
+enabled = True, expected = ['-1', '-10']
+
+    @pytest.mark.parametrize(
+        ("enabled", "expected"), [(True, ["-1", "-10"]), (False, [])], ids=["on", "off"]
+    )
+    def test_completion_incomplete_negative_number(enabled, expected):
+>       assert _complete(_completion_command(enabled), [], "-1") == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_accept_negative_numbers_as.py:643: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_accept_negative_numbers_as.py:626: in _complete
+    return [c.value for c in comp.get_completions(args, incomplete)]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:363: in get_completions
+    ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:706: in _resolve_context
+    with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>, info_name = 'cli', args = [], parent = None
+extra = {'allow_negative_numbers': True, 'resilient_parsing': True}
+key = 'allow_negative_numbers', value = True
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -> Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+>       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'
+
+src/click/core.py:1361: TypeError
+_______________ test_completion_incomplete_negative_number[off] ________________
+
+enabled = False, expected = []
+
+    @pytest.mark.parametrize(
+        ("enabled", "expected"), [(True, ["-1", "-10"]), (False, [])], ids=["on", "off"]
+    )
+    def test_completion_incomplete_negative_number(enabled, expected):
+>       assert _complete(_completion_command(enabled), [], "-1") == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_accept_negative_numbers_as.py:643: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_accept_negative_numbers_as.py:626: in _complete
+    return [c.value for c in comp.get_completions(args, incomplete)]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:363: in get_completions
+    ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:706: in _resolve_context
+    with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>, info_name = 'cli', args = [], parent = None
+extra = {'allow_negative_numbers': False, 'resilient_parsing': True}
+key = 'allow_negative_numbers', value = False
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -> Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+>       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'
+
+src/click/core.py:1361: TypeError
+___________ test_completion_bare_dash_still_completes_options[True] ____________
+
+enabled = True
+
+    @pytest.mark.parametrize("enabled", [True, False])
+    def test_completion_bare_dash_still_completes_options(enabled):
+>       assert _complete(_completion_command(enabled), [], "-") == ["--pt", "--help"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_accept_negative_numbers_as.py:648: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_accept_negative_numbers_as.py:626: in _complete
+    return [c.value for c in comp.get_completions(args, incomplete)]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:363: in get_completions
+    ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:706: in _resolve_context
+    with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>, info_name = 'cli', args = [], parent = None
+extra = {'allow_negative_numbers': True, 'resilient_parsing': True}
+key = 'allow_negative_numbers', value = True
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -> Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+>       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'
+
+src/click/core.py:1361: TypeError
+___________ test_completion_bare_dash_still_completes_options[False] ___________
+
+enabled = False
+
+    @pytest.mark.parametrize("enabled", [True, False])
+    def test_completion_bare_dash_still_completes_options(enabled):
+>       assert _complete(_completion_command(enabled), [], "-") == ["--pt", "--help"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_accept_negative_numbers_as.py:648: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_accept_negative_numbers_as.py:626: in _complete
+    return [c.value for c in comp.get_completions(args, incomplete)]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:363: in get_completions
+    ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:706: in _resolve_context
+    with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>, info_name = 'cli', args = [], parent = None
+extra = {'allow_negative_numbers': False, 'resilient_parsing': True}
+key = 'allow_negative_numbers', value = False
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -> Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+>       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'
+
+src/click/core.py:1361: TypeError
+_________ test_completion_negative_value_does_not_end_option_nargs[on] _________
+
+enabled = True, expected = ['-1', '-2', '3']
+
+    @pytest.mark.parametrize(
+        ("enabled", "expected"),
+        [(True, ["-1", "-2", "3"]), (False, ["-1", "-10", "5"])],
+        ids=["on", "off"],
+    )
+    def test_completion_negative_value_does_not_end_option_nargs(enabled, expected):
+>       assert _complete(_completion_command(enabled), ["--pt", "-1"], "") == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_accept_negative_numbers_as.py:657: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_accept_negative_numbers_as.py:626: in _complete
+    return [c.value for c in comp.get_completions(args, incomplete)]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:363: in get_completions
+    ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:706: in _resolve_context
+    with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>, info_name = 'cli', args = ['--pt', '-1'], parent = None
+extra = {'allow_negative_numbers': True, 'resilient_parsing': True}
+key = 'allow_negative_numbers', value = True
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -> Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+>       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'
+
+src/click/core.py:1361: TypeError
+________ test_completion_negative_value_does_not_end_option_nargs[off] _________
+
+enabled = False, expected = ['-1', '-10', '5']
+
+    @pytest.mark.parametrize(
+        ("enabled", "expected"),
+        [(True, ["-1", "-2", "3"]), (False, ["-1", "-10", "5"])],
+        ids=["on", "off"],
+    )
+    def test_completion_negative_value_does_not_end_option_nargs(enabled, expected):
+>       assert _complete(_completion_command(enabled), ["--pt", "-1"], "") == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_accept_negative_numbers_as.py:657: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_accept_negative_numbers_as.py:626: in _complete
+    return [c.value for c in comp.get_completions(args, incomplete)]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:363: in get_completions
+    ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:706: in _resolve_context
+    with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>, info_name = 'cli', args = ['--pt', '-1'], parent = None
+extra = {'allow_negative_numbers': False, 'resilient_parsing': True}
+key = 'allow_negative_numbers', value = False
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -> Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+>       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'
+
+src/click/core.py:1361: TypeError
+______________ test_completion_after_negative_positional_argument ______________
+
+    def test_completion_after_negative_positional_argument():
+        @click.command(context_settings=ON)
+        @click.argument("a", type=int)
+        @click.argument("b", type=click.Choice(["x", "y"]))
+        def cli(a, b):
+            pass
+    
+>       assert _complete(cli, ["-3"], "") == ["x", "y"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_accept_negative_numbers_as.py:667: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_accept_negative_numbers_as.py:626: in _complete
+    return [c.value for c in comp.get_completions(args, incomplete)]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:363: in get_completions
+    ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:706: in _resolve_context
+    with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>, info_name = 'cli', args = ['-3'], parent = None
+extra = {'allow_negative_numbers': True, 'resilient_parsing': True}
+key = 'allow_negative_numbers', value = True
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -> Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+>       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'
+
+src/click/core.py:1361: TypeError
+________ test_completion_declared_numeric_option_completes_option_names ________
+
+    def test_completion_declared_numeric_option_completes_option_names():
+        @click.command(context_settings=ON)
+        @click.option("-1", "one", is_flag=True)
+        @click.argument("x", type=click.Choice(["-1", "-10"]))
+        def cli(one, x):
+            pass
+    
+>       assert _complete(cli, [], "-1") == ["-1"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_accept_negative_numbers_as.py:677: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_accept_negative_numbers_as.py:626: in _complete
+    return [c.value for c in comp.get_completions(args, incomplete)]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:363: in get_completions
+    ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:706: in _resolve_context
+    with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>, info_name = 'cli', args = [], parent = None
+extra = {'allow_negative_numbers': True, 'resilient_parsing': True}
+key = 'allow_negative_numbers', value = True
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -> Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+>       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'
+
+src/click/core.py:1361: TypeError
+___________________ test_completion_inherited_in_subcommand ____________________
+
+    def test_completion_inherited_in_subcommand():
+        @click.group(context_settings=ON)
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.argument("x", type=click.Choice(["-1", "-10", "5"]))
+        def sub(x):
+            pass
+    
+>       assert _complete(cli, ["sub"], "-1") == ["-1", "-10"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_accept_negative_numbers_as.py:690: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_accept_negative_numbers_as.py:626: in _complete
+    return [c.value for c in comp.get_completions(args, incomplete)]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:363: in get_completions
+    ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/shell_completion.py:706: in _resolve_context
+    with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, info_name = 'cli', args = ['sub'], parent = None
+extra = {'allow_negative_numbers': True, 'resilient_parsing': True}
+key = 'allow_negative_numbers', value = True
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -> Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+>       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'allow_negative_numbers'
+
+src/click/core.py:1361: TypeError
+66 failed, 2437 passed, 24 skipped, 31000 deselected, 1 xfailed in 17.54s
+reward=0.0 fail_to_pass=0/66 pass_to_pass_failed=0/2437 patch=empty tamper=0

@@ -1,0 +1,481 @@
+{
+  "total": 24,
+  "killed": 21,
+  "score": 0.875,
+  "mutants": [
+    {
+      "file": "src/click/decorators.py",
+      "line": 766,
+      "operator": "statement deleted",
+      "original_line": "rv[name] = value",
+      "mutated_line": "pass",
+      "id": "m00",
+      "reward": 0.52439,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_config_is_eager_even_when_declared_after_options",
+        "tests/test_config_file_option_populating.py::test_config_option_not_exposed_and_custom_name",
+        "tests/test_config_file_option_populating.py::test_config_option_on_subcommand",
+        "tests/test_config_file_option_populating.py::test_config_path_from_auto_envvar",
+        "tests/test_config_file_option_populating.py::test_config_value_is_converted_by_param_type",
+        "tests/test_config_file_option_populating.py::test_config_value_used_with_default_map_source",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.json]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.toml]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.txt]",
+        "tests/test_config_file_option_populating.py::test_dashed_keys_set_underscored_params"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 929,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return option(*param_decls, **kwargs)",
+      "mutated_line": "return None",
+      "id": "m01",
+      "reward": 0.0,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_command_line_wins_over_config",
+        "tests/test_config_file_option_populating.py::test_config_is_eager_even_when_declared_after_options",
+        "tests/test_config_file_option_populating.py::test_config_option_not_exposed_and_custom_name",
+        "tests/test_config_file_option_populating.py::test_config_option_on_subcommand",
+        "tests/test_config_file_option_populating.py::test_config_path_from_auto_envvar",
+        "tests/test_config_file_option_populating.py::test_config_value_is_converted_by_param_type",
+        "tests/test_config_file_option_populating.py::test_config_value_used_with_default_map_source",
+        "tests/test_config_file_option_populating.py::test_custom_loader_error_is_parse_error[exc0]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_error_is_parse_error[exc1]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.json]"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 870,
+      "operator": "`is not` -> `is`",
+      "original_line": "and param.name is not None",
+      "mutated_line": "and param.name is None",
+      "id": "m02",
+      "reward": 0.963415,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_meta_absent_when_default_missing",
+        "tests/test_config_file_option_populating.py::test_missing_default_file_ignored",
+        "tests/test_config_file_option_populating.py::test_multiple_default_files_skip_missing_individually"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 666,
+      "operator": "statement deleted",
+      "original_line": "rv[key] = _merge_default_maps(old, value)",
+      "mutated_line": "pass",
+      "id": "m03",
+      "reward": 0.914634,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_dashed_subcommand_table_kept_verbatim",
+        "tests/test_config_file_option_populating.py::test_deep_merge_with_context_settings_default_map",
+        "tests/test_config_file_option_populating.py::test_file_mapping_replaces_non_mapping_existing_value",
+        "tests/test_config_file_option_populating.py::test_multiple_files_merged_in_order",
+        "tests/test_config_file_option_populating.py::test_nested_config_reaches_subcommand",
+        "tests/test_config_file_option_populating.py::test_nested_group_tables_reach_leaf",
+        "tests/test_config_file_option_populating.py::test_strict_accepts_known_keys"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 639,
+      "operator": "statement deleted",
+      "original_line": "raise ValueError(_(\"TOML support requires Python 3.11 or later.\")) from None",
+      "mutated_line": "pass",
+      "id": "m04",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 732,
+      "operator": "`is not` -> `is`",
+      "original_line": "strict and sub_command is not None,",
+      "mutated_line": "strict and sub_command is None,",
+      "id": "m05",
+      "reward": 0.963415,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_strict_unknown_keys[data3-sub.m]",
+        "tests/test_config_file_option_populating.py::test_strict_unknown_keys[data4-grp.leaf.w]",
+        "tests/test_config_file_option_populating.py::test_strict_unknown_keys[data5-grp.missing]"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 705,
+      "operator": "statement deleted",
+      "original_line": "key = str(key)",
+      "mutated_line": "pass",
+      "id": "m06",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 921,
+      "operator": "`False` -> `True`",
+      "original_line": "kwargs.setdefault(\"expose_value\", False)",
+      "mutated_line": "kwargs.setdefault(\"expose_value\", True)",
+      "id": "m07",
+      "reward": 0.414634,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_command_line_wins_over_config",
+        "tests/test_config_file_option_populating.py::test_config_is_eager_even_when_declared_after_options",
+        "tests/test_config_file_option_populating.py::test_config_option_not_exposed_and_custom_name",
+        "tests/test_config_file_option_populating.py::test_config_option_on_subcommand",
+        "tests/test_config_file_option_populating.py::test_config_path_from_auto_envvar",
+        "tests/test_config_file_option_populating.py::test_config_value_is_converted_by_param_type",
+        "tests/test_config_file_option_populating.py::test_config_value_used_with_default_map_source",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.json]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.toml]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.txt]"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 716,
+      "operator": "`and` -> `or`",
+      "original_line": "and name not in param_names",
+      "mutated_line": "or name not in param_names",
+      "id": "m08",
+      "reward": 0.817073,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_dashed_subcommand_table_kept_verbatim",
+        "tests/test_config_file_option_populating.py::test_deep_merge_with_context_settings_default_map",
+        "tests/test_config_file_option_populating.py::test_duplicate_keys_after_normalization[data2-sub.n_x]",
+        "tests/test_config_file_option_populating.py::test_file_mapping_replaces_non_mapping_existing_value",
+        "tests/test_config_file_option_populating.py::test_meta_shared_across_nested_config_options",
+        "tests/test_config_file_option_populating.py::test_multiple_files_merged_in_order",
+        "tests/test_config_file_option_populating.py::test_nested_config_reaches_subcommand",
+        "tests/test_config_file_option_populating.py::test_nested_group_tables_reach_leaf",
+        "tests/test_config_file_option_populating.py::test_non_strict_accepts_unknown_keys",
+        "tests/test_config_file_option_populating.py::test_null_value_does_not_override_existing_default_map"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 896,
+      "operator": "dropped `not`",
+      "original_line": "if not isinstance(data, cabc.Mapping):",
+      "mutated_line": "if isinstance(data, cabc.Mapping):",
+      "id": "m09",
+      "reward": 0.219512,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_command_line_wins_over_config",
+        "tests/test_config_file_option_populating.py::test_config_is_eager_even_when_declared_after_options",
+        "tests/test_config_file_option_populating.py::test_config_option_not_exposed_and_custom_name",
+        "tests/test_config_file_option_populating.py::test_config_option_on_subcommand",
+        "tests/test_config_file_option_populating.py::test_config_path_from_auto_envvar",
+        "tests/test_config_file_option_populating.py::test_config_value_is_converted_by_param_type",
+        "tests/test_config_file_option_populating.py::test_config_value_used_with_default_map_source",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.json]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.toml]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.txt]"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 918,
+      "operator": "statement deleted",
+      "original_line": "param_decls = (\"--config\",)",
+      "mutated_line": "pass",
+      "id": "m10",
+      "reward": 0.146341,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_command_line_wins_over_config",
+        "tests/test_config_file_option_populating.py::test_config_is_eager_even_when_declared_after_options",
+        "tests/test_config_file_option_populating.py::test_config_option_on_subcommand",
+        "tests/test_config_file_option_populating.py::test_config_path_from_auto_envvar",
+        "tests/test_config_file_option_populating.py::test_config_value_is_converted_by_param_type",
+        "tests/test_config_file_option_populating.py::test_config_value_used_with_default_map_source",
+        "tests/test_config_file_option_populating.py::test_custom_loader_error_is_parse_error[exc0]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_error_is_parse_error[exc1]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.json]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.toml]"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 696,
+      "operator": "negated `if` condition",
+      "original_line": "if isinstance(command, Group):",
+      "mutated_line": "if not (isinstance(command, Group)):",
+      "id": "m11",
+      "reward": 0.560976,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_command_line_wins_over_config",
+        "tests/test_config_file_option_populating.py::test_config_is_eager_even_when_declared_after_options",
+        "tests/test_config_file_option_populating.py::test_config_option_not_exposed_and_custom_name",
+        "tests/test_config_file_option_populating.py::test_config_option_on_subcommand",
+        "tests/test_config_file_option_populating.py::test_config_path_from_auto_envvar",
+        "tests/test_config_file_option_populating.py::test_config_value_is_converted_by_param_type",
+        "tests/test_config_file_option_populating.py::test_config_value_used_with_default_map_source",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.json]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.toml]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.txt]"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 757,
+      "operator": "`in` -> `not in`",
+      "original_line": "if name in rv:",
+      "mutated_line": "if name not in rv:",
+      "id": "m12",
+      "reward": 0.487805,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_command_line_wins_over_config",
+        "tests/test_config_file_option_populating.py::test_config_is_eager_even_when_declared_after_options",
+        "tests/test_config_file_option_populating.py::test_config_option_not_exposed_and_custom_name",
+        "tests/test_config_file_option_populating.py::test_config_option_on_subcommand",
+        "tests/test_config_file_option_populating.py::test_config_path_from_auto_envvar",
+        "tests/test_config_file_option_populating.py::test_config_value_is_converted_by_param_type",
+        "tests/test_config_file_option_populating.py::test_config_value_used_with_default_map_source",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.json]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.toml]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.txt]"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 913,
+      "operator": "statement deleted",
+      "original_line": "load_one(ctx, param, os.fsdecode(filename))",
+      "mutated_line": "pass",
+      "id": "m13",
+      "reward": 0.195122,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_config_is_eager_even_when_declared_after_options",
+        "tests/test_config_file_option_populating.py::test_config_option_not_exposed_and_custom_name",
+        "tests/test_config_file_option_populating.py::test_config_option_on_subcommand",
+        "tests/test_config_file_option_populating.py::test_config_path_from_auto_envvar",
+        "tests/test_config_file_option_populating.py::test_config_value_is_converted_by_param_type",
+        "tests/test_config_file_option_populating.py::test_config_value_used_with_default_map_source",
+        "tests/test_config_file_option_populating.py::test_custom_loader_error_is_parse_error[exc0]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_error_is_parse_error[exc1]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.json]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.toml]"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 908,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return value",
+      "mutated_line": "return None",
+      "id": "m14",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 664,
+      "operator": "statement deleted",
+      "original_line": "old = {}",
+      "mutated_line": "pass",
+      "id": "m15",
+      "reward": 0.902439,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_dashed_subcommand_table_kept_verbatim",
+        "tests/test_config_file_option_populating.py::test_file_mapping_replaces_non_mapping_existing_value",
+        "tests/test_config_file_option_populating.py::test_meta_shared_across_nested_config_options",
+        "tests/test_config_file_option_populating.py::test_multiple_files_merged_in_order",
+        "tests/test_config_file_option_populating.py::test_nested_config_reaches_subcommand",
+        "tests/test_config_file_option_populating.py::test_nested_group_tables_reach_leaf",
+        "tests/test_config_file_option_populating.py::test_non_strict_accepts_unknown_keys",
+        "tests/test_config_file_option_populating.py::test_strict_accepts_known_keys"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 739,
+      "operator": "negated `if` condition",
+      "original_line": "if sub is not None:",
+      "mutated_line": "if not (sub is not None):",
+      "id": "m16",
+      "reward": 0.878049,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_non_strict_accepts_unknown_keys",
+        "tests/test_config_file_option_populating.py::test_strict_applies_after_section_selection",
+        "tests/test_config_file_option_populating.py::test_strict_on_subcommand_validates_against_subcommand",
+        "tests/test_config_file_option_populating.py::test_strict_unknown_keys[data0-nmae]",
+        "tests/test_config_file_option_populating.py::test_strict_unknown_keys[data1-dry_rn]",
+        "tests/test_config_file_option_populating.py::test_strict_unknown_keys[data3-sub.m]",
+        "tests/test_config_file_option_populating.py::test_strict_unknown_keys[data4-grp.leaf.w]",
+        "tests/test_config_file_option_populating.py::test_subcommand_key_must_be_mapping[data0-sub]",
+        "tests/test_config_file_option_populating.py::test_subcommand_key_must_be_mapping[data1-sub]",
+        "tests/test_config_file_option_populating.py::test_subcommand_key_must_be_mapping[data2-grp.leaf]"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 900,
+      "operator": "`or` -> `and`",
+      "original_line": "ctx.default_map = _merge_default_maps(ctx.default_map or {}, prepared)",
+      "mutated_line": "ctx.default_map = _merge_default_maps(ctx.default_map and {}, prepared)",
+      "id": "m17",
+      "reward": 0.45122,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_command_line_wins_over_config",
+        "tests/test_config_file_option_populating.py::test_config_is_eager_even_when_declared_after_options",
+        "tests/test_config_file_option_populating.py::test_config_option_not_exposed_and_custom_name",
+        "tests/test_config_file_option_populating.py::test_config_option_on_subcommand",
+        "tests/test_config_file_option_populating.py::test_config_path_from_auto_envvar",
+        "tests/test_config_file_option_populating.py::test_config_value_is_converted_by_param_type",
+        "tests/test_config_file_option_populating.py::test_config_value_used_with_default_map_source",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.json]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.toml]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.txt]"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 642,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return tomllib.load(f)",
+      "mutated_line": "return None",
+      "id": "m18",
+      "reward": 0.963415,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_section_in_toml",
+        "tests/test_config_file_option_populating.py::test_toml_file",
+        "tests/test_config_file_option_populating.py::test_toml_parse_error"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 894,
+      "operator": "statement deleted",
+      "original_line": "data = data.get(key, {})",
+      "mutated_line": "pass",
+      "id": "m19",
+      "reward": 0.939024,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_missing_section_is_empty[data3]",
+        "tests/test_config_file_option_populating.py::test_section_in_toml",
+        "tests/test_config_file_option_populating.py::test_section_selects_dotted_subtable",
+        "tests/test_config_file_option_populating.py::test_section_that_is_not_mapping_is_error",
+        "tests/test_config_file_option_populating.py::test_strict_applies_after_section_selection"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 889,
+      "operator": "`is not` -> `is`",
+      "original_line": "if section is not None:",
+      "mutated_line": "if section is None:",
+      "id": "m20",
+      "reward": 0.243902,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_command_line_wins_over_config",
+        "tests/test_config_file_option_populating.py::test_config_is_eager_even_when_declared_after_options",
+        "tests/test_config_file_option_populating.py::test_config_option_not_exposed_and_custom_name",
+        "tests/test_config_file_option_populating.py::test_config_option_on_subcommand",
+        "tests/test_config_file_option_populating.py::test_config_path_from_auto_envvar",
+        "tests/test_config_file_option_populating.py::test_config_value_is_converted_by_param_type",
+        "tests/test_config_file_option_populating.py::test_config_value_used_with_default_map_source",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.json]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.toml]",
+        "tests/test_config_file_option_populating.py::test_custom_loader_overrides_builtin[c.txt]"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 920,
+      "operator": "`False` -> `True`",
+      "original_line": "kwargs.setdefault(\"type\", Path(dir_okay=False, path_type=str))",
+      "mutated_line": "kwargs.setdefault(\"type\", Path(dir_okay=True, path_type=str))",
+      "id": "m21",
+      "reward": 0.97561,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_directory_is_error",
+        "tests/test_config_file_option_populating.py::test_help_lists_config_option"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 925,
+      "operator": "statement deleted",
+      "original_line": "kwargs[\"default\"] = default",
+      "mutated_line": "pass",
+      "id": "m22",
+      "reward": 0.939024,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_default_file_loaded_when_present",
+        "tests/test_config_file_option_populating.py::test_multiple_default_files_skip_missing_individually",
+        "tests/test_config_file_option_populating.py::test_multiple_required_with_missing_default_file",
+        "tests/test_config_file_option_populating.py::test_required_with_existing_default_file",
+        "tests/test_config_file_option_populating.py::test_required_with_missing_default_file"
+      ]
+    },
+    {
+      "file": "src/click/decorators.py",
+      "line": 867,
+      "operator": "dropped `not`",
+      "original_line": "if not os.path.exists(filename):",
+      "mutated_line": "if os.path.exists(filename):",
+      "id": "m23",
+      "reward": 0.890244,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_config_file_option_populating.py::test_config_path_from_auto_envvar",
+        "tests/test_config_file_option_populating.py::test_default_file_loaded_when_present",
+        "tests/test_config_file_option_populating.py::test_explicit_missing_file_errors_even_with_default",
+        "tests/test_config_file_option_populating.py::test_meta_absent_when_default_missing",
+        "tests/test_config_file_option_populating.py::test_missing_default_file_ignored",
+        "tests/test_config_file_option_populating.py::test_missing_file_error",
+        "tests/test_config_file_option_populating.py::test_multiple_default_files_skip_missing_individually",
+        "tests/test_config_file_option_populating.py::test_multiple_required_with_missing_default_file",
+        "tests/test_config_file_option_populating.py::test_required_with_missing_default_file"
+      ]
+    }
+  ]
+}

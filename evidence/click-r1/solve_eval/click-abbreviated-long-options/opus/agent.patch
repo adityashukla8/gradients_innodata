@@ -1,0 +1,294 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..54ddc8f 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,12 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add the `allow_abbreviated_options` context setting. When enabled, a long
++  option can be given as any unambiguous prefix of its name, such as `--verb`
++  for `--verbose`. A prefix that matches several options is an error. It is
++  disabled by default and inherited by subcommands.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..0532fd4 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -280,6 +280,13 @@ class Context:
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+         specific command.
++    :param allow_abbreviated_options: Allow long options to be given as
++        any unambiguous prefix of their name, such as ``--verb`` for
++        ``--verbose``. If this value is not set, it defaults to the value
++        from the parent context, or ``False``.
++
++    .. versionchanged:: 8.6
++        Added the ``allow_abbreviated_options`` parameter.
+ 
+     .. versionchanged:: 8.2
+         The ``protected_args`` attribute is deprecated and will be removed in
+@@ -336,6 +343,7 @@ class Context:
+     auto_envvar_prefix: str | None
+     color: bool | None
+     show_default: bool | None
++    allow_abbreviated_options: bool
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+@@ -360,6 +368,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        allow_abbreviated_options: bool | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +516,17 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        if allow_abbreviated_options is None:
++            allow_abbreviated_options = (
++                parent.allow_abbreviated_options if parent is not None else False
++            )
++
++        #: Allow long options to be given as any unambiguous prefix of
++        #: their name.
++        #:
++        #: .. versionadded:: 8.6
++        self.allow_abbreviated_options: bool = allow_abbreviated_options
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..6ec1825 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -467,6 +467,49 @@ class _OptionParser:
+ 
+         return value
+ 
++    def _resolve_abbreviation(self, opt: str, norm_opt: str) -> str:
++        """Resolve an abbreviated long option to its full name.
++
++        ``opt`` is the token as typed (without any ``=value``) and
++        ``norm_opt`` the normalized token. Returns the full option name
++        if exactly one option matches, otherwise ``norm_opt`` unchanged
++        so the regular error handling applies. Raises
++        :exc:`BadOptionUsage` if the token is ambiguous.
++        """
++        prefix, name = _split_opt(norm_opt)
++
++        if not prefix or not name:
++            return norm_opt
++
++        if len(prefix) == 1:
++            # Leave short options and short option clusters alone.
++            if len(name) == 1:
++                return norm_opt
++
++            if _normalize_opt(opt[:2], self.ctx) in self._short_opt:
++                return norm_opt
++
++        candidates = [
++            candidate
++            for candidate in self._long_opt
++            if candidate.startswith(norm_opt) and _split_opt(candidate)[0] == prefix
++        ]
++
++        if not candidates:
++            return norm_opt
++
++        if len({id(self._long_opt[candidate]) for candidate in candidates}) > 1:
++            raise BadOptionUsage(
++                opt,
++                _("Option {name!r} is ambiguous ({possibilities}).").format(
++                    name=opt, possibilities=", ".join(sorted(candidates))
++                ),
++                ctx=self.ctx,
++            )
++
++        # All candidates belong to the same option, any of them selects it.
++        return candidates[0]
++
+     def _process_opts(self, arg: str, state: _ParsingState) -> None:
+         explicit_value = None
+         # Long option handling happens in two parts.  The first part is
+@@ -478,6 +521,13 @@ class _OptionParser:
+             long_opt = arg
+         norm_long_opt = _normalize_opt(long_opt, self.ctx)
+ 
++        if (
++            norm_long_opt not in self._long_opt
++            and self.ctx is not None
++            and self.ctx.allow_abbreviated_options
++        ):
++            norm_long_opt = self._resolve_abbreviation(long_opt, norm_long_opt)
++
+         # At this point we will match the (assumed) long option through
+         # the long option matching code.  Note that this allows options
+         # like "-foo" to be matched as long options.
+diff --git a/tests/test_abbrev.py b/tests/test_abbrev.py
+new file mode 100644
+index 0000000..a123195
+--- /dev/null
++++ b/tests/test_abbrev.py
+@@ -0,0 +1,151 @@
++import pytest
++
++import click
++
++ON = {"allow_abbreviated_options": True}
++
++
++def make(settings=ON, extra=()):
++    @click.command(context_settings=settings)
++    @click.option("--verbose", is_flag=True)
++    @click.option("--level", type=int, default=0)
++    @click.option("--color/--no-color", default=None)
++    @click.option("--item", multiple=True)
++    @click.option("-n", "num")
++    @click.option("-a", is_flag=True)
++    @click.option("-b", is_flag=True)
++    @click.option("-c", is_flag=True)
++    @click.option("-abcdef", "abcdef", is_flag=True)
++    @click.option("--number", "number2")
++    def cli(verbose, level, color, item, num, a, b, c, abcdef, number2):
++        click.echo(
++            f"verbose={verbose} level={level} color={color} item={item}"
++            f" num={num} a={a} b={b} c={c} abcdef={abcdef} number2={number2}"
++        )
++
++    for e in extra:
++        cli = e(cli)
++    return cli
++
++
++@pytest.mark.parametrize(
++    ("args", "expect"),
++    [
++        (["--verb"], "verbose=True"),
++        (["--lev", "3"], "level=3"),
++        (["--l=3"], "level=3"),
++        (["--col"], "color=True"),
++        (["--no-c"], "color=False"),
++        (["--it", "x", "--i=y"], "item=('x', 'y')"),
++        (["-abc"], "a=True b=True c=True abcdef=False"),
++        (["-nu"], "num=u"),
++        (["--num", "5"], "number2=5"),
++    ],
++)
++def test_ok(runner, args, expect):
++    r = runner.invoke(make(), args)
++    assert r.exit_code == 0, r.output
++    assert expect in r.output
++
++
++@pytest.mark.parametrize(
++    ("args", "msg"),
++    [
++        (["--verb=1"], "does not take a value"),
++        (["--lev"], "requires an argument"),
++        (["--xyz"], "No such option '--xyz'"),
++        (["-v"], "No such option '-v'"),
++    ],
++)
++def test_errors(runner, args, msg):
++    r = runner.invoke(make(), args)
++    assert r.exit_code == 2
++    assert msg in r.output
++
++
++def test_off(runner):
++    r = runner.invoke(make(settings={}), ["--verb"])
++    assert r.exit_code == 2
++    assert "No such option '--verb'" in r.output
++
++
++def test_help(runner):
++    r = runner.invoke(make(), ["--he"])
++    assert r.exit_code == 0
++    assert "Usage" in r.output
++
++
++def test_ambiguous(runner):
++    @click.command(context_settings=ON)
++    @click.option("--version", is_flag=True)
++    @click.option("--verbose", is_flag=True)
++    def cli(version, verbose):
++        click.echo("ran")
++
++    for tok in ["--ver", "--ver=3"]:
++        r = runner.invoke(cli, [tok])
++        assert r.exit_code == 2
++        assert "Error: Option '--ver' is ambiguous (--verbose, --version)." in (
++            r.output
++        )
++        assert "ran" not in r.output
++    with pytest.raises(click.BadOptionUsage) as e:
++        cli.main(["--ver"], standalone_mode=False)
++    assert e.value.option_name == "--ver"
++
++
++def test_exact_and_same_option(runner):
++    @click.command(context_settings=ON)
++    @click.option("--ver", is_flag=True)
++    @click.option("--verbose", is_flag=True)
++    @click.option("--output", "--output-file", "out")
++    def cli(ver, verbose, out):
++        click.echo(f"{ver} {verbose} {out}")
++
++    assert runner.invoke(cli, ["--ver"]).output == "True False None\n"
++    assert runner.invoke(cli, ["--verb"]).output == "False True None\n"
++    assert runner.invoke(cli, ["--out", "x"]).output == "False False x\n"
++
++
++def test_prefixes_and_normalize(runner):
++    @click.command(
++        context_settings={**ON, "token_normalize_func": lambda s: s.lower()}
++    )
++    @click.option("++verbose", is_flag=True)
++    @click.option("-single", is_flag=True)
++    @click.option("--verbatim", is_flag=True)
++    def cli(verbose, single, verbatim):
++        click.echo(f"{verbose} {single} {verbatim}")
++
++    assert runner.invoke(cli, ["++verb"]).output == "True False False\n"
++    assert runner.invoke(cli, ["-sin"]).output == "False True False\n"
++    assert runner.invoke(cli, ["--VERB"]).output == "False False True\n"
++    assert runner.invoke(cli, ["--sin"]).exit_code == 2
++
++
++def test_group(runner):
++    @click.group(context_settings=ON)
++    @click.option("--debug", is_flag=True)
++    def grp(debug):
++        click.echo(f"debug={debug}")
++
++    @grp.command()
++    @click.option("--verbose", is_flag=True)
++    def status(verbose):
++        click.echo(f"verbose={verbose}")
++
++    @grp.command(context_settings={"allow_abbreviated_options": False})
++    @click.option("--verbose", is_flag=True)
++    def off(verbose):
++        pass
++
++    r = runner.invoke(grp, ["--deb", "status", "--verb"])
++    assert r.output == "debug=True\nverbose=True\n"
++    r = runner.invoke(grp, ["stat"])
++    assert "No such command 'stat'" in r.output
++    r = runner.invoke(grp, ["off", "--verb"])
++    assert "No such option '--verb'" in r.output
++
++
++def test_context_default():
++    assert click.Context(click.Command("cmd")).allow_abbreviated_options is False

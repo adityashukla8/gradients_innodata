@@ -1,0 +1,657 @@
+[
+  {
+    "title": "ByteSize parameter type for human-readable data sizes",
+    "axis": "value-types",
+    "change_type": "new-feature",
+    "primary_module": "src/click/types.py",
+    "other_modules": [
+      "src/click/__init__.py"
+    ],
+    "summary": "Add `click.ByteSize(min=None, max=None, binary_default=False)`, a ParamType that turns strings like `512`, `10K`, `1.5MB`, `2GiB` into an int number of bytes. It checks the result against optional bounds, gives a metavar, reports itself through to_info_dict, and accepts int values unchanged (for defaults and default_map).",
+    "user_story": "Tools that take cache sizes, upload limits or buffer sizes all write their own parsers for `10MB`. Each one handles case, binary vs decimal units and bounds differently, and the error messages are inconsistent.",
+    "public_api": [
+      "click.ByteSize",
+      "ByteSize.min",
+      "ByteSize.max",
+      "ByteSize.binary_default"
+    ],
+    "behaviours": [
+      "Units are case-insensitive. `B`=1; `K`/`KB`=1000; `M`/`MB`=1000**2; `G`/`GB`=1000**3; `T`/`TB`=1000**4; `KiB`=1024; `MiB`=1024**2; `GiB`=1024**3; `TiB`=1024**4. Whitespace between number and unit is allowed: `'10 MB'` -> 10000000.",
+      "With `binary_default=True`, the single-letter and two-letter decimal forms (`K`, `KB`, `M`, `MB`, ...) mean powers of 1024; the explicit `KiB` forms are unchanged. So `'1K'` -> 1024.",
+      "Fractional numbers are allowed and must give an integral number of bytes: `'1.5KB'` -> 1500. `'1.5B'` fails with `\"'1.5B' is not a whole number of bytes.\"`.",
+      "A value that is not `<non-negative number>[unit]` fails with BadParameter message `\"'abc' is not a valid size.\"` (rendered `Invalid value for '--size': 'abc' is not a valid size.`). Negative values like `'-1K'` are rejected the same way.",
+      "When `min`/`max` (ints, bytes, inclusive) are given and the value is out of range, it fails with `\"{value} bytes is not in the range {min}<=x<={max}.\"`. The same text without the missing side is used when only one bound is set, e.g. `x>=1024`.",
+      "An int value passed in, such as a default, is returned unchanged after the bounds check. A bool value is rejected as not a valid size.",
+      "`get_metavar` returns `SIZE`. `to_info_dict()` includes `param_type='ByteSize'`, `name='bytesize'`, `min`, `max` and `binary_default`."
+    ],
+    "interactions": "Must follow the ParamType convert/fail conventions so BadParameter formatting uses the option's error hint. It must also work for envvar and default_map values, which arrive as strings, and for `multiple=True` and `nargs`. Exported from the click namespace.",
+    "difficulty": "medium",
+    "cid": "c00",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "ByteSize",
+        "binary_default"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_bytesize_parameter_type_for.py",
+    "task_id": "click-bytesize-parameter-type-for-human"
+  },
+  {
+    "title": "Command aliases",
+    "axis": "presentation",
+    "change_type": "new-feature",
+    "primary_module": "src/click/core.py",
+    "other_modules": [
+      "src/click/decorators.py",
+      "src/click/shell_completion.py"
+    ],
+    "summary": "Add `aliases: Sequence[str]` to Command. Group.add_command registers each alias so that get_command resolves it. Help lists the command once as `name (alias1, alias2)`. Conflicts are detected, and ctx.info_name and completion behave consistently.",
+    "user_story": "Users want `rm` for `remove` and `ls` for `list`. Today the only option is to register the same command twice, which makes help show duplicates, or to override get_command by hand as the docs suggest.",
+    "public_api": [
+      "Command.aliases",
+      "click.command(aliases=...)",
+      "Group.command(aliases=...)"
+    ],
+    "behaviours": [
+      "`cli rm x` invokes the `remove` command, and `ctx.info_name` in the subcommand is `'rm'`, i.e. what the user typed.",
+      "`list_commands` returns only primary names, so aliases are not duplicated. The Commands section of help shows `remove (rm, del)` in the left column.",
+      "Registering an alias that matches an existing command name or alias in the same group raises ValueError(`\"Alias 'rm' for command 'remove' conflicts with existing command 'rm'.\"`).",
+      "An unknown command's 'Did you mean' suggestions consider aliases as well as names.",
+      "Shell completion of subcommand names returns primary names only, unless the incomplete value matches only an alias. In that case the alias is returned.",
+      "Hidden commands' aliases still resolve but never appear in help or completion. `Command.to_info_dict` includes `aliases` as a list.",
+      "`add_command(cmd, name='other')` registers `other` plus cmd.aliases, and removing or overriding a name does not leave dangling aliases visible in help."
+    ],
+    "interactions": "Touches Group.add_command/get_command/resolve_command, format_commands row rendering and short help, NoSuchCommand possibilities, _complete_visible_commands and to_info_dict.",
+    "difficulty": "medium",
+    "cid": "c05",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "aliases"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_command_aliases.py",
+    "task_id": "click-command-aliases"
+  },
+  {
+    "title": "Config file option populating default_map",
+    "axis": "configuration",
+    "change_type": "new-feature",
+    "primary_module": "src/click/decorators.py",
+    "other_modules": [
+      "src/click/core.py",
+      "src/click/__init__.py"
+    ],
+    "summary": "Add `@click.config_option(*param_decls, default=None, loader=None, section=None, required=False)`. It adds an eager `--config PATH` option that loads a JSON (default) or TOML (.toml, via tomllib) file and merges it into ctx.default_map. Values then come through with ParameterSource.DEFAULT_MAP, and command-line and envvar values still win.",
+    "user_story": "Almost every non-trivial Click app reimplements 'load a config file into default_map' with an eager callback, often getting the merge with existing default_map or subcommand nesting wrong.",
+    "public_api": [
+      "click.config_option"
+    ],
+    "behaviours": [
+      "`cli --config c.json` where c.json is `{\"name\": \"x\"}` -> `name == 'x'` with source DEFAULT_MAP. `--name y` on the command line wins and has source COMMANDLINE.",
+      "Files ending in `.toml` are parsed with tomllib. Every other extension is parsed as JSON. A custom `loader(path) -> dict` overrides both.",
+      "Nested dicts reach subcommands through default_map nesting: `{\"sub\": {\"n\": 1}}` sets the default of `n` in subcommand `sub`.",
+      "Merge with an existing default_map (from context_settings) is a deep merge, and the file's values win on conflict.",
+      "`section='tool.app'` selects a dotted sub-table. A missing section is an empty dict, not an error.",
+      "A missing file gives `Error: Invalid value for '--config': File 'c.json' does not exist.`. A parse error gives `Invalid value for '--config': Could not parse 'c.json': <reason>`. A top-level value that is not a dict gives `... Config must be a mapping.`. All exit 2.",
+      "With `default='app.json'` and no `--config` given, the default file is loaded only if it exists, so a missing default is silently ignored."
+    ],
+    "interactions": "Relies on eager parameter processing order, Context.default_map/lookup_default and nested sub-context default_map handling, ParameterSource, and the Path type's error messages.",
+    "difficulty": "medium",
+    "cid": "c12",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "config_option"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_config_file_option_populating.py",
+    "task_id": "click-config-file-option-populating"
+  },
+  {
+    "title": "Multi-line prompt input",
+    "axis": "io-interaction",
+    "change_type": "new-feature",
+    "primary_module": "src/click/termui.py",
+    "other_modules": [
+      "src/click/core.py"
+    ],
+    "summary": "Add `multiline: bool = False` to `click.prompt` and Option. When it is on, the prompt reads lines until an empty line or EOF, joins them with `\\n`, then runs the usual type conversion, confirmation and default handling on the joined text.",
+    "user_story": "Commit-message-like inputs, descriptions or pasted PEM blocks can't be entered with a single-line prompt, and opening an editor is too heavy for scripts and CI.",
+    "public_api": [
+      "click.prompt(multiline=...)",
+      "Option.multiline",
+      "click.option(multiline=...)"
+    ],
+    "behaviours": [
+      "With input `'line1\\nline2\\n\\n'`, `prompt('Desc', multiline=True)` returns `'line1\\nline2'`. The prompt text, `Desc (end with an empty line): `, is shown once, and continuation lines show no prompt.",
+      "EOF after at least one line ends input normally. EOF before any line raises Abort, the same as a single-line prompt.",
+      "An immediate empty line with a default returns the default. Without a default, the prompt repeats, the same as an empty single-line answer.",
+      "Type conversion applies to the joined text. On a conversion error, the error is shown and the whole multi-line prompt starts again.",
+      "`multiline=True` combined with `hide_input=True` raises TypeError (`\"'multiline' cannot be used with 'hide_input'.\"`), both in prompt and at Option declaration.",
+      "With confirmation_prompt, the repeat is also read in multiline mode and compared as joined text.",
+      "As an Option, `prompt=True, multiline=True` uses this flow, and CliRunner echoes the input lines as it does for normal prompts."
+    ],
+    "interactions": "Builds on prompt's prompt_func/visible_prompt_func loop, Abort-on-EOF handling, confirmation flow, Option.prompt_for_value and CliRunner input echoing.",
+    "difficulty": "medium",
+    "cid": "c14",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "multiline"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_multi_line_prompt_input.py",
+    "task_id": "click-multi-line-prompt-input"
+  },
+  {
+    "title": "CliRunner shell-completion helper",
+    "axis": "developer-tooling",
+    "change_type": "new-feature",
+    "primary_module": "src/click/testing.py",
+    "other_modules": [
+      "src/click/shell_completion.py"
+    ],
+    "summary": "Add `CliRunner.complete(cli, args, incomplete='', prog_name=None, shell=None, env=None)`, which returns the CompletionItem list Click would produce. With `shell` set, it returns a Result whose output is the formatted completion text for that shell, run in isolation like invoke.",
+    "user_story": "Testing custom shell_complete callbacks today means setting COMP_WORDS/COMP_CWORD env vars by hand and parsing shell-specific output. Users want a direct, shell-independent assertion helper.",
+    "public_api": [
+      "CliRunner.complete"
+    ],
+    "behaviours": [
+      "`runner.complete(cli, ['sub'], '--')` returns a list of CompletionItem whose `.value`s match `ShellComplete.get_completions(['sub'], '--')`.",
+      "`args` may be a string, which is split with click's split_arg_string, or a sequence.",
+      "With `shell='bash'`, it returns a Result whose `.output` equals the text the bash completer writes for `instruction='bash_complete'` with the equivalent COMP_WORDS, and whose exit_code is 0.",
+      "An unknown shell name raises ValueError(`\"Unknown shell 'xyz'.\"`), using the registered completion classes so classes added through add_completion_class work.",
+      "Runs inside `self.isolation(env=env)`, so env overrides and runner.env apply (e.g. auto_envvar_prefix defaults), and the default prog_name follows get_default_prog_name.",
+      "Exceptions raised by user shell_complete callbacks propagate from the list form. With the shell form, they are captured in Result.exception the same way catch_exceptions works for invoke.",
+      "The returned completions never invoke command callbacks (resilient parsing)."
+    ],
+    "interactions": "Combines CliRunner.isolation/env handling and Result construction with shell_completion's _resolve_context, get_completion_class and format_completion.",
+    "difficulty": "medium",
+    "cid": "c11",
+    "novelty": {
+      "verdict": "no-new-api",
+      "new_identifiers": [],
+      "already_in_base": {
+        "CliRunner": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/testing.py"
+        ],
+        "complete": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/shell_completion.py"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_clirunner_shell_completion.py",
+    "task_id": "click-clirunner-shell-completion-helper"
+  },
+  {
+    "title": "Accept negative numbers as values",
+    "axis": "behaviour-change",
+    "change_type": "behaviour-change",
+    "primary_module": "src/click/parser.py",
+    "other_modules": [
+      "src/click/core.py"
+    ],
+    "summary": "Add an opt-in context setting `allow_negative_numbers` (default False). When it is on, tokens that look like negative numbers (`-5`, `-1.5`, `-1e3`) are treated as positional arguments or option values instead of unknown short options, unless the command declares an option that looks like a number.",
+    "user_story": "`calc add -3 4` or `--offset -5` fail with 'No such option: -3'. argparse handles this case, and users ask for parity without having to write `--` everywhere.",
+    "public_api": [
+      "Context.allow_negative_numbers",
+      "context_settings={'allow_negative_numbers': True}"
+    ],
+    "behaviours": [
+      "With the setting on, `cmd -3 4` where the command takes `a b` (type int) -> a=-3, b=4. With it off (the default), the existing 'No such option: -3' error is unchanged.",
+      "An option that takes a value consumes a following negative number: `--offset -5` -> -5. This already works; with nargs=2, `--pt -1 -2` -> (-1, -2) when the setting is on.",
+      "Recognised numeric forms: optional `-`, digits with an optional fraction, and an optional exponent (`-5`, `-0.5`, `-.5`, `-1e-3`). `-5x` and `-e` are still parsed as options.",
+      "If the command, or a short option, declares an option whose name looks like a negative number (e.g. `-1`), negative-number handling is disabled for that parser and the declared option wins.",
+      "The setting is inherited by child contexts like other context settings and can be overridden per subcommand. With `chain=True` groups, a negative number after a subcommand is passed to that subcommand.",
+      "`--` still works as before, and a negative number after `--` is always an argument."
+    ],
+    "interactions": "Requires changes to _OptionParser._process_args_for_options and _get_value_from_state, inheritance in Context.__init__ alongside allow_interspersed_args, and how Group.parse_args passes the remaining args.",
+    "difficulty": "medium",
+    "cid": "c08",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "allow_negative_numbers"
+      ],
+      "already_in_base": {
+        "context_settings": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_accept_negative_numbers_as.py",
+    "task_id": "click-accept-negative-numbers-as-values"
+  },
+  {
+    "title": "Defaults derived from another parameter (default_from)",
+    "axis": "cross-constraints",
+    "change_type": "new-feature",
+    "primary_module": "src/click/core.py",
+    "other_modules": [],
+    "summary": "Add `default_from: str | None` to Parameter. When no value is given for the parameter from the command line, envvar or default_map, it takes the processed value of the named parameter. The source is reported as ParameterSource.DEFAULT, and processing order follows the dependency.",
+    "user_story": "`--output` should default to `--input`, and `--display-name` to `--username`. Callables passed to `default` cannot see other parameters, so authors patch values in the callback and lose type conversion and help output.",
+    "public_api": [
+      "Parameter.default_from",
+      "click.option(default_from=...)",
+      "click.argument(default_from=...)"
+    ],
+    "behaviours": [
+      "`--src a.txt` with `--dst` declared `default_from='src'` and not given -> `dst == 'a.txt'`, and `ctx.get_parameter_source('dst') is ParameterSource.DEFAULT`.",
+      "The copied value passes through the dependent parameter's own type conversion and callback, for example a str copied into an int-typed parameter is converted.",
+      "Command line, envvar and default_map values for the dependent parameter take precedence over default_from. An explicit `default=` together with `default_from` raises TypeError at declaration time.",
+      "Processing order: the source parameter is always processed before the dependent one, even if it is declared later and neither is eager.",
+      "A cycle (a from b, b from a) or a name that is not on the command raises TypeError naming the parameter when the context is made.",
+      "If the source parameter's value is None/unset, the dependent parameter is treated as missing: if it is required this raises MissingParameter as usual, otherwise it is None.",
+      "Help: `show_default=True` renders `[default: (same as --src)]`."
+    ],
+    "interactions": "Needs changes to iter_params_for_processing ordering, the consume_value/get_default fallback chain, ParameterSource bookkeeping, show_default help rendering and required-parameter checks.",
+    "difficulty": "hard",
+    "cid": "c03",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "default_from"
+      ],
+      "already_in_base": {
+        "argument": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/decorators.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/exceptions.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_defaults_derived_from_another.py",
+    "task_id": "click-defaults-derived-from-another"
+  },
+  {
+    "title": "Registry for mapping Python types to ParamTypes",
+    "axis": "extension-hooks",
+    "change_type": "new-feature",
+    "primary_module": "src/click/types.py",
+    "other_modules": [
+      "src/click/core.py",
+      "src/click/__init__.py"
+    ],
+    "summary": "Add `click.register_type(py_type, param_type_or_factory)` and `click.unregister_type(py_type)`. Then `type=Decimal` or `default=Decimal('1')` resolves to the registered ParamType through convert_type, with lookup by MRO and correct behaviour for tuple defaults.",
+    "user_story": "Projects pass `type=pathlib.Path`, `type=Decimal` or their own enums and get the confusing FuncParamType or STRING fallback. They want to register a proper ParamType once and use the plain Python type everywhere.",
+    "public_api": [
+      "click.register_type",
+      "click.unregister_type"
+    ],
+    "behaviours": [
+      "After `register_type(Decimal, MyDecimalType())`, `click.option('--x', type=Decimal)` has `param.type` equal to that instance.",
+      "A callable factory with no ParamType (e.g. a class) is called with no arguments once per convert_type call, so each parameter gets a fresh instance.",
+      "Lookup walks the MRO, so registering for a base class covers subclasses. An exact registration takes priority over a base class registration.",
+      "Inferring the type from a default works: `default=Decimal('1')` with no type gives the registered type. A tuple default `(Decimal('1'), 2)` gives Tuple([registered, INT]).",
+      "Registering a builtin handled by Click (str, int, float, bool) raises ValueError(`\"Cannot override built-in type mapping for 'int'.\"`). Registering something that is not a class raises TypeError.",
+      "`unregister_type` on an unregistered type raises KeyError. After unregistering, behaviour returns to the previous fallback (FuncParamType for explicit types).",
+      "Registering an already registered type replaces the old entry."
+    ],
+    "interactions": "Changes convert_type/_guess_type, which Parameter.__init__ uses for both type and default inference, Tuple construction and FuncParamType fallback, while keeping the uninstantiated-ParamType assertion.",
+    "difficulty": "medium",
+    "cid": "c07",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "register_type",
+        "unregister_type"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_registry_for_mapping_python.py",
+    "task_id": "click-registry-for-mapping-python-types-to"
+  },
+  {
+    "title": "Table rendering helper",
+    "axis": "presentation",
+    "change_type": "new-feature",
+    "primary_module": "src/click/formatting.py",
+    "other_modules": [
+      "src/click/termui.py",
+      "src/click/__init__.py"
+    ],
+    "summary": "Add `click.format_table(rows, headers=None, align=None, sep='  ', max_width=None)`, which returns an aligned plain-text table string, and `click.echo_table(...)`, which echoes it. Column widths use visible width, so ANSI styles and wide characters are handled, and overflowing cells are truncated with an ellipsis.",
+    "user_story": "Many CLIs list resources. Click users either pull in tabulate/rich or hand-roll ljust code that breaks once cells contain colour codes from click.style.",
+    "public_api": [
+      "click.format_table",
+      "click.echo_table"
+    ],
+    "behaviours": [
+      "`format_table([('a','1'),('bbb','22')])` -> `'a    1\\nbbb  22'`. Each column is padded to its widest cell with `sep` between columns, there is no trailing whitespace on any line, and there is no final newline.",
+      "With `headers=('Name','N')`, a header row is printed, then a rule row of `-` repeated to each column width, joined by sep.",
+      "`align` is a sequence of `'<'`, `'>'` or `'^'`, one per column. The default is left. `'>'` right-aligns the numbers. An align sequence whose length does not match the column count raises ValueError.",
+      "Widths are measured with term_len, so a cell `click.style('ok', fg='green')` counts as width 2 and keeps its escape codes in the output.",
+      "Rows with different lengths raise ValueError(`\"Row {i} has {n} cells, expected {m}.\"`), where i is 0-based. Non-str cells are converted with str(); None becomes an empty string.",
+      "With `max_width`, if the total width is larger, the last column is truncated so each line fits, and truncated cells end with `...`. If even the last column cannot keep 3 characters, a ValueError is raised.",
+      "`echo_table` passes `file`, `err` and `color` through to echo, so colour codes are stripped when the output is not a tty."
+    ],
+    "interactions": "Reuses term_len/strip_ansi from _compat, measure_table/iter_rows in formatting, and echo's colour stripping.",
+    "difficulty": "medium",
+    "cid": "c04",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "echo_table",
+        "format_table"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_table_rendering_helper.py",
+    "task_id": "click-table-rendering-helper"
+  },
+  {
+    "title": "Show-params debugging option",
+    "axis": "developer-tooling",
+    "change_type": "new-feature",
+    "primary_module": "src/click/decorators.py",
+    "other_modules": [
+      "src/click/core.py",
+      "src/click/__init__.py"
+    ],
+    "summary": "Add `@click.show_params_option(*param_decls, hide_values_for=())`, which adds a `--show-params` flag. When it is passed, the command parses and resolves every other parameter, prints a table of name, value and source (COMMANDLINE/ENVIRONMENT/DEFAULT_MAP/DEFAULT/PROMPT), and exits 0 without running the callback.",
+    "user_story": "When config comes from flags, env vars and default_map, users can't tell why a value is what it is. Maintainers want a standard `--show-params` to debug precedence without adding print statements.",
+    "public_api": [
+      "click.show_params_option"
+    ],
+    "behaviours": [
+      "`cli --name x --show-params` prints one line per parameter in declaration order, formatted `{name}={value!r} ({SOURCE})`, e.g. `name='x' (COMMANDLINE)`, then exits with code 0. The callback is not invoked.",
+      "The show-params option itself, help options and other eager options that exit are not listed.",
+      "Parameters named in `hide_values_for`, and options with `hide_input=True`, are shown as `name=*** (SOURCE)`.",
+      "The option is not eager: all other parameters are fully processed first, so conversion errors and missing required parameters still produce the normal usage errors before anything is printed.",
+      "Prompting parameters are not prompted. If they have no other value they show as `name=<unset> (NONE)`, i.e. the prompt is skipped while this option is active.",
+      "On a Group, `cli --show-params sub` prints the group's parameters and exits without resolving the subcommand. The default decl is `--show-params` and custom decls are allowed."
+    ],
+    "interactions": "Needs deferred action after the processing loop (not an eager callback), ParameterSource lookup, suppressing prompt_for_value, and Group invocation flow.",
+    "difficulty": "hard",
+    "cid": "c10",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "show_params_option"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_show_params_debugging_option.py",
+    "task_id": "click-show-params-debugging-option"
+  },
+  {
+    "title": "Command-level validators",
+    "axis": "extension-hooks",
+    "change_type": "new-feature",
+    "primary_module": "src/click/core.py",
+    "other_modules": [
+      "src/click/decorators.py",
+      "src/click/__init__.py"
+    ],
+    "summary": "Add a `validators` list to Command and a `@click.validate` decorator. Each validator is called as `fn(ctx, params: dict)` after all parameters are processed and before the callback. It can raise BadParameter/UsageError, which is formatted as a normal usage error, or return a new dict that replaces the params.",
+    "user_story": "Rules that span several parameters, such as 'start must be before end', currently live inside the callback. There they run after side effects like resource setup, cannot be shared between commands, and produce errors without a usage line.",
+    "public_api": [
+      "Command.validators",
+      "click.validate",
+      "click.command(validators=...)"
+    ],
+    "behaviours": [
+      "`@click.validate(fn)` placed above or below `@click.command` adds fn to the command's validators. Several decorators run in source order, top to bottom, which is the order the user reads them.",
+      "A validator gets the context and a dict copy of ctx.params. If it returns a dict, that dict replaces ctx.params for later validators and for the callback. If it returns None, the params are unchanged.",
+      "A validator raising `click.BadParameter('x', param_hint='--end')` gives exit code 2, a usage line, and `Error: Invalid value for '--end': x`.",
+      "Validators run in Command.make_context/parse_args after params are processed, so `cmd.make_context(...)` alone raises the error without invoking the callback.",
+      "With `--help` or another eager exiting option, validators do not run. With `resilient_parsing=True`, as during shell completion, validators are skipped.",
+      "On a Group, validators run before the group callback and before subcommand context creation. The subcommand's validators run when its context is made.",
+      "A non-callable in `validators` raises TypeError at command construction."
+    ],
+    "interactions": "Integrates with parse_args ordering, resilient_parsing, augment_usage_errors context, decorator stacking via __click_params__-style attribute collection, and Group invocation flow.",
+    "difficulty": "medium",
+    "cid": "c06",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "validate",
+        "validators"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_command_level_validators.py",
+    "task_id": "click-command-level-validators"
+  },
+  {
+    "title": "Deprecated environment variable fallbacks",
+    "axis": "configuration",
+    "change_type": "new-feature",
+    "primary_module": "src/click/core.py",
+    "other_modules": [],
+    "summary": "Add `deprecated_envvar: str | Sequence[str] | None` to Parameter. These old variable names are read only when none of the current envvar names (explicit or auto-prefixed) is set. When one is used, a deprecation message is written to stderr and the source is ENVIRONMENT.",
+    "user_story": "Projects that rename `MYAPP_TOKEN_FILE` to `MYAPP_AUTH_FILE` need a migration period where the old name still works and tells users what to change, without custom callbacks.",
+    "public_api": [
+      "Parameter.deprecated_envvar",
+      "click.option(deprecated_envvar=...)"
+    ],
+    "behaviours": [
+      "If only the old variable is set, the value is used, ParameterSource is ENVIRONMENT, and stderr gets `DeprecationWarning: The environment variable 'OLD' is deprecated, use 'NEW' instead.`. With several current names, they are listed joined by `, `; with an auto prefix, the auto name is used.",
+      "If the new (explicit or auto_envvar_prefix) variable is set, it wins and the old one is ignored silently, even if both are set.",
+      "With several deprecated names, the first one set in declaration order is used. An empty-string value counts as unset, like current envvars.",
+      "A command-line value takes precedence, and the deprecated variable is not read and no warning is emitted.",
+      "The warning appears at most once per parameter per invocation, including when the value comes through multiple=True splitting.",
+      "Help with `show_envvar=True` lists only current names. Declaring deprecated_envvar on a parameter without any current envvar and outside an auto prefix raises TypeError at declaration time.",
+      "`to_info_dict` includes `deprecated_envvar` as a list."
+    ],
+    "interactions": "Touches resolve_envvar_value/value_from_envvar for Option (auto prefix) and Argument, split_envvar_value, ParameterSource tracking, the deprecation message channel used by deprecated options, and help/info dict.",
+    "difficulty": "medium",
+    "cid": "c13",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "deprecated_envvar"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_deprecated_environment_variable.py",
+    "task_id": "click-deprecated-environment-variable"
+  },
+  {
+    "title": "Report all missing required parameters at once",
+    "axis": "behaviour-change",
+    "change_type": "behaviour-change",
+    "primary_module": "src/click/core.py",
+    "other_modules": [
+      "src/click/exceptions.py"
+    ],
+    "summary": "Add a context setting `report_all_missing` (default False). When it is on, Click collects every missing required parameter during processing and raises one MissingParameter. It lists them all in declaration order, instead of failing on the first one.",
+    "user_story": "Users with commands that have several required options fix them one rerun at a time. They want one error that lists everything missing, like many other CLI frameworks show.",
+    "public_api": [
+      "Context.report_all_missing",
+      "MissingParameter.params"
+    ],
+    "behaviours": [
+      "With the setting off, behaviour is unchanged: the first missing parameter raises and `exc.params == [that param]`.",
+      "With it on and `--a`, `--b` both required and missing, the message is `Error: Missing options: '--a', '--b'.` and the exit code is 2.",
+      "Mixed kinds use `Missing parameters: ...`. Only arguments use `Missing arguments: 'SRC', 'DST'.`. A single missing parameter keeps the existing single-param message exactly.",
+      "Parameters are listed in declaration order, regardless of processing order (eager first).",
+      "Other errors (BadParameter from a conversion) raised before all parameters are processed take priority: the first such error is raised right away and missing parameters found so far are discarded.",
+      "Prompting options are prompted as usual and do not count as missing. A parameter whose callback raises MissingParameter itself is included in the list.",
+      "`MissingParameter.params` is a new list attribute. `exc.param` is the first entry."
+    ],
+    "interactions": "Touches Command.parse_args processing loop, Parameter.handle_parse_result/process_value, MissingParameter.format_message pluralisation (ngettext), and get_error_hint per param.",
+    "difficulty": "medium",
+    "cid": "c09",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "report_all_missing"
+      ],
+      "already_in_base": {
+        "MissingParameter": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/exceptions.py"
+        ],
+        "params": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/decorators.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/shell_completion.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_report_all_missing_required.py",
+    "task_id": "click-report-all-missing-required"
+  },
+  {
+    "title": "Prompting for multiple-value options",
+    "axis": "io-interaction",
+    "change_type": "new-feature",
+    "primary_module": "src/click/core.py",
+    "other_modules": [
+      "src/click/termui.py"
+    ],
+    "summary": "Give a `multiple=True` option with `prompt` set a deliberate repeated-prompt behaviour. The user is asked for one value per line, numbered, until they enter an empty line. Each value is converted separately, and the result is a tuple that respects `required`.",
+    "user_story": "Today a prompting `multiple=True` option asks once and treats the answer as a single string, which breaks for lists of hosts or tags. Users want an interactive way to enter several values.",
+    "public_api": [
+      "Option.prompt (with multiple=True)"
+    ],
+    "behaviours": [
+      "`--host` with `multiple=True, prompt='Host'` and input `'a\\nb\\n\\n'` -> `('a', 'b')`. The prompts shown are `Host [1]: `, `Host [2]: `, `Host [3]: `.",
+      "An empty line on the first prompt returns the default tuple if a default exists, `()` if the option is not required, and repeats the first prompt with `Error: At least one value is required.` if it is required.",
+      "Each value is converted by the option's type. An invalid value shows the usual conversion error and re-asks the same numbered prompt without dropping earlier values.",
+      "With nargs=2 (tuple per entry), each prompt line is split with split_arg_string. A wrong item count gives `Error: Expected 2 values, got 1.` and re-asks.",
+      "If the option was given on the command line, from an envvar or from default_map, no prompting happens, as before. ParameterSource is PROMPT when values were prompted.",
+      "With `hide_input=True` or `confirmation_prompt` together with multiple, a TypeError is raised at declaration time.",
+      "EOF during prompting raises Abort (exit code 1, `Aborted!`)."
+    ],
+    "interactions": "Changes Option.prompt_for_value and the multiple/nargs value shaping in process_value/type_cast_value, the required check, ParameterSource.PROMPT, and termui.prompt's error/retry loop.",
+    "difficulty": "hard",
+    "cid": "c15",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "with"
+      ],
+      "already_in_base": {
+        "multiple": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_prompting_for_multiple_value.py",
+    "task_id": "click-prompting-for-multiple-value-options"
+  },
+  {
+    "title": "Delimited list parameter type",
+    "axis": "value-types",
+    "change_type": "new-feature",
+    "primary_module": "src/click/types.py",
+    "other_modules": [
+      "src/click/core.py",
+      "src/click/__init__.py"
+    ],
+    "summary": "Add `click.Delimited(item_type=STRING, separator=',', min_items=None, max_items=None, unique=False)`. A single token such as `a,b,c` becomes a tuple of items, each converted by item_type. The errors name the position of the bad item, and the type works with multiple=True and envvars.",
+    "user_story": "Users keep asking for `--tags a,b,c` instead of repeating `--tag` three times. Today every app splits strings in a callback and loses Click's per-item validation and error messages.",
+    "public_api": [
+      "click.Delimited",
+      "Delimited.item_type",
+      "Delimited.separator",
+      "Delimited.min_items",
+      "Delimited.max_items",
+      "Delimited.unique"
+    ],
+    "behaviours": [
+      "`--ports 80,443` with `Delimited(int)` -> `(80, 443)`. Whitespace around each item is stripped, and empty items from a trailing or doubled separator are dropped: `'a,,b,'` -> `('a', 'b')`.",
+      "If an item fails conversion, the message is `\"Item {n} ({item!r}): {inner message}\"`, where n is 1-based, e.g. `Invalid value for '--ports': Item 2 ('x'): 'x' is not a valid integer.`.",
+      "When `min_items`/`max_items` are violated the message is `\"Expected at least {min_items} items, got {n}.\"` or `\"Expected at most {max_items} items, got {n}.\"`.",
+      "With `unique=True`, a duplicate converted value fails with `\"Duplicate item {item!r}.\"` (the converted value's repr). Without it, duplicates are kept in order.",
+      "A list or tuple value, for example a Python default, has each element converted by item_type without splitting. A value that is already a converted tuple stays the same.",
+      "With `multiple=True`, each occurrence becomes its own tuple: `--t a,b --t c` -> `(('a','b'),('c',))`.",
+      "`split_envvar_value` returns the whole string as one value, so an envvar `PORTS='80,443'` is split by the separator and not by whitespace. `get_metavar` returns `{ITEM_METAVAR}[,{ITEM_METAVAR}...]` using the separator, e.g. `INTEGER[,INTEGER...]`."
+    ],
+    "interactions": "Wraps another ParamType and passes param/ctx to it. The envvar splitting rules, multiple/nargs value shaping and help metavar rendering all need checking. to_info_dict nests the item type's info dict.",
+    "difficulty": "medium",
+    "cid": "c01",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "Delimited",
+        "item_type",
+        "max_items",
+        "min_items",
+        "separator",
+        "unique"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_delimited_list_parameter_type.py",
+    "task_id": "click-delimited-list-parameter-type"
+  },
+  {
+    "title": "Mutually exclusive options",
+    "axis": "cross-constraints",
+    "change_type": "new-feature",
+    "primary_module": "src/click/core.py",
+    "other_modules": [
+      "src/click/exceptions.py"
+    ],
+    "summary": "Add an `exclusive_with` argument to Option (a sequence of other parameter names). If an option and any option it is exclusive with are both explicitly given, the command fails with a UsageError. Values from defaults and default_map never conflict. The help text shows the constraint.",
+    "user_story": "`--json` and `--csv`, or `--all` and `--id`, cannot be used together. Authors write this check by hand in every callback, and the check usually breaks when a default fills one of the values.",
+    "public_api": [
+      "Option.exclusive_with",
+      "click.option(exclusive_with=...)"
+    ],
+    "behaviours": [
+      "`exclusive_with` takes parameter names (Python identifiers). The relation is symmetric: declaring it on one side is enough for either option to conflict with the other.",
+      "Both options given on the command line -> UsageError `\"Option '--json' cannot be used together with '--csv'.\"`, exit code 2. The first option named is the one that appears earlier in the command line.",
+      "Only the sources COMMANDLINE, ENVIRONMENT and PROMPT count as explicitly given. A value from DEFAULT or DEFAULT_MAP never triggers the error.",
+      "A flag option given explicitly with its default value still counts as given, because conflicts are decided by ParameterSource and not by value.",
+      "If `exclusive_with` names a parameter that does not exist on the command, a TypeError naming the unknown parameter is raised when the context is made (at parse time).",
+      "The check runs after all parameters are processed and before the callback. It does not run when an eager option like `--help` exits early.",
+      "When the option has help text, the help record's extra section shows `exclusive with --csv`, alongside default/env var as `[...; exclusive with --csv]`."
+    ],
+    "interactions": "Uses Context.get_parameter_source, Command.parse_args processing order, Parameter.get_error_hint for spelling the options, Option.get_help_extra for help rendering, and the eager-parameter short-circuit.",
+    "difficulty": "medium",
+    "cid": "c02",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "exclusive_with"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_mutually_exclusive_options.py",
+    "task_id": "click-mutually-exclusive-options"
+  }
+]

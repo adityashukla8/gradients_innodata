@@ -1,0 +1,109 @@
+{
+  "task_id": "click-abbreviated-long-options",
+  "candidate": {
+    "title": "Abbreviated long options",
+    "axis": "behaviour-change",
+    "change_type": "behaviour-change",
+    "primary_module": "src/click/parser.py",
+    "other_modules": [
+      "src/click/core.py"
+    ],
+    "summary": "New context setting allow_abbreviated_options (default False). When True, a long option may be given by any unambiguous prefix (e.g. --verb for --verbose), like argparse's allow_abbrev.",
+    "user_story": "Users migrating from argparse expect `--verb` to work; maintainers want it opt-in to keep backward compatibility.",
+    "public_api": [
+      "Context(allow_abbreviated_options=False)",
+      "Context.allow_abbreviated_options"
+    ],
+    "behaviours": [
+      "Default: --verb with only --verbose defined fails with NoSuchOption as before",
+      "Enabled: --verb resolves to --verbose; --verb=3 also works for value options",
+      "An exact match always wins over prefix matches (--ver resolves to --ver when both --ver and --verbose exist)",
+      "An ambiguous prefix fails with exit 2 and \"Error: Option '--ver' is ambiguous (--verbose, --version).\" with candidates sorted",
+      "Prefix matching applies after token_normalize_func normalization and only to long options (two-character prefixes like -- or long opts starting with a single prefix char of length > 2)",
+      "Setting is inherited by sub-contexts like other context settings; subcommand names are not abbreviated",
+      "Short option clusters (-abc) are unaffected"
+    ],
+    "interactions": "Requires _OptionParser._match_long_opt, _normalize_opt, NoSuchOption/BadOptionUsage errors and Context setting inheritance.",
+    "difficulty": "medium",
+    "cid": "c08",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "allow_abbreviated_options"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "test_file": "tests/test_abbreviated_long_options.py",
+    "task_id": "click-abbreviated-long-options"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 36,
+        "pass_to_pass": 2436,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\ntests/test_abbreviated_long_options.py::test_disabled_prefix_is_no_such_option[settings0]\ntests/test_abbreviated_long_options.py::test_disabled_raises_no_such_option_standalone_off"
+      ]
+    }
+  ],
+  "implement_summary": "I added the `allow_abbreviated_options` context setting. With it on, a long option can be given by any unambiguous prefix of its name, so `--verb` works for `--verbose`. It's off by default. The full test suite passes (2472 passed, 24 skipped, 1 xfailed). With the source changes stashed, 36 of the 38 new tests fail. The 2 that still pass check the old default behaviour, so that's expected. I then restored the changes and dropped my stash entry.\n\n## Public interface\n- `Context(..., allow_abbreviated_options: bool | None = None)`: `None` means use the parent context's value, or `False` if there is no parent. You can also set it per command with `context_settings={\"allow_abbreviated_options\": True}`.\n- `Context.allow_abbreviated_options: bool` (marked `versionadded:: 8.6`).\n- The work is done in `src/click/parser.py`: `_match_long_opt` calls a new private helper, `_resolve_abbreviated_opt`, only when there is no exact match and the setting is on.\n- There's a changelog entry under a new `## Unreleased` heading in `CHANGES.md`.\n\n## Behaviour rules\n1. **Default (off):** `--verb` fails with `NoSuchOption` (\"No such option '--verb'\"), exit code 2, exactly as before.\n2. **On:** any unambiguous prefix resolves to the full option. This includes `--v`, `--lev 3`, `--lev=3`, options that take several values, `--no-c` for `--color/--no-color`, and `--he` for `--help`. Errors after a prefix match work as usual (\"does not take a value\", \"requires an argument\").\n3. **Exact match wins:** if both `--ver` and `--verbose` exist, `--ver` means `--ver`.\n4. **Ambiguous prefix:** raises `BadOptionUsage`, so the exit code is 2. The candidates are sorted, and `option_name` is the token as typed. It's still an error when `ignore_unknown_options` is on, because that setting only swallows `NoSuchOption`. Several names that belong to the same option (e.g. `--output`/`--output-file`) don't count as ambiguous.\n5. **What can be abbreviated:**\n   - Matching happens after `token_normalize_func`, so `--VERB` works with a lowercasing normalizer.\n   - A token only matches long options with exactly the same prefix: `--verb` won't match `-verbose`, and custom prefixes like `++verb` work.\n   - A single-dash token needs at least 2 name characters, so `-v` is never treated as an abbreviation.\n   - A prefix that matches nothing still gives `NoSuchOption`.\n6. **Short options are unaffected:** for a single-dash token, if the first character after the dash is a defined short option, the token is handled as a short-option cluster rather than an abbreviation. So `-abc` still means `-a -b -c` even when `-abcdef` exists, and `-nu` still means `-n u`.\n7. **Inheritance:** sub-contexts inherit the setting, and a subcommand can turn it off with `False`. Group options can be abbreviated (`--deb sub`), but subcommand names can't (`stat` gives \"No such command 'stat'\").\n\n## Decisions I made where the spec was unclear\n- **Single-dash tokens:** the spec allowed abbreviating single-dash long options but also required `-abc` clusters to be unaffected, and these can collide. I resolved it as rule 6: a cluster wins whenever its first character is a defined short option.\n- **Names in later errors:** messages that follow a prefix match, like \"requires an argument\", show the full option name rather than the abbreviation the user typed.\n\n## Exact strings the tests assert\n- `Error: Option '--ver' is ambiguous (--verbose, --version).`\n- `Error: Option '--v' is ambiguous (--verbose, --version).`\n- `Error: Option '--ver' is ambiguous (--verbose, --version-name).`, and the same text without `Error: ` from `BadOptionUsage.format_message()`\n\nOther assertions match on fragments of existing Click messages: \"No such option '\u2026'\", \"No such command 'stat'\", \"does not take a value\" and \"requires an argument\".\n\nThe new tests are in `tests/test_abbreviated_long_options.py` (38 test cases from 27 functions, grouped by rule).",
+  "mutation_initial": {
+    "total": 24,
+    "killed": 22,
+    "score": 0.917
+  },
+  "mutation": {
+    "total": 24,
+    "killed": 22,
+    "score": 0.917
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 8,
+        "leak": false,
+        "typos": 0,
+        "realism": 5
+      }
+    ],
+    "realism": {
+      "score": 5,
+      "comment": "This mirrors argparse's allow_abbrev, which Click users have asked for in the past. Making it an opt-in context setting that is inherited by sub-contexts fits how Click's existing settings work (ignore_unknown_options, token_normalize_func)."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 36,
+    "pass_to_pass": 2436,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_abbreviated_long_options.py"
+  ],
+  "new_test_files": [
+    "tests/test_abbreviated_long_options.py"
+  ],
+  "seconds": 324
+}

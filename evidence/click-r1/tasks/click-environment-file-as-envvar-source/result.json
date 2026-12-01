@@ -1,0 +1,121 @@
+{
+  "task_id": "click-environment-file-as-envvar-source",
+  "candidate": {
+    "title": "Environment file as envvar source",
+    "axis": "configuration",
+    "change_type": "new-feature",
+    "primary_module": "src/click/core.py",
+    "other_modules": [
+      "src/click/utils.py"
+    ],
+    "summary": "New context setting env_file: a path to a dotenv-style KEY=VALUE file. Option envvar lookups (explicit and auto_envvar_prefix) consult real os.environ first and fall back to values from the file.",
+    "user_story": "Developers keep per-project settings in .env files and want CLI options to pick them up without a third-party dotenv dependency.",
+    "public_api": [
+      "Context(env_file=None)",
+      "Context.env_file",
+      "click.utils.parse_env_file"
+    ],
+    "behaviours": [
+      "parse_env_file parses 'KEY=value' lines, ignores blank lines and '#' comments, strips an optional 'export ' prefix and surrounding single or double quotes from values",
+      "A real environment variable takes precedence over the file; the file value is used only when the variable is absent",
+      "get_parameter_source reports ParameterSource.ENVIRONMENT for values taken from the file",
+      "A missing file is ignored silently; a malformed line (no '=') raises UsageError \"Invalid line <n> in environment file '<path>'.\"",
+      "env_file is inherited by sub-contexts and read at most once per root context",
+      "Command-line values still override file values, and file values override default_map and defaults",
+      "Multi-value options split file values with split_envvar_value like real env vars"
+    ],
+    "interactions": "Affects Parameter.resolve_envvar_value/Option.resolve_envvar_value, auto_envvar_prefix naming, ParameterSource precedence and context setting inheritance.",
+    "difficulty": "hard",
+    "cid": "c13",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "env_file",
+        "parse_env_file"
+      ],
+      "already_in_base": {
+        "utils": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/__init__.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_termui_impl.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/decorators.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/exceptions.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/shell_completion.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/termui.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/utils.py"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "test_file": "tests/test_environment_file_as_envvar.py",
+    "task_id": "click-environment-file-as-envvar-source"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 34,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    }
+  ],
+  "implement_summary": "I've added an `env_file` context setting. When an option or argument looks up its environment variable, the real environment is checked first and the file is the fallback. The full suite passes (2468 passed, 24 skipped, 1 xfailed), including the 34 new tests. With the source changes stashed, all 34 new tests failed. I then restored the changes and dropped the stash entry. The diff touches only `src/click/core.py`, `src/click/utils.py`, `CHANGES.md` (new \"Unreleased\" entry) and the new test file. There's no type checker in `.venv`, so the code hasn't been type-checked.\n\n## Public interface\n- **`click.Context(..., env_file: str | os.PathLike[str] | None = None)`**: a new last keyword argument. You can pass it through `context_settings`, `main(...)` or `CliRunner.invoke(...)`.\n- **`Context.env_file`**: the attribute holding that path. It defaults to `None`, or to the parent's value if not set.\n- **`click.utils.parse_env_file(path: str | os.PathLike[str]) -> dict[str, str]`**\n\n## Behaviour rules\n1. **Parsing (`parse_env_file`):**\n   - Each line is stripped of surrounding whitespace, and blank lines and lines starting with `#` are skipped.\n   - An optional `export ` prefix is removed.\n   - The line is split at the first `=`, so values can contain `=`. Whitespace around the key and value is stripped.\n   - One pair of matching single or double quotes around a value is removed.\n   - There is no escape handling, variable expansion or inline-comment stripping.\n   - If a key appears twice, the last value wins. The file is read as UTF-8.\n2. **Missing file:** `parse_env_file` returns `{}`, so the context silently ignores it. Other read errors (for example, permission denied) are not caught.\n3. **Malformed line:** a line with no `=` or an empty key (such as `=value`) raises `UsageError`. When this happens during a command, the error is tied to the context, so the user sees the usage text and exit code 2.\n4. **Precedence:** a real environment variable wins whenever it is present, even if it's set to an empty string. The file is used only when the variable is absent. This applies to explicit `envvar` names (single or a list) and to names built from `auto_envvar_prefix`.\n5. **Empty file values:** a value like `KEY=` counts as unset, the same as an empty real variable.\n6. **Source reporting:** `get_parameter_source` reports values from the file as `ParameterSource.ENVIRONMENT`. The overall order is unchanged: command line, then environment (real or file), then `default_map`, then the default.\n7. **Inheritance and caching:** sub-contexts inherit `env_file`. The file is read lazily, the first time a lookup needs it. Sub-contexts that inherited the same path share that result, so the file is read at most once per root context. A sub-context that sets its own `env_file` reads that file instead.\n8. **Multi-value options:** `multiple`/`nargs` options split file values with `split_envvar_value`, just like real env vars. Flags parse file values the same way too.\n\n## Exact user-visible string the tests assert\n`Invalid line {n} in environment file '{path}'.`\n\n- `{n}` is the 1-based line number.\n- `{path}` is the path as given, wrapped in single quotes.\n\nThrough a command, this appears as `Error: Invalid line 2 in environment file '<path>'.`",
+  "mutation_initial": {
+    "total": 24,
+    "killed": 20,
+    "score": 0.833
+  },
+  "mutation": {
+    "total": 24,
+    "killed": 20,
+    "score": 0.833
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 0,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "A dotenv fallback for envvar lookups is a plausible and commonly requested CLI feature. It fits Click's context_settings model, though upstream maintainers have historically leaned towards leaving this to third-party packages."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 34,
+    "pass_to_pass": 2434,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_environment_file_as_envvar.py"
+  ],
+  "new_test_files": [
+    "tests/test_environment_file_as_envvar.py"
+  ],
+  "seconds": 325
+}

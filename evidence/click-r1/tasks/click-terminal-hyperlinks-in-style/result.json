@@ -1,0 +1,117 @@
+{
+  "task_id": "click-terminal-hyperlinks-in-style",
+  "candidate": {
+    "title": "Terminal hyperlinks in style()",
+    "axis": "presentation",
+    "change_type": "new-feature",
+    "primary_module": "src/click/termui.py",
+    "other_modules": [
+      "src/click/_compat.py"
+    ],
+    "summary": "click.style and click.secho accept link=URL, wrapping the text in an OSC 8 hyperlink escape. unstyle and echo's ANSI stripping remove OSC 8 sequences while keeping visible text.",
+    "user_story": "Modern terminals support clickable links; CLIs want to print links to docs or dashboards that degrade to plain text when output is piped.",
+    "public_api": [
+      "style(..., link=None)",
+      "secho(..., link=...)"
+    ],
+    "behaviours": [
+      "style('docs', link='https://x.y') == '\\x1b]8;;https://x.y\\x1b\\\\docs\\x1b]8;;\\x1b\\\\'",
+      "Combined with fg/bold, the color codes are inside the link wrapper: the result starts with the OSC 8 opener, then the SGR codes, the text, the reset, then the OSC 8 closer",
+      "unstyle(style('docs', link=url, fg='red')) == 'docs'",
+      "echo(style('docs', link=url), color=False) writes 'docs' only",
+      "A URL containing control characters (ord < 32 or ESC) raises ValueError('Invalid hyperlink URL.')",
+      "link='' or link=None produces no OSC 8 wrapper; with reset=False the closer is still emitted so links never leak",
+      "term_len of a linked string equals the visible text length"
+    ],
+    "interactions": "Must extend the ANSI stripping regex in _compat used by strip_ansi/term_len/unstyle and should_strip_ansi logic in echo; interacts with style's reset handling.",
+    "difficulty": "medium",
+    "cid": "c05",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "link"
+      ],
+      "already_in_base": {
+        "secho": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/termui.py"
+        ],
+        "style": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/termui.py"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "test_file": "tests/test_terminal_hyperlinks_in_style.py",
+    "task_id": "click-terminal-hyperlinks-in-style"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 34,
+        "pass_to_pass": 2435,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\ntests/test_terminal_hyperlinks_in_style.py::test_style_no_link_is_unchanged[kwargs0]"
+      ]
+    }
+  ],
+  "implement_summary": "`style()` and `secho()` now accept `link=URL`. The full test suite passes (2469 passed, 24 skipped, 1 xfailed). With the source changes stashed, 34 of the 35 new tests failed. The one that passed checks that output without a link is unchanged, so it should pass either way. The source is restored and the temporary stash entry is dropped.\n\n**Public interface**\n- `click.style(text, fg=None, bg=None, bold=None, dim=None, underline=None, overline=None, italic=None, blink=None, reverse=None, strikethrough=None, reset=True, link: str | None = None) -> str`\n- `click.secho(..., **styles)` passes `link=` through to `style`.\n- `unstyle`, `echo`'s stripping and text-width calculations all use the same pattern in `_compat._ansi_re`, which now also matches OSC 8 escapes. That pattern accepts both terminators (`ESC \\` or BEL) and optional link parameters such as `id=...`.\n\n**Behaviour rules**\n1. `style('docs', link='https://x.y') == '\\x1b]8;;https://x.y\\x1b\\\\docs\\x1b]8;;\\x1b\\\\'`\n2. With color or style options, the output is the link opener, then the color/style codes, the text, `\\x1b[0m`, then the link closer.\n3. **Design choice:** when `link` is the only option, no `\\x1b[0m` is added, so rule 1's exact string holds. Without a link, `style` still adds the reset as before.\n4. With `reset=False`, the link closer is still emitted, so a link never runs into later text.\n5. `link=None` (the default) or `link=''` adds no link wrapper, and output is exactly as before.\n6. A URL containing any character with `ord < 32` (which includes ESC) or DEL (`\\x7f`) raises `ValueError(\"Invalid hyperlink URL.\")`. This happens in both `style` and `secho`. Rejecting DEL goes slightly beyond the proposal, which only named `ord < 32` and ESC.\n7. `unstyle(...)` removes the link escapes and keeps the visible text. `echo` does the same when it strips styles: with `color=False`, when writing to a non-terminal, or under `CliRunner` without `color=True`. With `color=True`, the link is kept.\n8. Text width ignores link escapes, so help-text layout and `wrap_text` lay out linked text by its visible length.\n\n**Exact strings the tests assert**\n- The error message `Invalid hyperlink URL.`\n- The escape sequences: opener `\\x1b]8;;<URL>\\x1b\\\\`, closer `\\x1b]8;;\\x1b\\\\`, and reset `\\x1b[0m`.\n\n**Files changed**\n- `src/click/termui.py`: the new parameter and docstrings (`versionchanged:: 8.6.0` on `style` and `secho`)\n- `src/click/_compat.py`: the stripping pattern\n- `CHANGES.md`: an entry under a new \"Unreleased\" heading\n- `tests/test_terminal_hyperlinks_in_style.py`: 24 test functions (35 cases with parametrization), grouped by rule",
+  "mutation_initial": {
+    "total": 20,
+    "killed": 19,
+    "score": 0.95
+  },
+  "mutation": {
+    "total": 20,
+    "killed": 19,
+    "score": 0.95
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 0,
+        "leak": false,
+        "typos": 0,
+        "realism": 5
+      }
+    ],
+    "realism": {
+      "score": 5,
+      "comment": "OSC 8 hyperlink support in style/secho is a natural and requested-style feature for click. It fits the existing styling and stripping design."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 34,
+    "pass_to_pass": 2435,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_terminal_hyperlinks_in_style.py"
+  ],
+  "new_test_files": [
+    "tests/test_terminal_hyperlinks_in_style.py"
+  ],
+  "seconds": 285
+}

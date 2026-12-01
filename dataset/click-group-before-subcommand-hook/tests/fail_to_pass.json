@@ -1,0 +1,23 @@
+[
+ "tests/test_group_before_subcommand_hook.py::test_abort_in_hook",
+ "tests/test_group_before_subcommand_hook.py::test_before_invoke_returns_function_unchanged",
+ "tests/test_group_before_subcommand_hook.py::test_chain_error_stops_remaining_subcommands",
+ "tests/test_group_before_subcommand_hook.py::test_chain_mode_result_callback_after_hooks",
+ "tests/test_group_before_subcommand_hook.py::test_chain_mode_runs_before_each_subcommand",
+ "tests/test_group_before_subcommand_hook.py::test_click_exception_exit_code",
+ "tests/test_group_before_subcommand_hook.py::test_default_callbacks_empty",
+ "tests/test_group_before_subcommand_hook.py::test_exception_propagates_without_standalone",
+ "tests/test_group_before_subcommand_hook.py::test_hook_can_share_state_via_obj",
+ "tests/test_group_before_subcommand_hook.py::test_hook_exception_runs_subcontext_cleanup",
+ "tests/test_group_before_subcommand_hook.py::test_hook_receives_subcommand_context",
+ "tests/test_group_before_subcommand_hook.py::test_hook_return_value_ignored",
+ "tests/test_group_before_subcommand_hook.py::test_hooks_run_in_order_between_group_and_subcommand",
+ "tests/test_group_before_subcommand_hook.py::test_independent_between_groups",
+ "tests/test_group_before_subcommand_hook.py::test_nested_group_hooks_only_direct_subcommands",
+ "tests/test_group_before_subcommand_hook.py::test_not_run_for_group_help",
+ "tests/test_group_before_subcommand_hook.py::test_not_run_for_subcommand_help[False]",
+ "tests/test_group_before_subcommand_hook.py::test_not_run_for_subcommand_help[True]",
+ "tests/test_group_before_subcommand_hook.py::test_not_run_without_subcommand[False]",
+ "tests/test_group_before_subcommand_hook.py::test_not_run_without_subcommand[True]",
+ "tests/test_group_before_subcommand_hook.py::test_usage_error_aborts_subcommand"
+]

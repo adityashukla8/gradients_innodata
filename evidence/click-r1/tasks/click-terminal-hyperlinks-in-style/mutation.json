@@ -1,0 +1,401 @@
+{
+  "total": 20,
+  "killed": 19,
+  "score": 0.95,
+  "mutants": [
+    {
+      "file": "src/click/termui.py",
+      "line": 784,
+      "operator": "`or` -> `and`",
+      "original_line": "if reset and (has_codes or not link):",
+      "mutated_line": "if reset and (has_codes and not link):",
+      "id": "m00",
+      "reward": 0.911765,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_true",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_bg_order",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_fg_and_bold_order"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 782,
+      "operator": "`>` -> `>=`",
+      "original_line": "has_codes = len(bits) > (1 if link else 0)",
+      "mutated_line": "has_codes = len(bits) >= (1 if link else 0)",
+      "id": "m01",
+      "reward": 0.823529,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_true_keeps_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_through_cli_runner",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_exact_output",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_non_string_text_is_converted",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_only_has_no_reset_code",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_url_with_query_and_unicode_preserved"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 757,
+      "operator": "statement deleted",
+      "original_line": "bits.append(f\"\\033]8;;{link}\\033\\\\\")",
+      "mutated_line": "pass",
+      "id": "m02",
+      "reward": 0.705882,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_true_keeps_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_true",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_through_cli_runner",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_exact_output",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_non_string_text_is_converted",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_no_styles",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_still_closes",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_url_with_query_and_unicode_preserved",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_bg_order",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_fg_and_bold_order"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 786,
+      "operator": "negated `if` condition",
+      "original_line": "if link:",
+      "mutated_line": "if not (link):",
+      "id": "m03",
+      "reward": 0.647059,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_true_keeps_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_true",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_through_cli_runner",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_exact_output",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_non_string_text_is_converted",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_no_styles",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_still_closes",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_url_with_query_and_unicode_preserved",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_bg_order",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_fg_and_bold_order"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 751,
+      "operator": "`==` -> `!=`",
+      "original_line": "if link and any(ord(c) < 32 or ord(c) == 127 for c in link):",
+      "mutated_line": "if link and any(ord(c) < 32 or ord(c) != 127 for c in link):",
+      "id": "m04",
+      "reward": 0.352941,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_false_writes_text_only",
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_true_keeps_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_to_non_tty_strips_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_help_layout_ignores_link_width",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_false",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_true",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_through_cli_runner",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_exact_output",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_non_string_text_is_converted",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_only_has_no_reset_code"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 752,
+      "operator": "statement deleted",
+      "original_line": "raise ValueError(\"Invalid hyperlink URL.\")",
+      "mutated_line": "pass",
+      "id": "m05",
+      "reward": 0.764706,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_control_characters_rejected",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[\\x00]",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\n]",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\t]",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x07]",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x1b]8;;evil]",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x1f]",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x7f]"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 787,
+      "operator": "statement deleted",
+      "original_line": "bits.append(\"\\033]8;;\\033\\\\\")",
+      "mutated_line": "pass",
+      "id": "m06",
+      "reward": 0.705882,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_true_keeps_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_true",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_through_cli_runner",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_exact_output",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_non_string_text_is_converted",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_no_styles",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_still_closes",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_url_with_query_and_unicode_preserved",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_bg_order",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_fg_and_bold_order"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 756,
+      "operator": "negated `if` condition",
+      "original_line": "if link:",
+      "mutated_line": "if not (link):",
+      "id": "m07",
+      "reward": 0.647059,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_true_keeps_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_true",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_through_cli_runner",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_exact_output",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_non_string_text_is_converted",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_no_styles",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_still_closes",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_url_with_query_and_unicode_preserved",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_bg_order",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_fg_and_bold_order"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 784,
+      "operator": "`and` -> `or`",
+      "original_line": "if reset and (has_codes or not link):",
+      "mutated_line": "if reset or (has_codes or not link):",
+      "id": "m08",
+      "reward": 0.735294,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_true_keeps_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_through_cli_runner",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_exact_output",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_non_string_text_is_converted",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_only_has_no_reset_code",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_still_closes",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_url_with_query_and_unicode_preserved",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_no_link_is_unchanged[kwargs1]",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_no_link_is_unchanged[kwargs2]"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 782,
+      "operator": "constant 0 -> 1",
+      "original_line": "has_codes = len(bits) > (1 if link else 0)",
+      "mutated_line": "has_codes = len(bits) > (1 if link else 1)",
+      "id": "m09",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 751,
+      "operator": "constant 32 -> 33",
+      "original_line": "if link and any(ord(c) < 32 or ord(c) == 127 for c in link):",
+      "mutated_line": "if link and any(ord(c) < 33 or ord(c) == 127 for c in link):",
+      "id": "m10",
+      "reward": 0.970588,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_url_with_query_and_unicode_preserved"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 784,
+      "operator": "negated `if` condition",
+      "original_line": "if reset and (has_codes or not link):",
+      "mutated_line": "if not (reset and (has_codes or not link)):",
+      "id": "m11",
+      "reward": 0.617647,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_true_keeps_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_true",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_through_cli_runner",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_exact_output",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_non_string_text_is_converted",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_only_has_no_reset_code",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_no_styles",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_reset_false_still_closes",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_url_with_query_and_unicode_preserved",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_bg_order"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 782,
+      "operator": "constant 1 -> 2",
+      "original_line": "has_codes = len(bits) > (1 if link else 0)",
+      "mutated_line": "has_codes = len(bits) > (2 if link else 0)",
+      "id": "m12",
+      "reward": 0.941176,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_true",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_with_bg_order"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 751,
+      "operator": "`<` -> `<=`",
+      "original_line": "if link and any(ord(c) < 32 or ord(c) == 127 for c in link):",
+      "mutated_line": "if link and any(ord(c) <= 32 or ord(c) == 127 for c in link):",
+      "id": "m13",
+      "reward": 0.970588,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_url_with_query_and_unicode_preserved"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 784,
+      "operator": "dropped `not`",
+      "original_line": "if reset and (has_codes or not link):",
+      "mutated_line": "if reset and (has_codes or link):",
+      "id": "m14",
+      "reward": 0.823529,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_true_keeps_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_through_cli_runner",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_exact_output",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_non_string_text_is_converted",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_only_has_no_reset_code",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_url_with_query_and_unicode_preserved"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 782,
+      "operator": "statement deleted",
+      "original_line": "has_codes = len(bits) > (1 if link else 0)",
+      "mutated_line": "pass",
+      "id": "m15",
+      "reward": 0.382353,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_false_writes_text_only",
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_true_keeps_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_to_non_tty_strips_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_help_layout_ignores_link_width",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_false",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_true",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_through_cli_runner",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_exact_output",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_non_string_text_is_converted",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_only_has_no_reset_code"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 751,
+      "operator": "`and` -> `or`",
+      "original_line": "if link and any(ord(c) < 32 or ord(c) == 127 for c in link):",
+      "mutated_line": "if link or any(ord(c) < 32 or ord(c) == 127 for c in link):",
+      "id": "m16",
+      "reward": 0.323529,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_false_writes_text_only",
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_true_keeps_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_to_non_tty_strips_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_help_layout_ignores_link_width",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_false",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_true",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_through_cli_runner",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_exact_output",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_non_string_text_is_converted",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_only_has_no_reset_code"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 751,
+      "operator": "constant 127 -> 128",
+      "original_line": "if link and any(ord(c) < 32 or ord(c) == 127 for c in link):",
+      "mutated_line": "if link and any(ord(c) < 32 or ord(c) == 128 for c in link):",
+      "id": "m17",
+      "reward": 0.970588,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x7f]"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 751,
+      "operator": "`or` -> `and`",
+      "original_line": "if link and any(ord(c) < 32 or ord(c) == 127 for c in link):",
+      "mutated_line": "if link and any(ord(c) < 32 and ord(c) == 127 for c in link):",
+      "id": "m18",
+      "reward": 0.764706,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_control_characters_rejected",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[\\x00]",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\n]",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\t]",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x07]",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x1b]8;;evil]",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x1f]",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\x7f]"
+      ]
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 751,
+      "operator": "negated `if` condition",
+      "original_line": "if link and any(ord(c) < 32 or ord(c) == 127 for c in link):",
+      "mutated_line": "if not (link and any(ord(c) < 32 or ord(c) == 127 for c in link)):",
+      "id": "m19",
+      "reward": 0.058824,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_false_writes_text_only",
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_color_true_keeps_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_echo_to_non_tty_strips_link",
+        "tests/test_terminal_hyperlinks_in_style.py::test_help_layout_ignores_link_width",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_false",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_color_true",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_control_characters_rejected",
+        "tests/test_terminal_hyperlinks_in_style.py::test_secho_link_through_cli_runner",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[\\x00]",
+        "tests/test_terminal_hyperlinks_in_style.py::test_style_link_control_characters_rejected[https://x.y/\\n]"
+      ]
+    }
+  ]
+}

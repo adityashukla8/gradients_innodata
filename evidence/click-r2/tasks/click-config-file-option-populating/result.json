@@ -1,0 +1,152 @@
+{
+  "task_id": "click-config-file-option-populating",
+  "candidate": {
+    "title": "Config file option populating default_map",
+    "axis": "configuration",
+    "change_type": "new-feature",
+    "primary_module": "src/click/decorators.py",
+    "other_modules": [
+      "src/click/core.py",
+      "src/click/__init__.py"
+    ],
+    "summary": "Add `@click.config_option(*param_decls, default=None, loader=None, section=None, required=False)`. It adds an eager `--config PATH` option that loads a JSON (default) or TOML (.toml, via tomllib) file and merges it into ctx.default_map. Values then come through with ParameterSource.DEFAULT_MAP, and command-line and envvar values still win.",
+    "user_story": "Almost every non-trivial Click app reimplements 'load a config file into default_map' with an eager callback, often getting the merge with existing default_map or subcommand nesting wrong.",
+    "public_api": [
+      "click.config_option"
+    ],
+    "behaviours": [
+      "`cli --config c.json` where c.json is `{\"name\": \"x\"}` -> `name == 'x'` with source DEFAULT_MAP. `--name y` on the command line wins and has source COMMANDLINE.",
+      "Files ending in `.toml` are parsed with tomllib. Every other extension is parsed as JSON. A custom `loader(path) -> dict` overrides both.",
+      "Nested dicts reach subcommands through default_map nesting: `{\"sub\": {\"n\": 1}}` sets the default of `n` in subcommand `sub`.",
+      "Merge with an existing default_map (from context_settings) is a deep merge, and the file's values win on conflict.",
+      "`section='tool.app'` selects a dotted sub-table. A missing section is an empty dict, not an error.",
+      "A missing file gives `Error: Invalid value for '--config': File 'c.json' does not exist.`. A parse error gives `Invalid value for '--config': Could not parse 'c.json': <reason>`. A top-level value that is not a dict gives `... Config must be a mapping.`. All exit 2.",
+      "With `default='app.json'` and no `--config` given, the default file is loaded only if it exists, so a missing default is silently ignored."
+    ],
+    "interactions": "Relies on eager parameter processing order, Context.default_map/lookup_default and nested sub-context default_map handling, ParameterSource, and the Path type's error messages.",
+    "difficulty": "medium",
+    "cid": "c12",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "config_option"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_config_file_option_populating.py",
+    "task_id": "click-config-file-option-populating"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "v0-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 47,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    },
+    {
+      "stage": "v1-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 82,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    }
+  ],
+  "implement_summary": ": bool = False,\n    **kwargs: Any,                            # passed on to click.option\n) -> Callable[[FC], FC]\n```\nDefaults:\n- **Type:** `click.Path(dir_okay=False, path_type=str)`, so the help shows `--config FILE`.\n- **Eager:** `is_eager=True`.\n- **Not passed to the function:** `expose_value=False`.\n- **Help text:** \"Read default values from a configuration file.\"\n\n`kwargs` can override any of these. The docstring is marked `versionadded:: 8.6.0`.\n\n## Behaviour rules\n1. **Values become defaults.** The file's contents are merged into `ctx.default_map`, so values arrive with `ParameterSource.DEFAULT_MAP` and are converted by each parameter's type. Command-line values (`COMMANDLINE`) and envvar values (`ENVIRONMENT`) still win. Because the option is eager, this works even when it is declared after the other options.\n2. **File format.** Files ending in `.toml` (case-insensitive) are parsed with `tomllib`; every other file is parsed as JSON (UTF-8). A custom `loader(path)` replaces both.\n3. **Subcommands.** Nested dicts reach subcommands through the existing default_map nesting, so `{\"sub\": {\"n\": 1}}` sets the default of `n` in `sub`. The option also works when placed on a subcommand, where it merges into that subcommand's inherited default_map.\n4. **Deep merge.** The file is deep-merged with any existing `default_map` (for example from `context_settings`), and the file's values win on conflict. The merge builds a new dict, so the `context_settings` dict is never changed and nothing leaks into later invocations. If the file has a mapping where the existing value isn't one, the file's mapping replaces it.\n5. **Sections.** `section=\"tool.app\"` walks the data one dotted key at a time. A missing key, or a non-mapping partway along the path, gives an empty mapping. If the selected section itself isn't a mapping, that's an error.\n6. **Errors** are raised as `BadParameter` and exit with code 2:\n   - A missing file reuses the `Path` type's own message; a directory gives `File '<path>' is a directory.`\n   - Parse failures: any `ValueError` or `OSError` from loading becomes a parse error. This includes JSON and TOML decode errors and errors raised by a custom loader.\n   - A top-level value or selected section that isn't a mapping is an error.\n7. **`default` file.** When `--config` isn't given, the default file is loaded only if it exists; a missing default is silently ignored. A `--config` given on the command line or through an envvar must exist.\n8. **`required=True`.** With no `--config` and no default, you get the standard `Missing option '--config'.` If there is a default but it doesn't exist, you get the \"does not exist\" error.\n9. **Shell completion.** When parsing for completion (`resilient_parsing`), the file is not loaded, so a missing or invalid file causes no errors.\n\nTwo choices I made beyond the spec:\n- Errors raised by a custom loader are only turned into parse errors when they are `ValueError` or `OSError`. Any other exception passes through unchanged.\n- On Python 3.10, which has no `tomllib`, a `.toml` file gives the parse error \"TOML support requires Python 3.11 or later.\" This path is not tested because the suite runs on 3.12.\n\n## Exact strings the tests assert\n- `Error: Invalid value for '--config': File 'c.json' does not exist.`\n- `Invalid value for '--config': File '<path>' is a directory.`\n- `Error: Invalid value for '--config': Could not parse 'c.json': <reason>`, where `<reason>` is `str(exception)`; the tests compare it with what `json` or `tomllib` produce for the same input\n- `Error: Invalid value for '--config': Config must be a mapping.`\n- `Error: Missing option '--config'.`\n- Help output includes `--config FILE` and `Read default values from a configuration file.`\n\nTwo test-side notes:\n- `runner.isolated_filesystem()` is deprecated here, so the tests use a small local `os.chdir` context manager over `tmp_path` instead.\n- The TOML tests use `pytest.importorskip(\"tomllib\")`, so they are skipped on Python 3.10.",
+  "mutation": {
+    "total": 24,
+    "killed": 21,
+    "score": 0.875
+  },
+  "mutation_initial": {
+    "total": 24,
+    "killed": 21,
+    "score": 0.875
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 0,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "A realistic feature. Third-party packages such as click-config-file and click-default-group-style helpers exist because Click lacks this, and it builds naturally on Context.default_map. The validation rules (strict, duplicates after normalization) are quite detailed for one feature, but they are plausible."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 82,
+    "pass_to_pass": 2434,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_config_file_option_populating.py"
+  ],
+  "new_test_files": [
+    "tests/test_config_file_option_populating.py"
+  ],
+  "calibration": {
+    "probe_weak_model": "haiku",
+    "probe_weak_reward": 1.0,
+    "probe_strong_model": "opus",
+    "probe_strong_reward": 1.0,
+    "difficulty": "easy",
+    "spec_sufficiency": "sufficient",
+    "history": [
+      {
+        "stage": "v0-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "47/47"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "47/47"
+        }
+      },
+      {
+        "stage": "v1-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "82/82"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "82/82"
+        }
+      }
+    ]
+  },
+  "seconds": 1201
+}

@@ -1,0 +1,164 @@
+{
+  "task_id": "click-bytesize-parameter-type-for-human",
+  "candidate": {
+    "title": "ByteSize parameter type for human-readable data sizes",
+    "axis": "value-types",
+    "change_type": "new-feature",
+    "primary_module": "src/click/types.py",
+    "other_modules": [
+      "src/click/__init__.py"
+    ],
+    "summary": "Add `click.ByteSize(min=None, max=None, binary_default=False)`, a ParamType that turns strings like `512`, `10K`, `1.5MB`, `2GiB` into an int number of bytes. It checks the result against optional bounds, gives a metavar, reports itself through to_info_dict, and accepts int values unchanged (for defaults and default_map).",
+    "user_story": "Tools that take cache sizes, upload limits or buffer sizes all write their own parsers for `10MB`. Each one handles case, binary vs decimal units and bounds differently, and the error messages are inconsistent.",
+    "public_api": [
+      "click.ByteSize",
+      "ByteSize.min",
+      "ByteSize.max",
+      "ByteSize.binary_default"
+    ],
+    "behaviours": [
+      "Units are case-insensitive. `B`=1; `K`/`KB`=1000; `M`/`MB`=1000**2; `G`/`GB`=1000**3; `T`/`TB`=1000**4; `KiB`=1024; `MiB`=1024**2; `GiB`=1024**3; `TiB`=1024**4. Whitespace between number and unit is allowed: `'10 MB'` -> 10000000.",
+      "With `binary_default=True`, the single-letter and two-letter decimal forms (`K`, `KB`, `M`, `MB`, ...) mean powers of 1024; the explicit `KiB` forms are unchanged. So `'1K'` -> 1024.",
+      "Fractional numbers are allowed and must give an integral number of bytes: `'1.5KB'` -> 1500. `'1.5B'` fails with `\"'1.5B' is not a whole number of bytes.\"`.",
+      "A value that is not `<non-negative number>[unit]` fails with BadParameter message `\"'abc' is not a valid size.\"` (rendered `Invalid value for '--size': 'abc' is not a valid size.`). Negative values like `'-1K'` are rejected the same way.",
+      "When `min`/`max` (ints, bytes, inclusive) are given and the value is out of range, it fails with `\"{value} bytes is not in the range {min}<=x<={max}.\"`. The same text without the missing side is used when only one bound is set, e.g. `x>=1024`.",
+      "An int value passed in, such as a default, is returned unchanged after the bounds check. A bool value is rejected as not a valid size.",
+      "`get_metavar` returns `SIZE`. `to_info_dict()` includes `param_type='ByteSize'`, `name='bytesize'`, `min`, `max` and `binary_default`."
+    ],
+    "interactions": "Must follow the ParamType convert/fail conventions so BadParameter formatting uses the option's error hint. It must also work for envvar and default_map values, which arrive as strings, and for `multiple=True` and `nargs`. Exported from the click namespace.",
+    "difficulty": "medium",
+    "cid": "c00",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "ByteSize",
+        "binary_default"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_bytesize_parameter_type_for.py",
+    "task_id": "click-bytesize-parameter-type-for-human"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "v0-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 121,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    },
+    {
+      "stage": "v1-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 190,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    }
+  ],
+  "implement_summary": "I added `click.ByteSize`. The full suite passes (2555 passed, 24 skipped, 1 xfailed). The 121 tests in the new file all fail with my source changes stashed and all pass once they're restored. The stash entry has been dropped. There was no ruff or mypy in `.venv`, so I didn't run a linter; I only checked that no new line goes over 88 characters.\n\n**Files changed:** `src/click/types.py` (new `ByteSizeInfoDict` and `ByteSize`), `src/click/__init__.py` (export), `CHANGES.md` (new \"Unreleased\" section), and `tests/test_bytesize_parameter_type_for.py`. I didn't add a page under `docs/`, since the brief only allowed source, changelog and test changes.\n\n## Public interface\n```python\nclass ByteSize(ParamType[int]):\n    name = \"bytesize\"\n    min: int | None\n    max: int | None\n    binary_default: bool\n    def __init__(self, min: int | None = None, max: int | None = None,\n                 binary_default: bool = False) -> None\n    def convert(self, value, param, ctx) -> int\n    def get_metavar(self, param, ctx) -> str          # \"SIZE\"\n    def to_info_dict(self) -> ByteSizeInfoDict\n```\n`to_info_dict()` returns `{\"param_type\": \"ByteSize\", \"name\": \"bytesize\", \"min\": ..., \"max\": ..., \"binary_default\": ...}`. `repr` is `<ByteSize>`, or `<ByteSize 1024<=x<=2048>` when bounds are set. The docstring says `versionadded:: 8.6.0`.\n\n## Behaviour rules\n- **Accepted format:** an optional unit after a non-negative ASCII decimal (`\\d+(\\.\\d+)?` or `.\\d+`). Whitespace is allowed before the number, between the number and the unit, and after the unit. Units are case-insensitive.\n- **Units:** no unit or `B` = 1; `K`/`KB`, `M`/`MB`, `G`/`GB`, `T`/`TB` = powers of 1000; `KiB`/`MiB`/`GiB`/`TiB` = powers of 1024.\n- **`binary_default=True`:** the `K`/`KB`\u2026 forms become powers of 1024. The `KiB` forms don't change.\n- **Fractions:** the arithmetic is exact, so `1.5KB` gives 1500 and `.5KiB` gives 512. A result that isn't a whole number of bytes fails.\n- **Rejected as not a valid size:** any other text (`-1K`, `+1K`, `1e3`, `1.`, `inf`, `1,000`, `10Ki`, empty, an unknown unit), `bool`, negative `int`, and any type that isn't `str` or `int` (for example `float` or `bytes`).\n- **Design choices beyond your brief:** your brief didn't say what to do with negative ints, floats or bytes. I chose to reject all three.\n- **`int` values:** returned unchanged after the bounds check. `None` stays missing.\n- **Bounds:** `min` and `max` are inclusive and checked after conversion, for both strings and ints.\n- **Errors:** everything fails through `self.fail`, so options, arguments and prompts all show their usual error hint.\n- **Other paths:** works with envvar values (split on whitespace when `multiple=True`), `default_map` values (string or int), string or int `default`, `multiple=True`, `nargs` on options and arguments, and prompt retry.\n\n## Exact strings the tests assert\n- `\"{value!r} is not a valid size.\"`, e.g. `Invalid value for '--size': 'abc' is not a valid size.`, `-5 is not a valid size.`, `True is not a valid size.`\n- `\"{value!r} is not a whole number of bytes.\"`, e.g. `Invalid value for '--size': '1.5B' is not a whole number of bytes.`\n- `\"{value} bytes is not in the range {range}.\"` with the range written as `{min}<=x<={max}`, `x>={min}` or `x<={max}`, e.g. `Invalid value for '--size': 4096 bytes is not in the range 1024<=x<=2048.`\n- `Invalid value for 'SIZE': 'abc' is not a valid size.` for an argument, and `Error: 'abc' is not a valid size.` on a prompt retry.\n- In help output: `--size SIZE` and `Usage: cli [OPTIONS] SIZE`.",
+  "mutation": {
+    "total": 24,
+    "killed": 23,
+    "score": 0.958
+  },
+  "mutation_initial": {
+    "total": 24,
+    "killed": 23,
+    "score": 0.958
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": false,
+        "uncovered": 0,
+        "untraced": 145,
+        "leak": false,
+        "typos": 2,
+        "realism": 4
+      },
+      {
+        "round": 1,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 145,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "A built-in data-size parameter type is a plausible Click feature, and it fits next to IntRange/FloatRange and UUID. The full clamp/completion surface is more elaborate than an upstream PR would likely be, but it is consistent with the existing range types."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 190,
+    "pass_to_pass": 2434,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_bytesize_parameter_type_for.py"
+  ],
+  "new_test_files": [
+    "tests/test_bytesize_parameter_type_for.py"
+  ],
+  "calibration": {
+    "probe_weak_model": "haiku",
+    "probe_weak_reward": 1.0,
+    "probe_strong_model": "opus",
+    "probe_strong_reward": 1.0,
+    "difficulty": "easy",
+    "spec_sufficiency": "sufficient",
+    "history": [
+      {
+        "stage": "v0-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "121/121"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "121/121"
+        }
+      },
+      {
+        "stage": "v1-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "190/190"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "190/190"
+        }
+      }
+    ]
+  },
+  "seconds": 1095
+}

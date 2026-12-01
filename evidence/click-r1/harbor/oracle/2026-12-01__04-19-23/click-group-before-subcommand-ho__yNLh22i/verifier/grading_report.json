@@ -1,0 +1,38 @@
+{
+  "reward": 1.0,
+  "mode": "full",
+  "agent_patch": "applied",
+  "tamper_detected": [],
+  "fail_to_pass": {
+    "total": 21,
+    "passed": 21,
+    "outcomes": {
+      "tests/test_group_before_subcommand_hook.py::test_abort_in_hook": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_before_invoke_returns_function_unchanged": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_chain_error_stops_remaining_subcommands": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_chain_mode_result_callback_after_hooks": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_chain_mode_runs_before_each_subcommand": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_click_exception_exit_code": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_default_callbacks_empty": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_exception_propagates_without_standalone": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_hook_can_share_state_via_obj": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_hook_exception_runs_subcontext_cleanup": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_hook_receives_subcommand_context": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_hook_return_value_ignored": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_hooks_run_in_order_between_group_and_subcommand": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_independent_between_groups": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_nested_group_hooks_only_direct_subcommands": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_not_run_for_group_help": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_not_run_for_subcommand_help[False]": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_not_run_for_subcommand_help[True]": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_not_run_without_subcommand[False]": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_not_run_without_subcommand[True]": "passed",
+      "tests/test_group_before_subcommand_hook.py::test_usage_error_aborts_subcommand": "passed"
+    }
+  },
+  "pass_to_pass": {
+    "total": 2435,
+    "failed_count": 0,
+    "failed": []
+  }
+}

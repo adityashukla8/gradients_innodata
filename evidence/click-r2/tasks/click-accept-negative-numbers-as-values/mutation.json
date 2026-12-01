@@ -1,0 +1,468 @@
+{
+  "total": 24,
+  "killed": 20,
+  "score": 0.833,
+  "mutants": [
+    {
+      "file": "src/click/parser.py",
+      "line": 371,
+      "operator": "constant 1 -> 2",
+      "original_line": "and len(arg) > 1",
+      "mutated_line": "and len(arg) > 2",
+      "id": "m00",
+      "reward": 0.727273,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_overrides_parent",
+        "tests/test_accept_negative_numbers_as.py::test_context_settings_override_command_class_attribute",
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_option_only_affects_its_command",
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_short_option_wins",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_first_declared_number_like_option",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-7]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_non_number_tokens_keep_plain_error",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_with_ignore_unknown_options_collects_tokens",
+        "tests/test_accept_negative_numbers_as.py::test_explicit_false_keeps_error",
+        "tests/test_accept_negative_numbers_as.py::test_non_numeric_form_matches_declared_short_options"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 470,
+      "operator": "statement deleted",
+      "original_line": "allow_negative_numbers = command.allow_negative_numbers",
+      "mutated_line": "pass",
+      "id": "m01",
+      "reward": 0.954545,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_enables",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_inherited_by_subcommands",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_overrides_parent"
+      ]
+    },
+    {
+      "file": "src/click/shell_completion.py",
+      "line": 662,
+      "operator": "negated `if` condition",
+      "original_line": "if not ctx.allow_negative_numbers:",
+      "mutated_line": "if not (not ctx.allow_negative_numbers):",
+      "id": "m02",
+      "reward": 0.954545,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_completion_incomplete_negative_number[on]",
+        "tests/test_accept_negative_numbers_as.py::test_completion_inherited_in_subcommand",
+        "tests/test_accept_negative_numbers_as.py::test_completion_negative_value_does_not_end_option_nargs[on]"
+      ]
+    },
+    {
+      "file": "src/click/shell_completion.py",
+      "line": 663,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return False",
+      "mutated_line": "return None",
+      "id": "m03",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 397,
+      "operator": "statement deleted",
+      "original_line": "new_error = self._negative_number_error(arg, e)",
+      "mutated_line": "pass",
+      "id": "m04",
+      "reward": 0.681818,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_overrides_parent",
+        "tests/test_accept_negative_numbers_as.py::test_context_settings_override_command_class_attribute",
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_short_option_wins",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_first_declared_number_like_option",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-.5]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-1.5]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-17]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-1e3]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-7]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_non_number_tokens_keep_plain_error"
+      ]
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 43,
+      "operator": "statement deleted",
+      "original_line": "_negative_number_re = re.compile(r\"^-(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][-+]?\\d+)?$\")",
+      "mutated_line": "pass",
+      "id": "m05",
+      "reward": 0.030303,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_chain_leftover_negative_number_is_unknown_command",
+        "tests/test_accept_negative_numbers_as.py::test_chained_group_passes_negative_number_to_subcommand",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_enables",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_inherited_by_subcommands",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_overrides_parent",
+        "tests/test_accept_negative_numbers_as.py::test_completion_after_negative_positional_argument",
+        "tests/test_accept_negative_numbers_as.py::test_completion_bare_dash_still_completes_options[False]",
+        "tests/test_accept_negative_numbers_as.py::test_completion_bare_dash_still_completes_options[True]",
+        "tests/test_accept_negative_numbers_as.py::test_completion_declared_numeric_option_completes_option_names",
+        "tests/test_accept_negative_numbers_as.py::test_completion_incomplete_negative_number[off]"
+      ]
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 353,
+      "operator": "`or` -> `and`",
+      "original_line": "or _negative_number_re.match(arg) is None",
+      "mutated_line": "and _negative_number_re.match(arg) is None",
+      "id": "m06",
+      "reward": 0.984848,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_disabled_non_number_tokens_keep_plain_error"
+      ]
+    },
+    {
+      "file": "src/click/shell_completion.py",
+      "line": 674,
+      "operator": "`and` -> `or`",
+      "original_line": "return c in ctx._opt_prefixes and not _is_negative_number(ctx, value)",
+      "mutated_line": "return c in ctx._opt_prefixes or not _is_negative_number(ctx, value)",
+      "id": "m07",
+      "reward": 0.954545,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_completion_incomplete_negative_number[on]",
+        "tests/test_accept_negative_numbers_as.py::test_completion_inherited_in_subcommand",
+        "tests/test_accept_negative_numbers_as.py::test_completion_negative_value_does_not_end_option_nargs[on]"
+      ]
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 395,
+      "operator": "statement deleted",
+      "original_line": "self._process_opts(arg, state)",
+      "mutated_line": "pass",
+      "id": "m08",
+      "reward": 0.484848,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_overrides_parent",
+        "tests/test_accept_negative_numbers_as.py::test_context_settings_override_command_class_attribute",
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_long_style_option_wins",
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_option_only_affects_its_command",
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_short_option_wins",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_first_declared_number_like_option",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-.5]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-1.5]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-17]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-1e3]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 469,
+      "operator": "`is` -> `is not`",
+      "original_line": "if allow_negative_numbers is None:",
+      "mutated_line": "if allow_negative_numbers is not None:",
+      "id": "m09",
+      "reward": 0.454545,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_chain_leftover_negative_number_is_unknown_command",
+        "tests/test_accept_negative_numbers_as.py::test_chained_group_passes_negative_number_to_subcommand",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_enables",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_inherited_by_subcommands",
+        "tests/test_accept_negative_numbers_as.py::test_completion_after_negative_positional_argument",
+        "tests/test_accept_negative_numbers_as.py::test_completion_incomplete_negative_number[on]",
+        "tests/test_accept_negative_numbers_as.py::test_completion_inherited_in_subcommand",
+        "tests/test_accept_negative_numbers_as.py::test_completion_negative_value_does_not_end_option_nargs[on]",
+        "tests/test_accept_negative_numbers_as.py::test_context_attribute_from_settings",
+        "tests/test_accept_negative_numbers_as.py::test_context_constructor_keyword"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 483,
+      "operator": "statement deleted",
+      "original_line": "self.allow_negative_numbers = allow_negative_numbers",
+      "mutated_line": "pass",
+      "id": "m10",
+      "reward": 0.015152,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_chain_leftover_negative_number_is_unknown_command",
+        "tests/test_accept_negative_numbers_as.py::test_chained_group_passes_negative_number_to_subcommand",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_enables",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_inherited_by_subcommands",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_overrides_parent",
+        "tests/test_accept_negative_numbers_as.py::test_completion_after_negative_positional_argument",
+        "tests/test_accept_negative_numbers_as.py::test_completion_bare_dash_still_completes_options[False]",
+        "tests/test_accept_negative_numbers_as.py::test_completion_bare_dash_still_completes_options[True]",
+        "tests/test_accept_negative_numbers_as.py::test_completion_declared_numeric_option_completes_option_names",
+        "tests/test_accept_negative_numbers_as.py::test_completion_incomplete_negative_number[off]"
+      ]
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 363,
+      "operator": "constant 0 -> 1",
+      "original_line": ").format(name=arg, opt=self._number_like_opts[0]),",
+      "mutated_line": ").format(name=arg, opt=self._number_like_opts[1]),",
+      "id": "m11",
+      "reward": 0.878788,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_short_option_wins",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_first_declared_number_like_option",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-.5]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-1.5]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-17]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-1e3]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-7]",
+        "tests/test_accept_negative_numbers_as.py::test_optional_value_option_with_numeric_option_declared"
+      ]
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 399,
+      "operator": "`is` -> `is not`",
+      "original_line": "if new_error is e:",
+      "mutated_line": "if new_error is not e:",
+      "id": "m12",
+      "reward": 0.893939,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_first_declared_number_like_option",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-.5]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-1.5]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-17]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-1e3]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-7]",
+        "tests/test_accept_negative_numbers_as.py::test_optional_value_option_with_numeric_option_declared"
+      ]
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 269,
+      "operator": "statement deleted",
+      "original_line": "self.allow_negative_numbers = ctx.allow_negative_numbers",
+      "mutated_line": "pass",
+      "id": "m13",
+      "reward": 0.484848,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_chain_leftover_negative_number_is_unknown_command",
+        "tests/test_accept_negative_numbers_as.py::test_chained_group_passes_negative_number_to_subcommand",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_enables",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_inherited_by_subcommands",
+        "tests/test_accept_negative_numbers_as.py::test_completion_after_negative_positional_argument",
+        "tests/test_accept_negative_numbers_as.py::test_completion_incomplete_negative_number[on]",
+        "tests/test_accept_negative_numbers_as.py::test_completion_inherited_in_subcommand",
+        "tests/test_accept_negative_numbers_as.py::test_completion_negative_value_does_not_end_option_nargs[on]",
+        "tests/test_accept_negative_numbers_as.py::test_context_attribute_from_settings",
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_option_only_affects_its_command"
+      ]
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 341,
+      "operator": "`and` -> `or`",
+      "original_line": "and not self._number_like_opts",
+      "mutated_line": "or not self._number_like_opts",
+      "id": "m14",
+      "reward": 0.469697,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_overrides_parent",
+        "tests/test_accept_negative_numbers_as.py::test_completion_bare_dash_still_completes_options[True]",
+        "tests/test_accept_negative_numbers_as.py::test_completion_declared_numeric_option_completes_option_names",
+        "tests/test_accept_negative_numbers_as.py::test_completion_negative_value_does_not_end_option_nargs[on]",
+        "tests/test_accept_negative_numbers_as.py::test_context_settings_override_command_class_attribute",
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_long_style_option_wins",
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_option_only_affects_its_command",
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_short_option_wins",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_first_declared_number_like_option",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-.5]"
+      ]
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 264,
+      "operator": "`False` -> `True`",
+      "original_line": "self.allow_negative_numbers: bool = False",
+      "mutated_line": "self.allow_negative_numbers: bool = True",
+      "id": "m15",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 402,
+      "operator": "statement deleted",
+      "original_line": "raise new_error from None",
+      "mutated_line": "pass",
+      "id": "m16",
+      "reward": 0.878788,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_short_option_wins",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_first_declared_number_like_option",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-.5]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-1.5]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-17]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-1e3]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-7]",
+        "tests/test_accept_negative_numbers_as.py::test_optional_value_option_with_numeric_option_declared"
+      ]
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 355,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return error",
+      "mutated_line": "return None",
+      "id": "m17",
+      "reward": 0.80303,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_overrides_parent",
+        "tests/test_accept_negative_numbers_as.py::test_context_settings_override_command_class_attribute",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_non_number_tokens_keep_plain_error",
+        "tests/test_accept_negative_numbers_as.py::test_explicit_false_keeps_error",
+        "tests/test_accept_negative_numbers_as.py::test_non_numeric_forms_are_still_options[--5]",
+        "tests/test_accept_negative_numbers_as.py::test_non_numeric_forms_are_still_options[-.]",
+        "tests/test_accept_negative_numbers_as.py::test_non_numeric_forms_are_still_options[-1.2.3]",
+        "tests/test_accept_negative_numbers_as.py::test_non_numeric_forms_are_still_options[-1e]",
+        "tests/test_accept_negative_numbers_as.py::test_non_numeric_forms_are_still_options[-5x]",
+        "tests/test_accept_negative_numbers_as.py::test_non_numeric_forms_are_still_options[-e]"
+      ]
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 352,
+      "operator": "`or` -> `and`",
+      "original_line": "or not self._number_like_opts",
+      "mutated_line": "and not self._number_like_opts",
+      "id": "m18",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/shell_completion.py",
+      "line": 665,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return ctx.command.make_parser(ctx)._is_negative_number(value)",
+      "mutated_line": "return None",
+      "id": "m19",
+      "reward": 0.954545,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_completion_incomplete_negative_number[on]",
+        "tests/test_accept_negative_numbers_as.py::test_completion_inherited_in_subcommand",
+        "tests/test_accept_negative_numbers_as.py::test_completion_negative_value_does_not_end_option_nargs[on]"
+      ]
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 372,
+      "operator": "dropped `not`",
+      "original_line": "and not self._is_negative_number(arg)",
+      "mutated_line": "and self._is_negative_number(arg)",
+      "id": "m20",
+      "reward": 0.212121,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_chain_leftover_negative_number_is_unknown_command",
+        "tests/test_accept_negative_numbers_as.py::test_chained_group_passes_negative_number_to_subcommand",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_enables",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_inherited_by_subcommands",
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_overrides_parent",
+        "tests/test_accept_negative_numbers_as.py::test_completion_after_negative_positional_argument",
+        "tests/test_accept_negative_numbers_as.py::test_completion_negative_value_does_not_end_option_nargs[off]",
+        "tests/test_accept_negative_numbers_as.py::test_context_attribute_from_settings",
+        "tests/test_accept_negative_numbers_as.py::test_context_settings_override_command_class_attribute",
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_long_style_option_wins"
+      ]
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 370,
+      "operator": "constant 1 -> 2",
+      "original_line": "arg[:1] in self._opt_prefixes",
+      "mutated_line": "arg[:2] in self._opt_prefixes",
+      "id": "m21",
+      "reward": 0.590909,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_command_class_attribute_overrides_parent",
+        "tests/test_accept_negative_numbers_as.py::test_context_settings_override_command_class_attribute",
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_long_style_option_wins",
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_option_only_affects_its_command",
+        "tests/test_accept_negative_numbers_as.py::test_declared_numeric_short_option_wins",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_first_declared_number_like_option",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-.5]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-1.5]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-17]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-1e3]"
+      ]
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 351,
+      "operator": "dropped `not`",
+      "original_line": "not self.allow_negative_numbers",
+      "mutated_line": "self.allow_negative_numbers",
+      "id": "m22",
+      "reward": 0.893939,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_first_declared_number_like_option",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-.5]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-1.5]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-17]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-1e3]",
+        "tests/test_accept_negative_numbers_as.py::test_disabled_error_names_whole_token_and_option[-7]",
+        "tests/test_accept_negative_numbers_as.py::test_optional_value_option_with_numeric_option_declared"
+      ]
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 400,
+      "operator": "statement deleted",
+      "original_line": "raise",
+      "mutated_line": "pass",
+      "id": "m23",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    }
+  ]
+}

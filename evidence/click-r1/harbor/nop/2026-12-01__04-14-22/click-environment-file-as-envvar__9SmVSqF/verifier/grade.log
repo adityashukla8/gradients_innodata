@@ -1,0 +1,989 @@
+no agent changes found; grading the unmodified repository
++ /usr/local/bin/python3 -m pytest -p outcome_plugin -p no:cacheprovider -q --no-header -rN --continue-on-collection-errors -p ...
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+.......................................................................F [ 25%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF....................................... [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+......................................................................ss [ 63%]
+sssssssssssssssssss..................ss................................. [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.........................................s.............................. [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.............................................                            [100%]
+=================================== FAILURES ===================================
+_______________________ test_parse_env_file_basic_syntax _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_parse_env_file_basic_synt0')
+
+    def test_parse_env_file_basic_syntax(tmp_path):
+        path = write(
+            tmp_path,
+            "# a comment\n"
+            "\n"
+            "   \n"
+            "PLAIN=value\n"
+            "  SPACED  =  spaced value  \n"
+            "export EXPORTED=yes\n"
+            "DOUBLE=\"double quoted\"\n"
+            "SINGLE='single quoted'\n"
+            "MIXED=\"not stripped'\n"
+            "EQUALS=a=b=c\n"
+            "EMPTY=\n"
+            "    # indented comment\n"
+            "DUP=first\n"
+            "DUP=second\n",
+        )
+>       assert click.utils.parse_env_file(path) == {
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "PLAIN": "value",
+            "SPACED": "spaced value",
+            "EXPORTED": "yes",
+            "DOUBLE": "double quoted",
+            "SINGLE": "single quoted",
+            "MIXED": "\"not stripped'",
+            "EQUALS": "a=b=c",
+            "EMPTY": "",
+            "DUP": "second",
+        }
+
+tests/test_environment_file_as_envvar.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'parse_env_file'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name in {
+            "LazyFile",
+            "KeepOpenFile",
+            "make_default_short_help",
+            "PacifyFlushWrapper",
+            "safecall",
+            "get_text_stream",
+            "get_binary_stream",
+        }:
+            warnings.warn(
+                f"'click.utils.{name}' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return globals()[f"_{name}"]
+    
+>       raise AttributeError(name)
+E       AttributeError: parse_env_file
+
+src/click/utils.py:676: AttributeError
+_________________ test_parse_env_file_values[KEY=value-value] __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_parse_env_file_values_KEY0')
+line = 'KEY=value', expected = 'value'
+
+    @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            ("KEY=value", "value"),
+            ("export KEY=value", "value"),
+            ('KEY="  padded  "', "  padded  "),
+            ("KEY='with # hash'", "with # hash"),
+            ('KEY=""', ""),
+            ("KEY=\"'\"", "'"),
+        ],
+    )
+    def test_parse_env_file_values(tmp_path, line, expected):
+        path = write(tmp_path, line + "\n")
+>       assert click.utils.parse_env_file(str(path)) == {"KEY": expected}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_environment_file_as_envvar.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'parse_env_file'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name in {
+            "LazyFile",
+            "KeepOpenFile",
+            "make_default_short_help",
+            "PacifyFlushWrapper",
+            "safecall",
+            "get_text_stream",
+            "get_binary_stream",
+        }:
+            warnings.warn(
+                f"'click.utils.{name}' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return globals()[f"_{name}"]
+    
+>       raise AttributeError(name)
+E       AttributeError: parse_env_file
+
+src/click/utils.py:676: AttributeError
+______________ test_parse_env_file_values[export KEY=value-value] ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_parse_env_file_values_exp0')
+line = 'export KEY=value', expected = 'value'
+
+    @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            ("KEY=value", "value"),
+            ("export KEY=value", "value"),
+            ('KEY="  padded  "', "  padded  "),
+            ("KEY='with # hash'", "with # hash"),
+            ('KEY=""', ""),
+            ("KEY=\"'\"", "'"),
+        ],
+    )
+    def test_parse_env_file_values(tmp_path, line, expected):
+        path = write(tmp_path, line + "\n")
+>       assert click.utils.parse_env_file(str(path)) == {"KEY": expected}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_environment_file_as_envvar.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'parse_env_file'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name in {
+            "LazyFile",
+            "KeepOpenFile",
+            "make_default_short_help",
+            "PacifyFlushWrapper",
+            "safecall",
+            "get_text_stream",
+            "get_binary_stream",
+        }:
+            warnings.warn(
+                f"'click.utils.{name}' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return globals()[f"_{name}"]
+    
+>       raise AttributeError(name)
+E       AttributeError: parse_env_file
+
+src/click/utils.py:676: AttributeError
+___________ test_parse_env_file_values[KEY="  padded  "-  padded  ] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_parse_env_file_values_KEY1')
+line = 'KEY="  padded  "', expected = '  padded  '
+
+    @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            ("KEY=value", "value"),
+            ("export KEY=value", "value"),
+            ('KEY="  padded  "', "  padded  "),
+            ("KEY='with # hash'", "with # hash"),
+            ('KEY=""', ""),
+            ("KEY=\"'\"", "'"),
+        ],
+    )
+    def test_parse_env_file_values(tmp_path, line, expected):
+        path = write(tmp_path, line + "\n")
+>       assert click.utils.parse_env_file(str(path)) == {"KEY": expected}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_environment_file_as_envvar.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'parse_env_file'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name in {
+            "LazyFile",
+            "KeepOpenFile",
+            "make_default_short_help",
+            "PacifyFlushWrapper",
+            "safecall",
+            "get_text_stream",
+            "get_binary_stream",
+        }:
+            warnings.warn(
+                f"'click.utils.{name}' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return globals()[f"_{name}"]
+    
+>       raise AttributeError(name)
+E       AttributeError: parse_env_file
+
+src/click/utils.py:676: AttributeError
+__________ test_parse_env_file_values[KEY='with # hash'-with # hash] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_parse_env_file_values_KEY2')
+line = "KEY='with # hash'", expected = 'with # hash'
+
+    @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            ("KEY=value", "value"),
+            ("export KEY=value", "value"),
+            ('KEY="  padded  "', "  padded  "),
+            ("KEY='with # hash'", "with # hash"),
+            ('KEY=""', ""),
+            ("KEY=\"'\"", "'"),
+        ],
+    )
+    def test_parse_env_file_values(tmp_path, line, expected):
+        path = write(tmp_path, line + "\n")
+>       assert click.utils.parse_env_file(str(path)) == {"KEY": expected}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_environment_file_as_envvar.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'parse_env_file'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name in {
+            "LazyFile",
+            "KeepOpenFile",
+            "make_default_short_help",
+            "PacifyFlushWrapper",
+            "safecall",
+            "get_text_stream",
+            "get_binary_stream",
+        }:
+            warnings.warn(
+                f"'click.utils.{name}' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return globals()[f"_{name}"]
+    
+>       raise AttributeError(name)
+E       AttributeError: parse_env_file
+
+src/click/utils.py:676: AttributeError
+_____________________ test_parse_env_file_values[KEY=""-] ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_parse_env_file_values_KEY3')
+line = 'KEY=""', expected = ''
+
+    @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            ("KEY=value", "value"),
+            ("export KEY=value", "value"),
+            ('KEY="  padded  "', "  padded  "),
+            ("KEY='with # hash'", "with # hash"),
+            ('KEY=""', ""),
+            ("KEY=\"'\"", "'"),
+        ],
+    )
+    def test_parse_env_file_values(tmp_path, line, expected):
+        path = write(tmp_path, line + "\n")
+>       assert click.utils.parse_env_file(str(path)) == {"KEY": expected}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_environment_file_as_envvar.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'parse_env_file'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name in {
+            "LazyFile",
+            "KeepOpenFile",
+            "make_default_short_help",
+            "PacifyFlushWrapper",
+            "safecall",
+            "get_text_stream",
+            "get_binary_stream",
+        }:
+            warnings.warn(
+                f"'click.utils.{name}' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return globals()[f"_{name}"]
+    
+>       raise AttributeError(name)
+E       AttributeError: parse_env_file
+
+src/click/utils.py:676: AttributeError
+____________________ test_parse_env_file_values[KEY="'"-'] _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_parse_env_file_values_KEY4')
+line = 'KEY="\'"', expected = "'"
+
+    @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            ("KEY=value", "value"),
+            ("export KEY=value", "value"),
+            ('KEY="  padded  "', "  padded  "),
+            ("KEY='with # hash'", "with # hash"),
+            ('KEY=""', ""),
+            ("KEY=\"'\"", "'"),
+        ],
+    )
+    def test_parse_env_file_values(tmp_path, line, expected):
+        path = write(tmp_path, line + "\n")
+>       assert click.utils.parse_env_file(str(path)) == {"KEY": expected}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_environment_file_as_envvar.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'parse_env_file'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name in {
+            "LazyFile",
+            "KeepOpenFile",
+            "make_default_short_help",
+            "PacifyFlushWrapper",
+            "safecall",
+            "get_text_stream",
+            "get_binary_stream",
+        }:
+            warnings.warn(
+                f"'click.utils.{name}' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return globals()[f"_{name}"]
+    
+>       raise AttributeError(name)
+E       AttributeError: parse_env_file
+
+src/click/utils.py:676: AttributeError
+________________ test_parse_env_file_missing_file_returns_empty ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_parse_env_file_missing_fi0')
+
+    def test_parse_env_file_missing_file_returns_empty(tmp_path):
+>       assert click.utils.parse_env_file(tmp_path / "does-not-exist.env") == {}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_environment_file_as_envvar.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'parse_env_file'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name in {
+            "LazyFile",
+            "KeepOpenFile",
+            "make_default_short_help",
+            "PacifyFlushWrapper",
+            "safecall",
+            "get_text_stream",
+            "get_binary_stream",
+        }:
+            warnings.warn(
+                f"'click.utils.{name}' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return globals()[f"_{name}"]
+    
+>       raise AttributeError(name)
+E       AttributeError: parse_env_file
+
+src/click/utils.py:676: AttributeError
+_______________ test_parse_env_file_malformed_line[NOEQUALS\n-1] _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_parse_env_file_malformed_0')
+text = 'NOEQUALS\n', lineno = 1
+
+    @pytest.mark.parametrize(
+        ("text", "lineno"),
+        [
+            ("NOEQUALS\n", 1),
+            ("# comment\nGOOD=1\nBAD LINE\n", 3),
+            ("A=1\n=value\n", 2),
+        ],
+    )
+    def test_parse_env_file_malformed_line(tmp_path, text, lineno):
+        path = write(tmp_path, text)
+    
+        with pytest.raises(click.UsageError) as exc_info:
+>           click.utils.parse_env_file(path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_environment_file_as_envvar.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'parse_env_file'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name in {
+            "LazyFile",
+            "KeepOpenFile",
+            "make_default_short_help",
+            "PacifyFlushWrapper",
+            "safecall",
+            "get_text_stream",
+            "get_binary_stream",
+        }:
+            warnings.warn(
+                f"'click.utils.{name}' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return globals()[f"_{name}"]
+    
+>       raise AttributeError(name)
+E       AttributeError: parse_env_file
+
+src/click/utils.py:676: AttributeError
+_____ test_parse_env_file_malformed_line[# comment\nGOOD=1\nBAD LINE\n-3] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_parse_env_file_malformed_1')
+text = '# comment\nGOOD=1\nBAD LINE\n', lineno = 3
+
+    @pytest.mark.parametrize(
+        ("text", "lineno"),
+        [
+            ("NOEQUALS\n", 1),
+            ("# comment\nGOOD=1\nBAD LINE\n", 3),
+            ("A=1\n=value\n", 2),
+        ],
+    )
+    def test_parse_env_file_malformed_line(tmp_path, text, lineno):
+        path = write(tmp_path, text)
+    
+        with pytest.raises(click.UsageError) as exc_info:
+>           click.utils.parse_env_file(path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_environment_file_as_envvar.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'parse_env_file'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name in {
+            "LazyFile",
+            "KeepOpenFile",
+            "make_default_short_help",
+            "PacifyFlushWrapper",
+            "safecall",
+            "get_text_stream",
+            "get_binary_stream",
+        }:
+            warnings.warn(
+                f"'click.utils.{name}' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return globals()[f"_{name}"]
+    
+>       raise AttributeError(name)
+E       AttributeError: parse_env_file
+
+src/click/utils.py:676: AttributeError
+_____________ test_parse_env_file_malformed_line[A=1\n=value\n-2] ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_parse_env_file_malformed_2')
+text = 'A=1\n=value\n', lineno = 2
+
+    @pytest.mark.parametrize(
+        ("text", "lineno"),
+        [
+            ("NOEQUALS\n", 1),
+            ("# comment\nGOOD=1\nBAD LINE\n", 3),
+            ("A=1\n=value\n", 2),
+        ],
+    )
+    def test_parse_env_file_malformed_line(tmp_path, text, lineno):
+        path = write(tmp_path, text)
+    
+        with pytest.raises(click.UsageError) as exc_info:
+>           click.utils.parse_env_file(path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_environment_file_as_envvar.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'parse_env_file'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name in {
+            "LazyFile",
+            "KeepOpenFile",
+            "make_default_short_help",
+            "PacifyFlushWrapper",
+            "safecall",
+            "get_text_stream",
+            "get_binary_stream",
+        }:
+            warnings.warn(
+                f"'click.utils.{name}' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return globals()[f"_{name}"]
+    
+>       raise AttributeError(name)
+E       AttributeError: parse_env_file
+
+src/click/utils.py:676: AttributeError
+____________________ test_malformed_env_file_fails_command _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_malformed_env_file_fails_0')
+
+    def test_malformed_env_file_fails_command(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_NAME=ok\nbroken\n")
+        result = CliRunner().invoke(make_cli(str(path)), [])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'env_file'")>.exit_code
+
+tests/test_environment_file_as_envvar.py:129: AssertionError
+________________________ test_default_env_file_is_none _________________________
+
+    def test_default_env_file_is_none():
+        ctx = click.Context(click.Command("cli"))
+>       assert ctx.env_file is None
+               ^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'env_file'
+
+tests/test_environment_file_as_envvar.py:141: AttributeError
+________________________ test_explicit_envvar_from_file ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_explicit_envvar_from_file0')
+
+    def test_explicit_envvar_from_file(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_NAME=from-file\n")
+        result = CliRunner().invoke(make_cli(str(path)), [])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'env_file'")>.exit_code
+
+tests/test_environment_file_as_envvar.py:147: AssertionError
+________________________ test_env_file_accepts_pathlike ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_env_file_accepts_pathlike0')
+
+    def test_env_file_accepts_pathlike(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_NAME=pathlike\n")
+        result = CliRunner().invoke(make_cli(path), [])
+>       assert result.output == "'pathlike' ENVIRONMENT\n"
+E       assert '' == "'pathlike' ENVIRONMENT\n"
+E         
+E         - 'pathlike' ENVIRONMENT
+
+tests/test_environment_file_as_envvar.py:154: AssertionError
+_________________________ test_env_file_passed_to_main _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_env_file_passed_to_main0')
+
+    def test_env_file_passed_to_main(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_NAME=via-main\n")
+        cli = make_cli(None)
+        result = CliRunner().invoke(cli, [], env_file=str(path))
+>       assert result.output == "'via-main' ENVIRONMENT\n"
+E       assert '' == "'via-main' ENVIRONMENT\n"
+E         
+E         - 'via-main' ENVIRONMENT
+
+tests/test_environment_file_as_envvar.py:161: AssertionError
+___________________ test_env_file_with_multiple_envvar_names ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_env_file_with_multiple_en0')
+
+    def test_env_file_with_multiple_envvar_names(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_SECOND=second\n")
+        cli = make_cli(str(path), envvar=[f"{PREFIX}_FIRST", f"{PREFIX}_SECOND"])
+        result = CliRunner().invoke(cli, [])
+>       assert result.output == "'second' ENVIRONMENT\n"
+E       assert '' == "'second' ENVIRONMENT\n"
+E         
+E         - 'second' ENVIRONMENT
+
+tests/test_environment_file_as_envvar.py:168: AssertionError
+______________________ test_auto_envvar_prefix_from_file _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_auto_envvar_prefix_from_f0')
+
+    def test_auto_envvar_prefix_from_file(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_SUB_LEVEL=deep\n{PREFIX}_TOP=top\n")
+    
+        @click.group(context_settings={"env_file": str(path)})
+        @click.option("--top")
+        def cli(top):
+            click.echo(f"top={top}")
+    
+        @cli.command()
+        @click.option("--level")
+        @click.pass_context
+        def sub(ctx, level):
+            click.echo(f"level={level} {ctx.get_parameter_source('level').name}")
+    
+        result = CliRunner().invoke(cli, ["sub"], auto_envvar_prefix=PREFIX)
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'env_file'")>.exit_code
+
+tests/test_environment_file_as_envvar.py:186: AssertionError
+________________________ test_argument_envvar_from_file ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_argument_envvar_from_file0')
+
+    def test_argument_envvar_from_file(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_ARG=arg-value\n")
+    
+        @click.command(context_settings={"env_file": str(path)})
+        @click.argument("value", envvar=f"{PREFIX}_ARG")
+        def cli(value):
+            click.echo(value)
+    
+        result = CliRunner().invoke(cli, [])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'env_file'")>.exit_code
+
+tests/test_environment_file_as_envvar.py:199: AssertionError
+__________________ test_empty_file_value_is_treated_as_unset ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_empty_file_value_is_treat0')
+
+    def test_empty_file_value_is_treated_as_unset(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_NAME=\n")
+        result = CliRunner().invoke(make_cli(str(path), default="dflt"), [])
+>       assert result.output == "'dflt' DEFAULT\n"
+E       assert '' == "'dflt' DEFAULT\n"
+E         
+E         - 'dflt' DEFAULT
+
+tests/test_environment_file_as_envvar.py:206: AssertionError
+____________________ test_real_environment_takes_precedence ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_environment_takes_pr0')
+
+    def test_real_environment_takes_precedence(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_NAME=from-file\n")
+        result = CliRunner().invoke(
+            make_cli(str(path)), [], env={f"{PREFIX}_NAME": "from-env"}
+        )
+>       assert result.output == "'from-env' ENVIRONMENT\n"
+E       assert '' == "'from-env' ENVIRONMENT\n"
+E         
+E         - 'from-env' ENVIRONMENT
+
+tests/test_environment_file_as_envvar.py:219: AssertionError
+____________________ test_real_auto_envvar_takes_precedence ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_auto_envvar_takes_pr0')
+
+    def test_real_auto_envvar_takes_precedence(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_NAME=from-file\n")
+    
+        @click.command(context_settings={"env_file": str(path)})
+        @click.option("--name")
+        def cli(name):
+            click.echo(name)
+    
+        result = CliRunner().invoke(
+            cli, [], auto_envvar_prefix=PREFIX, env={f"{PREFIX}_NAME": "from-env"}
+        )
+>       assert result.output == "from-env\n"
+E       AssertionError: assert '' == 'from-env\n'
+E         
+E         - from-env
+
+tests/test_environment_file_as_envvar.py:233: AssertionError
+_______________________ test_command_line_overrides_file _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_command_line_overrides_fi0')
+
+    def test_command_line_overrides_file(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_NAME=from-file\n")
+        result = CliRunner().invoke(make_cli(str(path)), ["--name", "cli"])
+>       assert result.output == "'cli' COMMANDLINE\n"
+E       assert '' == "'cli' COMMANDLINE\n"
+E         
+E         - 'cli' COMMANDLINE
+
+tests/test_environment_file_as_envvar.py:239: AssertionError
+_ test_file_overrides_default_map_and_default[CLICK_ENVFILE_TEST_NAME=from-file\n-'from-file' ENVIRONMENT\n] _
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_file_overrides_default_ma0')
+file_text = 'CLICK_ENVFILE_TEST_NAME=from-file\n'
+expected = "'from-file' ENVIRONMENT\n"
+
+    @pytest.mark.parametrize(
+        ("file_text", "expected"),
+        [
+            (f"{PREFIX}_NAME=from-file\n", "'from-file' ENVIRONMENT\n"),
+            ("", "'from-map' DEFAULT_MAP\n"),
+        ],
+    )
+    def test_file_overrides_default_map_and_default(tmp_path, file_text, expected):
+        path = write(tmp_path, file_text)
+    
+        @click.command(
+            context_settings={"env_file": str(path), "default_map": {"name": "from-map"}}
+        )
+        @click.option("--name", envvar=f"{PREFIX}_NAME", default="dflt")
+        @click.pass_context
+        def cli(ctx, name):
+            click.echo(f"{name!r} {ctx.get_parameter_source('name').name}")
+    
+>       assert CliRunner().invoke(cli, []).output == expected
+E       assert '' == "'from-file' ENVIRONMENT\n"
+E         
+E         - 'from-file' ENVIRONMENT
+
+tests/test_environment_file_as_envvar.py:260: AssertionError
+____ test_file_overrides_default_map_and_default[-'from-map' DEFAULT_MAP\n] ____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_file_overrides_default_ma1')
+file_text = '', expected = "'from-map' DEFAULT_MAP\n"
+
+    @pytest.mark.parametrize(
+        ("file_text", "expected"),
+        [
+            (f"{PREFIX}_NAME=from-file\n", "'from-file' ENVIRONMENT\n"),
+            ("", "'from-map' DEFAULT_MAP\n"),
+        ],
+    )
+    def test_file_overrides_default_map_and_default(tmp_path, file_text, expected):
+        path = write(tmp_path, file_text)
+    
+        @click.command(
+            context_settings={"env_file": str(path), "default_map": {"name": "from-map"}}
+        )
+        @click.option("--name", envvar=f"{PREFIX}_NAME", default="dflt")
+        @click.pass_context
+        def cli(ctx, name):
+            click.echo(f"{name!r} {ctx.get_parameter_source('name').name}")
+    
+>       assert CliRunner().invoke(cli, []).output == expected
+E       assert '' == "'from-map' DEFAULT_MAP\n"
+E         
+E         - 'from-map' DEFAULT_MAP
+
+tests/test_environment_file_as_envvar.py:260: AssertionError
+_________________________ test_file_overrides_default __________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_file_overrides_default0')
+
+    def test_file_overrides_default(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_NAME=from-file\n")
+        result = CliRunner().invoke(make_cli(str(path), default="dflt"), [])
+>       assert result.output == "'from-file' ENVIRONMENT\n"
+E       assert '' == "'from-file' ENVIRONMENT\n"
+E         
+E         - 'from-file' ENVIRONMENT
+
+tests/test_environment_file_as_envvar.py:266: AssertionError
+_________________________ test_missing_file_is_ignored _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_missing_file_is_ignored0')
+
+    def test_missing_file_is_ignored(tmp_path):
+        cli = make_cli(str(tmp_path / "missing.env"), default="dflt")
+        result = CliRunner().invoke(cli, [])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'env_file'")>.exit_code
+
+tests/test_environment_file_as_envvar.py:277: AssertionError
+____________________ test_env_file_inherited_by_sub_context ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_env_file_inherited_by_sub0')
+
+    def test_env_file_inherited_by_sub_context(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_SUB=inherited\n")
+    
+        @click.group(context_settings={"env_file": str(path)})
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--value", envvar=f"{PREFIX}_SUB")
+        @click.pass_context
+        def sub(ctx, value):
+            click.echo(f"{ctx.env_file} {value}")
+    
+        result = CliRunner().invoke(cli, ["sub"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'env_file'")>.exit_code
+
+tests/test_environment_file_as_envvar.py:300: AssertionError
+____________________ test_sub_context_can_override_env_file ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_sub_context_can_override_0')
+
+    def test_sub_context_can_override_env_file(tmp_path):
+        root_path = write(tmp_path, f"{PREFIX}_SUB=root\n", name="root.env")
+        sub_path = write(tmp_path, f"{PREFIX}_SUB=sub\n", name="sub.env")
+    
+        @click.group(context_settings={"env_file": str(root_path)})
+        def cli():
+            pass
+    
+        @cli.command(context_settings={"env_file": str(sub_path)})
+        @click.option("--value", envvar=f"{PREFIX}_SUB")
+        def sub(value):
+            click.echo(value)
+    
+>       assert CliRunner().invoke(cli, ["sub"]).output == "sub\n"
+E       AssertionError: assert '' == 'sub\n'
+E         
+E         - sub
+
+tests/test_environment_file_as_envvar.py:317: AssertionError
+___________________ test_env_file_read_once_per_root_context ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_env_file_read_once_per_ro0')
+
+    def test_env_file_read_once_per_root_context(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_A=a1\n{PREFIX}_B=b1\n")
+    
+        @click.group(context_settings={"env_file": str(path)})
+        @click.option("--a", envvar=f"{PREFIX}_A")
+        def cli(a):
+            click.echo(f"a={a}")
+            # Changing the file after it was read has no effect on sub-commands
+            # of the same invocation.
+            path.write_text(f"{PREFIX}_A=a2\n{PREFIX}_B=b2\n", encoding="utf-8")
+    
+        @cli.command()
+        @click.option("--b", envvar=f"{PREFIX}_B")
+        def sub(b):
+            click.echo(f"b={b}")
+    
+        result = CliRunner().invoke(cli, ["sub"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'env_file'")>.exit_code
+
+tests/test_environment_file_as_envvar.py:337: AssertionError
+____________________ test_multiple_option_splits_file_value ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_multiple_option_splits_fi0')
+
+    def test_multiple_option_splits_file_value(tmp_path):
+        path = write(tmp_path, f'{PREFIX}_ITEMS="x y  z"\n')
+    
+        @click.command(context_settings={"env_file": str(path)})
+        @click.option("--item", multiple=True, envvar=f"{PREFIX}_ITEMS")
+        def cli(item):
+            click.echo(repr(item))
+    
+>       assert CliRunner().invoke(cli, []).output == "('x', 'y', 'z')\n"
+E       assert '' == "('x', 'y', 'z')\n"
+E         
+E         - ('x', 'y', 'z')
+
+tests/test_environment_file_as_envvar.py:358: AssertionError
+_____________________ test_nargs_option_splits_file_value ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_nargs_option_splits_file_0')
+
+    def test_nargs_option_splits_file_value(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_POINT=1 2\n")
+    
+        @click.command(context_settings={"env_file": str(path)})
+        @click.option("--point", nargs=2, type=int, envvar=f"{PREFIX}_POINT")
+        def cli(point):
+            click.echo(repr(point))
+    
+>       assert CliRunner().invoke(cli, []).output == "(1, 2)\n"
+E       AssertionError: assert '' == '(1, 2)\n'
+E         
+E         - (1, 2)
+
+tests/test_environment_file_as_envvar.py:369: AssertionError
+__________________ test_path_multiple_splits_with_os_pathsep ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_path_multiple_splits_with0')
+
+    def test_path_multiple_splits_with_os_pathsep(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_PATHS=a{os.pathsep}b\n")
+    
+        @click.command(context_settings={"env_file": str(path)})
+        @click.option("--p", multiple=True, type=click.Path(), envvar=f"{PREFIX}_PATHS")
+        def cli(p):
+            click.echo(repr(p))
+    
+>       assert CliRunner().invoke(cli, []).output == "('a', 'b')\n"
+E       assert '' == "('a', 'b')\n"
+E         
+E         - ('a', 'b')
+
+tests/test_environment_file_as_envvar.py:380: AssertionError
+_____________________________ test_flag_from_file ______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_flag_from_file0')
+
+    def test_flag_from_file(tmp_path):
+        path = write(tmp_path, f"{PREFIX}_FLAG=true\n")
+    
+        @click.command(context_settings={"env_file": str(path)})
+        @click.option("--flag/--no-flag", envvar=f"{PREFIX}_FLAG")
+        def cli(flag):
+            click.echo(repr(flag))
+    
+>       assert CliRunner().invoke(cli, []).output == "True\n"
+E       AssertionError: assert '' == 'True\n'
+E         
+E         - True
+
+tests/test_environment_file_as_envvar.py:391: AssertionError
+34 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 14.32s
+reward=0.0 fail_to_pass=0/34 pass_to_pass_failed=0/2434 patch=empty tamper=0

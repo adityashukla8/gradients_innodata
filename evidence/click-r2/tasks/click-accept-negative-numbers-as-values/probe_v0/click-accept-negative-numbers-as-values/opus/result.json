@@ -1,0 +1,12 @@
+{
+  "task": "click-accept-negative-numbers-as-values",
+  "model": "opus",
+  "reward": 1.0,
+  "f2p_passed": 39,
+  "f2p_total": 39,
+  "p2p_failed": 0,
+  "missed_tests": [],
+  "cost_usd": 0.497,
+  "turns": 25,
+  "patch_lines": 284
+}

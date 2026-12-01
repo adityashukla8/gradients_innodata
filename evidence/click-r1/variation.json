@@ -1,0 +1,490 @@
+{
+  "tasks": [
+    {
+      "id": "click-abbreviated-long-options",
+      "axis": "behaviour-change",
+      "primary_module": "src/click/parser.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/core.py",
+        "src/click/parser.py"
+      ],
+      "functions": [
+        "Context",
+        "_OptionParser",
+        "_match_long_opt",
+        "_resolve_abbreviated_opt"
+      ],
+      "added": 86,
+      "removed": 1
+    },
+    {
+      "id": "click-conditionally-required-options",
+      "axis": "cross-constraints",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/core.py"
+      ],
+      "functions": [
+        "Argument",
+        "Option",
+        "Parameter",
+        "_check_missing",
+        "_format_required_if_reason",
+        "iter_params_for_processing",
+        "process_value",
+        "required_if_met",
+        "visit"
+      ],
+      "added": 167,
+      "removed": 3
+    },
+    {
+      "id": "click-duration-parameter-type",
+      "axis": "value-types",
+      "primary_module": "src/click/types.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/__init__.py",
+        "src/click/types.py"
+      ],
+      "functions": [
+        "DateTime",
+        "Duration",
+        "DurationInfoDict",
+        "_NumberParamTypeBase",
+        "__init__",
+        "__repr__",
+        "_describe_range",
+        "_parse",
+        "convert",
+        "from",
+        "get_metavar",
+        "import",
+        "to_info_dict"
+      ],
+      "added": 176,
+      "removed": 0
+    },
+    {
+      "id": "click-environment-file-as-envvar-source",
+      "axis": "configuration",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/core.py",
+        "src/click/utils.py"
+      ],
+      "functions": [
+        "Context",
+        "Option",
+        "Parameter",
+        "__getattr__",
+        "_expand_args",
+        "_get_env_file_values",
+        "_lookup_envvar",
+        "from",
+        "parse_env_file"
+      ],
+      "added": 149,
+      "removed": 3
+    },
+    {
+      "id": "click-group-before-subcommand-hook",
+      "axis": "extension-hooks",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/core.py"
+      ],
+      "functions": [
+        "Group",
+        "_invoke_subcommand",
+        "before_invoke",
+        "cli",
+        "get_command",
+        "log_command"
+      ],
+      "added": 64,
+      "removed": 2
+    },
+    {
+      "id": "click-limit-prompt-retry-attempts",
+      "axis": "io-interaction",
+      "primary_module": "src/click/termui.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/core.py",
+        "src/click/termui.py"
+      ],
+      "functions": [
+        "Option",
+        "fail",
+        "prompt"
+      ],
+      "added": 54,
+      "removed": 2
+    },
+    {
+      "id": "click-option-groups-in-help-output",
+      "axis": "presentation",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/core.py"
+      ],
+      "functions": [
+        "Command",
+        "Option",
+        "format_arguments"
+      ],
+      "added": 64,
+      "removed": 3
+    },
+    {
+      "id": "click-recursive-help-page-export",
+      "axis": "developer-tooling",
+      "primary_module": "src/click/testing.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/testing.py"
+      ],
+      "functions": [
+        "CliRunner",
+        "collect_help",
+        "render",
+        "walk"
+      ],
+      "added": 77,
+      "removed": 0
+    },
+    {
+      "id": "click-terminal-hyperlinks-in-style",
+      "axis": "presentation",
+      "primary_module": "src/click/termui.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/_compat.py",
+        "src/click/termui.py"
+      ],
+      "functions": [
+        "WIN",
+        "secho",
+        "style"
+      ],
+      "added": 41,
+      "removed": 3
+    }
+  ],
+  "distinct_axes": 8,
+  "distinct_primary_modules": 5,
+  "pairs": [
+    {
+      "a": "click-abbreviated-long-options",
+      "b": "click-conditionally-required-options",
+      "instruction_cosine": 0.197,
+      "file_jaccard": 0.5,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.262
+    },
+    {
+      "a": "click-abbreviated-long-options",
+      "b": "click-duration-parameter-type",
+      "instruction_cosine": 0.12,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.159
+    },
+    {
+      "a": "click-abbreviated-long-options",
+      "b": "click-environment-file-as-envvar-source",
+      "instruction_cosine": 0.258,
+      "file_jaccard": 0.333,
+      "function_jaccard": 0.083,
+      "test_api_jaccard": 0.255
+    },
+    {
+      "a": "click-abbreviated-long-options",
+      "b": "click-group-before-subcommand-hook",
+      "instruction_cosine": 0.185,
+      "file_jaccard": 0.5,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.138
+    },
+    {
+      "a": "click-abbreviated-long-options",
+      "b": "click-limit-prompt-retry-attempts",
+      "instruction_cosine": 0.197,
+      "file_jaccard": 0.333,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.119
+    },
+    {
+      "a": "click-abbreviated-long-options",
+      "b": "click-option-groups-in-help-output",
+      "instruction_cosine": 0.213,
+      "file_jaccard": 0.5,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.132
+    },
+    {
+      "a": "click-abbreviated-long-options",
+      "b": "click-recursive-help-page-export",
+      "instruction_cosine": 0.183,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.079
+    },
+    {
+      "a": "click-abbreviated-long-options",
+      "b": "click-terminal-hyperlinks-in-style",
+      "instruction_cosine": 0.12,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.095
+    },
+    {
+      "a": "click-conditionally-required-options",
+      "b": "click-duration-parameter-type",
+      "instruction_cosine": 0.128,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.2
+    },
+    {
+      "a": "click-conditionally-required-options",
+      "b": "click-environment-file-as-envvar-source",
+      "instruction_cosine": 0.225,
+      "file_jaccard": 0.5,
+      "function_jaccard": 0.125,
+      "test_api_jaccard": 0.216
+    },
+    {
+      "a": "click-conditionally-required-options",
+      "b": "click-group-before-subcommand-hook",
+      "instruction_cosine": 0.196,
+      "file_jaccard": 1.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.131
+    },
+    {
+      "a": "click-conditionally-required-options",
+      "b": "click-limit-prompt-retry-attempts",
+      "instruction_cosine": 0.212,
+      "file_jaccard": 0.5,
+      "function_jaccard": 0.091,
+      "test_api_jaccard": 0.111
+    },
+    {
+      "a": "click-conditionally-required-options",
+      "b": "click-option-groups-in-help-output",
+      "instruction_cosine": 0.246,
+      "file_jaccard": 1.0,
+      "function_jaccard": 0.091,
+      "test_api_jaccard": 0.211
+    },
+    {
+      "a": "click-conditionally-required-options",
+      "b": "click-recursive-help-page-export",
+      "instruction_cosine": 0.178,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.104
+    },
+    {
+      "a": "click-conditionally-required-options",
+      "b": "click-terminal-hyperlinks-in-style",
+      "instruction_cosine": 0.105,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.114
+    },
+    {
+      "a": "click-duration-parameter-type",
+      "b": "click-environment-file-as-envvar-source",
+      "instruction_cosine": 0.15,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.048,
+      "test_api_jaccard": 0.2
+    },
+    {
+      "a": "click-duration-parameter-type",
+      "b": "click-group-before-subcommand-hook",
+      "instruction_cosine": 0.111,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.081
+    },
+    {
+      "a": "click-duration-parameter-type",
+      "b": "click-limit-prompt-retry-attempts",
+      "instruction_cosine": 0.176,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.116
+    },
+    {
+      "a": "click-duration-parameter-type",
+      "b": "click-option-groups-in-help-output",
+      "instruction_cosine": 0.158,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.189
+    },
+    {
+      "a": "click-duration-parameter-type",
+      "b": "click-recursive-help-page-export",
+      "instruction_cosine": 0.104,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.064
+    },
+    {
+      "a": "click-duration-parameter-type",
+      "b": "click-terminal-hyperlinks-in-style",
+      "instruction_cosine": 0.099,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.119
+    },
+    {
+      "a": "click-environment-file-as-envvar-source",
+      "b": "click-group-before-subcommand-hook",
+      "instruction_cosine": 0.201,
+      "file_jaccard": 0.5,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.154
+    },
+    {
+      "a": "click-environment-file-as-envvar-source",
+      "b": "click-limit-prompt-retry-attempts",
+      "instruction_cosine": 0.191,
+      "file_jaccard": 0.333,
+      "function_jaccard": 0.091,
+      "test_api_jaccard": 0.077
+    },
+    {
+      "a": "click-environment-file-as-envvar-source",
+      "b": "click-option-groups-in-help-output",
+      "instruction_cosine": 0.189,
+      "file_jaccard": 0.5,
+      "function_jaccard": 0.091,
+      "test_api_jaccard": 0.209
+    },
+    {
+      "a": "click-environment-file-as-envvar-source",
+      "b": "click-recursive-help-page-export",
+      "instruction_cosine": 0.257,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.182
+    },
+    {
+      "a": "click-environment-file-as-envvar-source",
+      "b": "click-terminal-hyperlinks-in-style",
+      "instruction_cosine": 0.151,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.1
+    },
+    {
+      "a": "click-group-before-subcommand-hook",
+      "b": "click-limit-prompt-retry-attempts",
+      "instruction_cosine": 0.166,
+      "file_jaccard": 0.5,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.105
+    },
+    {
+      "a": "click-group-before-subcommand-hook",
+      "b": "click-option-groups-in-help-output",
+      "instruction_cosine": 0.166,
+      "file_jaccard": 1.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.113
+    },
+    {
+      "a": "click-group-before-subcommand-hook",
+      "b": "click-recursive-help-page-export",
+      "instruction_cosine": 0.243,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.153
+    },
+    {
+      "a": "click-group-before-subcommand-hook",
+      "b": "click-terminal-hyperlinks-in-style",
+      "instruction_cosine": 0.086,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.069
+    },
+    {
+      "a": "click-limit-prompt-retry-attempts",
+      "b": "click-option-groups-in-help-output",
+      "instruction_cosine": 0.193,
+      "file_jaccard": 0.5,
+      "function_jaccard": 0.2,
+      "test_api_jaccard": 0.143
+    },
+    {
+      "a": "click-limit-prompt-retry-attempts",
+      "b": "click-recursive-help-page-export",
+      "instruction_cosine": 0.135,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.068
+    },
+    {
+      "a": "click-limit-prompt-retry-attempts",
+      "b": "click-terminal-hyperlinks-in-style",
+      "instruction_cosine": 0.135,
+      "file_jaccard": 0.333,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.103
+    },
+    {
+      "a": "click-option-groups-in-help-output",
+      "b": "click-recursive-help-page-export",
+      "instruction_cosine": 0.236,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.136
+    },
+    {
+      "a": "click-option-groups-in-help-output",
+      "b": "click-terminal-hyperlinks-in-style",
+      "instruction_cosine": 0.18,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.114
+    },
+    {
+      "a": "click-recursive-help-page-export",
+      "b": "click-terminal-hyperlinks-in-style",
+      "instruction_cosine": 0.156,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.083
+    }
+  ],
+  "summary": {
+    "instruction_cosine": {
+      "mean": 0.174,
+      "max": 0.258
+    },
+    "file_jaccard": {
+      "mean": 0.245,
+      "max": 1.0
+    },
+    "function_jaccard": {
+      "mean": 0.023,
+      "max": 0.2
+    },
+    "test_api_jaccard": {
+      "mean": 0.136,
+      "max": 0.262
+    }
+  }
+}

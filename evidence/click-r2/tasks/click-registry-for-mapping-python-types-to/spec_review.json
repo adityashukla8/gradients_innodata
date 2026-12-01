@@ -1,0 +1,558 @@
+{
+  "review": {
+    "pass": true,
+    "traceability": [
+      {
+        "test": "test_explicit_type_uses_registered_instance",
+        "requirements": [
+          2,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_registered_instance_shared_between_parameters",
+        "requirements": [
+          2,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_registered_type_converts_command_line_value",
+        "requirements": [
+          6,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_registered_type_failure_is_usage_error",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_registered_type_used_by_convert_type_via_tuple_type",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_register_stdlib_and_enum_types",
+        "requirements": [
+          2,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_factory_class_creates_fresh_instance_per_parameter",
+        "requirements": [
+          2,
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_factory_function_called_once_per_parameter",
+        "requirements": [
+          2,
+          6,
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_factory_returning_non_param_type_raises_type_error",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_base_registration_covers_subclasses",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_exact_registration_beats_base_registration",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_base_registration_covers_subclass_default",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_registration_for_subclass_does_not_affect_base",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_infers_registered_type",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_inferred_type_converts_value",
+        "requirements": [
+          6,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nargs_default_infers_registered_type_per_item",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_tuple_default_gives_tuple_of_registered_and_builtin",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_tuple_default_converts_values",
+        "requirements": [
+          6,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_explicit_param_type_instance_wins_over_registry",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_flag_value_infers_registered_type",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_register_builtin_raises_value_error[str/int/float/bool]",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_builtin_mappings_unchanged_after_failed_register[*]",
+        "requirements": [
+          4,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_register_object_raises_value_error",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_register_non_class_raises_type_error[*]",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_register_non_callable_param_type_raises_type_error[*]",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_unregister_unknown_type_raises_key_error",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_unregister_twice_raises_key_error",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_unregister_restores_func_param_type_fallback",
+        "requirements": [
+          5,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_unregister_restores_string_fallback_for_default",
+        "requirements": [
+          5,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_unregister_only_removes_exact_class",
+        "requirements": [
+          5,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_register_again_replaces_entry",
+        "requirements": [
+          3,
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_register_returns_none",
+        "requirements": [
+          2,
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_registered_param_type_class_used_as_factory_not_asserted",
+        "requirements": [
+          2,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_unregistered_callable_type_still_func_param_type",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_builtin_subclass_can_be_registered",
+        "requirements": [
+          4,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_pass_type_factory_receives_concrete_subclass",
+        "requirements": [
+          2,
+          6,
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_pass_type_default_is_false",
+        "requirements": [
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_pass_type_enum_registration_with_choice",
+        "requirements": [
+          2,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_pass_type_enum_registration_covers_int_enum",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_pass_type_enum_end_to_end",
+        "requirements": [
+          6,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_pass_type_tuple_default_passes_each_element_class",
+        "requirements": [
+          2,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_pass_type_with_instance_raises_type_error",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_pass_type_is_keyword_only",
+        "requirements": [
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_reregister_without_pass_type_resets_it",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_get_registered_type_returns_instance",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_get_registered_type_walks_mro_and_prefers_exact",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_get_registered_type_calls_factory_each_time",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_get_registered_type_unregistered_returns_none[*]",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_get_registered_type_none_after_unregister",
+        "requirements": [
+          5,
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_get_registered_type_non_class_raises_type_error[*]",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_register_generic_alias_raises_type_error[*]",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_registration_after_definition_does_not_change_command",
+        "requirements": [
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_unregister_after_definition_keeps_resolved_type",
+        "requirements": [
+          7,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_replacing_registration_keeps_existing_parameter_type",
+        "requirements": [
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_environment_variable_uses_registered_type",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_map_uses_registered_type",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_prompt_uses_registered_type",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_uses_registered_type_metavar",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_shell_completion_uses_registered_type",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_info_dict_reports_registered_type",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_tuple_annotation_resolves_to_tuple[tuple/Tuple]",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_tuple_annotation_builtin_and_unregistered_elements",
+        "requirements": [
+          6,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_tuple_annotation_end_to_end",
+        "requirements": [
+          8,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_tuple_annotation_wins_over_default",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_tuple_annotation_pass_type_element",
+        "requirements": [
+          2,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_variadic_tuple_annotation_raises[*]",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_empty_tuple_annotation_raises[tuple/Tuple]",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nested_tuple_annotation_raises[*]",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_tuple_annotation_uninstantiated_param_type_element_asserts",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      }
+    ],
+    "untested_requirements": [
+      "Req 9: get_registered_type uses 'the same factory call' as resolution, so a factory that returns a non-ParamType should raise TypeError there too. No test covers this.",
+      "Req 4: 'nothing is registered if it fails' is tested only for pass_type with an instance. No test checks that a failed non-callable param_type or non-class py_type leaves the registry empty.",
+      "Req 6: no test covers a class whose MRO includes a built-in and is resolved from an inferred default (IntEnum default is covered; a str-subclass default is not)."
+    ],
+    "solution_leak": {
+      "leak": false,
+      "details": "The document describes only observable behaviour: MRO lookup, priority rules, exact error messages and the public signatures. It does not mention private helpers (_type_registry, _lookup_registered_type, _convert_tuple_annotation) or how they are written."
+    },
+    "typos": [],
+    "realism": {
+      "score": 4,
+      "comment": "Users of Click often ask for a way to map custom classes such as Decimal, Path or Enum to a ParamType, and for tuple[...] annotation support. The API fits Click's style. Shipping both features in one task is a bit broad, but still plausible."
+    },
+    "test_quality": {
+      "ok": true,
+      "comment": "The tests go only through the public API (click.register_type, click.Option or Argument, CliRunner, ShellComplete, to_info_dict). An autouse fixture unregisters every test class, so the tests are deterministic and isolated. The exact-message assertions match strings the document requires word for word, and the substring matches use phrases the document requires. Call-count and call-order checks on factories follow from Req 2 and Req 7 (resolved once, at creation). I could not run the suite in this environment (command approval was denied). Coverage was checked by reading the code against Click's existing Parameter/Option type-resolution path: there is one convert_type call per parameter, plus _pick_type only for non-bool flags.",
+      "overconstraining_tests": []
+    },
+    "structured_data_schema": {
+      "applicable": false,
+      "ok": true,
+      "details": "No structured output is required. The required error messages are spelled out exactly in the document."
+    },
+    "fixes": [
+      "Optional: add a test where a pass_type or plain factory returns a non-ParamType through click.get_registered_type, and assert TypeError matching 'not a ParamType instance' (Req 9 implies this).",
+      "Optional: add a test that register_type(Decimal, 42) raising TypeError leaves the registry unchanged (unregister_type(Decimal) raises KeyError), to exercise 'nothing is registered if it fails'.",
+      "Optional: in Req 5, say what unregister_type does with a non-class or unhashable argument (the reference raises KeyError). This is currently unspecified, though no test depends on it."
+    ]
+  },
+  "history": [
+    {
+      "round": 0,
+      "pass": true,
+      "uncovered": 0,
+      "untraced": 39,
+      "leak": false,
+      "typos": 0,
+      "realism": 4
+    }
+  ],
+  "pass": true
+}

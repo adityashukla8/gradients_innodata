@@ -1,0 +1,65 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..707994a 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1296,15 +1296,26 @@ class Command:
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all the options into the formatter if they exist."""
+         opts = []
++        groups: dict[str, list[tuple[str, str]]] = {}
++        help_option = self.get_help_option(ctx)
+         for param in self.get_params(ctx):
+             rv = param.get_help_record(ctx)
+-            if rv is not None and not isinstance(param, Argument):
++            if rv is None or isinstance(param, Argument):
++                continue
++            group = getattr(param, "help_group", None)
++            if group is None or param is help_option:
+                 opts.append(rv)
++            else:
++                groups.setdefault(group, []).append(rv)
+ 
+         if opts:
+             with formatter.section(_("Options")):
+                 formatter.write_dl(opts)
+ 
++        for group, records in groups.items():
++            with formatter.section(group):
++                formatter.write_dl(records)
++
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all arguments into the formatter, if at least one is documented.
+ 
+@@ -2999,8 +3010,15 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        help_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        if help_group is not None:
++            if not isinstance(help_group, str):
++                raise TypeError("'help_group' must be a string or None.")
++            if not help_group.strip():
++                raise ValueError("'help_group' must not be empty.")
++
+         super().__init__(
+             param_decls,
+             type=type,
+@@ -3027,6 +3045,7 @@ class Option(Parameter):
+         self.prompt_required = prompt_required
+         self.hide_input = hide_input
+         self.hidden = hidden
++        self.help_group = help_group
+ 
+         # Phase 2: flag-kind inference.
+         self.is_flag, self._flag_needs_value = self._infer_flag_kind(
+@@ -3217,6 +3236,8 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.help_group is not None:
++            info_dict["help_group"] = self.help_group
+         return info_dict
+ 
+     def get_default(

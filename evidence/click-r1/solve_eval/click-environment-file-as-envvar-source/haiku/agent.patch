@@ -1,0 +1,218 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..f419943 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,4 +1,13 @@
+-## Version 8.5.1
++## Version 8.6.0
++
++Unreleased
++
++- Add an `env_file` context setting, which names a dotenv-style file. Its values are
++  used for environment variables that are absent from `os.environ`, before
++  `default_map` and the parameter default. Add {func}`click.utils.parse_env_file`
++  to read such a file.
++
++# Version 8.5.1
+ 
+ Released 2026-11-09
+ 
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..c09839c 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -281,6 +281,14 @@ class Context:
+         context. ``Command.show_default`` overrides this default for the
+         specific command.
+ 
++    :param env_file: Path to a dotenv-style file (``KEY=VALUE`` lines). Its values
++        are used as a fallback for environment variables: they are consulted only
++        when the variable is absent from :data:`os.environ`. If not set, it defaults
++        to the value from the parent context.
++
++    .. versionadded:: 8.6
++        The ``env_file`` parameter.
++
+     .. versionchanged:: 8.2
+         The ``protected_args`` attribute is deprecated and will be removed in
+         Click 9.0. ``args`` will contain remaining unparsed tokens.
+@@ -336,6 +344,7 @@ class Context:
+     auto_envvar_prefix: str | None
+     color: bool | None
+     show_default: bool | None
++    env_file: str | os.PathLike[str] | None
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+@@ -360,6 +369,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        env_file: str | os.PathLike[str] | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +517,17 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        self._env_file_inherited = False
++
++        if env_file is None and parent is not None:
++            env_file = parent.env_file
++            self._env_file_inherited = env_file is not None
++
++        #: Path to a dotenv-style file whose values are used as a fallback for
++        #: environment variables, when they are absent from ``os.environ``.
++        self.env_file = env_file
++        self._env_file_cache: dict[str, str] | None = None
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+@@ -517,6 +538,43 @@ class Context:
+         self._param_default_explicit = {}
+         self._exit_stack = ExitStack()
+ 
++    def _env_file_vars(self) -> dict[str, str]:
++        """Return the values parsed from :attr:`env_file`.
++
++        The file is read on first use and the result is cached. A sub-context that
++        inherits the same ``env_file`` from its parent reuses the parent's cache, so
++        the file is read at most once per root invocation.
++        """
++        if self.env_file is None:
++            return {}
++
++        if self._env_file_inherited and self.parent is not None:
++            return self.parent._env_file_vars()
++
++        if self._env_file_cache is None:
++            from .utils import parse_env_file
++
++            try:
++                self._env_file_cache = parse_env_file(self.env_file)
++            except UsageError as e:
++                e.ctx = self
++                e.cmd = self.command
++                raise
++
++        return self._env_file_cache
++
++    def _lookup_env(self, name: str) -> str | None:
++        """Return the non-empty value of the environment variable ``name``.
++
++        ``os.environ`` is checked first. The :attr:`env_file` values are used only if
++        ``name`` is absent from ``os.environ``. Returns ``None`` if neither source has
++        a non-empty value.
++        """
++        if name in os.environ:
++            return os.environ[name] or None
++
++        return self._env_file_vars().get(name) or None
++
+     @property
+     def protected_args(self) -> list[str]:
+         import warnings
+@@ -2023,6 +2081,10 @@ class Group(Command):
+                 value = ctx.invoke(self._result_callback, value, **ctx.params)
+             return value
+ 
++        # Read the env file before the group callback runs, so that changes the
++        # callback makes to the file do not affect the sub-commands.
++        ctx._env_file_vars()
++
+         if not ctx._protected_args:
+             if self.invoke_without_command:
+                 # No subcommand was invoked, so the result callback is
+@@ -2728,13 +2790,10 @@ class Parameter(ABC):
+             return None
+ 
+         if isinstance(self.envvar, str):
+-            rv = os.environ.get(self.envvar)
+-
+-            if rv:
+-                return rv
++            return ctx._lookup_env(self.envvar)
+         else:
+             for envvar in self.envvar:
+-                rv = os.environ.get(envvar)
++                rv = ctx._lookup_env(envvar)
+ 
+                 # Return the first non-empty value of the list of environment variables.
+                 if rv:
+@@ -3569,7 +3628,7 @@ class Option(Parameter):
+ 
+         if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:
+             envvar = f"{ctx.auto_envvar_prefix}_{self.name.upper()}"
+-            rv = os.environ.get(envvar)
++            rv = ctx._lookup_env(envvar)
+ 
+             if rv:
+                 return rv
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..3b40880 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -469,6 +469,61 @@ def format_filename(
+     return filename
+ 
+ 
++def parse_env_file(path: str | os.PathLike[str]) -> dict[str, str]:
++    """Parse a dotenv-style file into a dictionary of environment variables.
++
++    Each non-blank line that is not a comment (starting with ``#``) must be
++    ``KEY=VALUE``, optionally prefixed with ``export ``. Surrounding whitespace is
++    stripped from the key and the value. One pair of matching surrounding single or
++    double quotes is removed from the value. There is no escape processing and no
++    variable expansion. If a key appears more than once, the last value wins.
++
++    A missing file returns an empty dictionary.
++
++    :param path: Path to the environment file. It is read as UTF-8.
++    :raise UsageError: If a line has no ``=`` or an empty key.
++
++    .. versionadded:: 8.6
++    """
++    # Imported here because ``exceptions`` depends on this module.
++    from .exceptions import UsageError
++
++    try:
++        with open(path, encoding="utf-8") as f:
++            lines = f.read().splitlines()
++    except FileNotFoundError:
++        return {}
++
++    result: dict[str, str] = {}
++
++    for lineno, raw_line in enumerate(lines, start=1):
++        line = raw_line.strip()
++
++        if not line or line.startswith("#"):
++            continue
++
++        if line.startswith("export "):
++            line = line[len("export ") :].lstrip()
++
++        key, sep, value = line.partition("=")
++        key = key.strip()
++
++        if not sep or not key:
++            raise UsageError(
++                f"Invalid line {lineno} in environment file"
++                f" '{format_filename(path)}'."
++            )
++
++        value = value.strip()
++
++        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
++            value = value[1:-1]
++
++        result[key] = value
++
++    return result
++
++
+ def get_app_dir(app_name: str, roaming: bool = True, force_posix: bool = False) -> str:
+     r"""Returns the config folder for the application.  The default behavior
+     is to return whatever is most appropriate for the operating system.

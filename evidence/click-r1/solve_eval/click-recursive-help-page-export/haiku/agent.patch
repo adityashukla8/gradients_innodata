@@ -1,0 +1,115 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..b979948 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,9 @@
++## Unreleased
++
++- Add {meth}`CliRunner.collect_help`, which returns the rendered help page of a
++  command and all of its nested subcommands, keyed by command path, without running
++  any command callback. Hidden commands are skipped unless `include_hidden=True`.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..95323ed 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -21,6 +21,7 @@ if t.TYPE_CHECKING:
+     from _typeshed import ReadableBuffer
+ 
+     from .core import Command
++    from .core import Context
+ 
+ if sys.platform == "win32":
+     CaptureMode: t.TypeAlias = t.Literal["sys"]  # pyright: ignore[reportRedeclaration]
+@@ -737,6 +738,88 @@ class CliRunner:
+             exc_info=exc_info,  # type: ignore
+         )
+ 
++    def collect_help(
++        self,
++        cli: Command,
++        include_hidden: bool = False,
++        prog_name: str | None = None,
++        *,
++        env: cabc.Mapping[str, str | None] | None = None,
++        color: bool = False,
++    ) -> dict[str, str]:
++        """Render the help page of ``cli`` and of every nested subcommand,
++        without invoking any command callback.
++
++        Returns a dictionary that maps each command path, such as
++        ``"cli"``, ``"cli sub"`` or ``"cli sub leaf"``, to the help text
++        that ``runner.invoke(cli, [*names, "--help"])`` would print for it.
++        Keys are inserted depth-first, in the order the groups list their
++        commands.
++
++        Commands are not parsed, so required options and arguments do not
++        cause errors. Exceptions raised while building contexts or rendering
++        help propagate to the caller, even when ``catch_exceptions`` is set.
++
++        :param cli: the command to collect the help pages from.
++        :param include_hidden: whether to include hidden commands and their
++                               subcommands. The root command is always
++                               included.
++        :param prog_name: the name of the root command. Defaults to
++                          :meth:`get_default_prog_name`.
++        :param env: the environment overrides, applied on top of the
++                    runner's ``env``, as in :meth:`invoke`.
++        :param color: whether the help text should keep ANSI color codes.
++
++        .. versionadded:: 8.6
++        """
++        from .core import MultiCommand
++
++        if prog_name is None:
++            prog_name = self.get_default_prog_name(cli)
++
++        def make_context(
++            cmd: Command, info_name: str | None, parent: Context | None
++        ) -> Context:
++            # Mirror Command.make_context() without parsing the arguments.
++            return cmd.context_class(
++                cmd, info_name=info_name, parent=parent, **cmd.context_settings
++            )
++
++        entries: list[tuple[str, Context]] = []
++
++        def walk(cmd: Command, ctx: Context, path: str) -> None:
++            entries.append((path, ctx))
++
++            if not isinstance(cmd, MultiCommand):
++                return
++
++            for name in cmd.list_commands(ctx):
++                sub = cmd.get_command(ctx, name)
++
++                if sub is None:
++                    continue
++
++                if sub.hidden and not include_hidden:
++                    continue
++
++                walk(sub, make_context(sub, name, ctx), f"{path} {name}")
++
++        with self.isolation(env=env, color=color):
++            walk(cli, make_context(cli, prog_name, None), prog_name)
++
++        pages: dict[str, str] = {}
++
++        for path, ctx in entries:
++            with self.isolation(env=env, color=color) as outstreams:
++                with ctx.scope(cleanup=False):
++                    utils.echo(ctx.get_help(), color=ctx.color)
++
++                output = outstreams[2].getvalue()
++
++            pages[path] = output.decode(self.charset, "replace").replace("\r\n", "\n")
++
++        return pages
++
+     @contextlib.contextmanager
+     def isolated_filesystem(
+         self, temp_dir: str | os.PathLike[str] | None = None

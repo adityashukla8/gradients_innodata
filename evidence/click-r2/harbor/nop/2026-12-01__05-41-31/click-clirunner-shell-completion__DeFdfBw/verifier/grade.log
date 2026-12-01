@@ -1,0 +1,1740 @@
+no agent changes found; grading the unmodified repository
++ /usr/local/bin/python3 -m pytest -p outcome_plugin -p no:cacheprovider -q --no-header -rN --continue-on-collection-errors -p ...
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 11%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.............. [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+.............................................................sssssssssss [ 64%]
+ssssssssss..................ss.......................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+................................s....................................... [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+....................................                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_list_form_matches_get_completions[args0---] _______________
+
+args = ['sub'], incomplete = '--'
+
+    @pytest.mark.parametrize(
+        ("args", "incomplete"),
+        [
+            (["sub"], "--"),
+            (["sub"], "--n"),
+            (["sub", "--name"], ""),
+            (["sub", "--name"], "a"),
+            ([], ""),
+            ([], "o"),
+            ([], "--"),
+        ],
+    )
+    def test_list_form_matches_get_completions(args, incomplete):
+        runner = click.testing.CliRunner()
+>       items = runner.complete(cli, args, incomplete)
+                ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:73: AttributeError
+______________ test_list_form_matches_get_completions[args1---n] _______________
+
+args = ['sub'], incomplete = '--n'
+
+    @pytest.mark.parametrize(
+        ("args", "incomplete"),
+        [
+            (["sub"], "--"),
+            (["sub"], "--n"),
+            (["sub", "--name"], ""),
+            (["sub", "--name"], "a"),
+            ([], ""),
+            ([], "o"),
+            ([], "--"),
+        ],
+    )
+    def test_list_form_matches_get_completions(args, incomplete):
+        runner = click.testing.CliRunner()
+>       items = runner.complete(cli, args, incomplete)
+                ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:73: AttributeError
+________________ test_list_form_matches_get_completions[args2-] ________________
+
+args = ['sub', '--name'], incomplete = ''
+
+    @pytest.mark.parametrize(
+        ("args", "incomplete"),
+        [
+            (["sub"], "--"),
+            (["sub"], "--n"),
+            (["sub", "--name"], ""),
+            (["sub", "--name"], "a"),
+            ([], ""),
+            ([], "o"),
+            ([], "--"),
+        ],
+    )
+    def test_list_form_matches_get_completions(args, incomplete):
+        runner = click.testing.CliRunner()
+>       items = runner.complete(cli, args, incomplete)
+                ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:73: AttributeError
+_______________ test_list_form_matches_get_completions[args3-a] ________________
+
+args = ['sub', '--name'], incomplete = 'a'
+
+    @pytest.mark.parametrize(
+        ("args", "incomplete"),
+        [
+            (["sub"], "--"),
+            (["sub"], "--n"),
+            (["sub", "--name"], ""),
+            (["sub", "--name"], "a"),
+            ([], ""),
+            ([], "o"),
+            ([], "--"),
+        ],
+    )
+    def test_list_form_matches_get_completions(args, incomplete):
+        runner = click.testing.CliRunner()
+>       items = runner.complete(cli, args, incomplete)
+                ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:73: AttributeError
+________________ test_list_form_matches_get_completions[args4-] ________________
+
+args = [], incomplete = ''
+
+    @pytest.mark.parametrize(
+        ("args", "incomplete"),
+        [
+            (["sub"], "--"),
+            (["sub"], "--n"),
+            (["sub", "--name"], ""),
+            (["sub", "--name"], "a"),
+            ([], ""),
+            ([], "o"),
+            ([], "--"),
+        ],
+    )
+    def test_list_form_matches_get_completions(args, incomplete):
+        runner = click.testing.CliRunner()
+>       items = runner.complete(cli, args, incomplete)
+                ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:73: AttributeError
+_______________ test_list_form_matches_get_completions[args5-o] ________________
+
+args = [], incomplete = 'o'
+
+    @pytest.mark.parametrize(
+        ("args", "incomplete"),
+        [
+            (["sub"], "--"),
+            (["sub"], "--n"),
+            (["sub", "--name"], ""),
+            (["sub", "--name"], "a"),
+            ([], ""),
+            ([], "o"),
+            ([], "--"),
+        ],
+    )
+    def test_list_form_matches_get_completions(args, incomplete):
+        runner = click.testing.CliRunner()
+>       items = runner.complete(cli, args, incomplete)
+                ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:73: AttributeError
+_______________ test_list_form_matches_get_completions[args6---] _______________
+
+args = [], incomplete = '--'
+
+    @pytest.mark.parametrize(
+        ("args", "incomplete"),
+        [
+            (["sub"], "--"),
+            (["sub"], "--n"),
+            (["sub", "--name"], ""),
+            (["sub", "--name"], "a"),
+            ([], ""),
+            ([], "o"),
+            ([], "--"),
+        ],
+    )
+    def test_list_form_matches_get_completions(args, incomplete):
+        runner = click.testing.CliRunner()
+>       items = runner.complete(cli, args, incomplete)
+                ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:73: AttributeError
+__________ test_list_form_returns_completion_items_with_type_and_help __________
+
+    def test_list_form_returns_completion_items_with_type_and_help():
+        runner = click.testing.CliRunner()
+>       items = runner.complete(cli, [], "")
+                ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:80: AttributeError
+________________________ test_list_form_concrete_values ________________________
+
+    def test_list_form_concrete_values():
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, ["sub"], "--")) == ["--name", "--count", "--help"]
+                       ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:89: AttributeError
+_______________________ test_defaults_complete_top_level _______________________
+
+    def test_defaults_complete_top_level():
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli)) == ["other", "sub"]
+                       ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:98: AttributeError
+_______________________ test_default_incomplete_is_empty _______________________
+
+    def test_default_incomplete_is_empty():
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, ["sub", "--name"])) == ["alice", "bob"]
+                       ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:103: AttributeError
+____________ test_string_args_equal_split_list[sub --name-as_list0] ____________
+
+as_string = 'sub --name', as_list = ['sub', '--name']
+
+    @pytest.mark.parametrize(
+        ("as_string", "as_list"),
+        [
+            ("sub --name", ["sub", "--name"]),
+            ("sub  --count 'a b'", ["sub", "--count", "a b"]),
+            ("", []),
+        ],
+    )
+    def test_string_args_equal_split_list(as_string, as_list):
+        runner = click.testing.CliRunner()
+        assert as_list == click.shell_completion.split_arg_string(as_string)
+>       assert _values(runner.complete(cli, as_string, "")) == _values(
+                       ^^^^^^^^^^^^^^^
+            runner.complete(cli, as_list, "")
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:120: AttributeError
+________ test_string_args_equal_split_list[sub  --count 'a b'-as_list1] ________
+
+as_string = "sub  --count 'a b'", as_list = ['sub', '--count', 'a b']
+
+    @pytest.mark.parametrize(
+        ("as_string", "as_list"),
+        [
+            ("sub --name", ["sub", "--name"]),
+            ("sub  --count 'a b'", ["sub", "--count", "a b"]),
+            ("", []),
+        ],
+    )
+    def test_string_args_equal_split_list(as_string, as_list):
+        runner = click.testing.CliRunner()
+        assert as_list == click.shell_completion.split_arg_string(as_string)
+>       assert _values(runner.complete(cli, as_string, "")) == _values(
+                       ^^^^^^^^^^^^^^^
+            runner.complete(cli, as_list, "")
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:120: AttributeError
+_________________ test_string_args_equal_split_list[-as_list2] _________________
+
+as_string = '', as_list = []
+
+    @pytest.mark.parametrize(
+        ("as_string", "as_list"),
+        [
+            ("sub --name", ["sub", "--name"]),
+            ("sub  --count 'a b'", ["sub", "--count", "a b"]),
+            ("", []),
+        ],
+    )
+    def test_string_args_equal_split_list(as_string, as_list):
+        runner = click.testing.CliRunner()
+        assert as_list == click.shell_completion.split_arg_string(as_string)
+>       assert _values(runner.complete(cli, as_string, "")) == _values(
+                       ^^^^^^^^^^^^^^^
+            runner.complete(cli, as_list, "")
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:120: AttributeError
+_______________ test_string_args_with_unclosed_quote_do_not_fail _______________
+
+    def test_string_args_with_unclosed_quote_do_not_fail():
+        seen = []
+    
+        def complete_x(ctx, param, incomplete):
+            seen.append(ctx.params.get("y"))
+            return ["done"]
+    
+        @click.command()
+        @click.option("--y")
+        @click.argument("x", shell_complete=complete_x)
+        def cmd(y, x):
+            pass
+    
+        runner = click.testing.CliRunner()
+        # shlex.split would raise on the unclosed quote.
+>       assert _values(runner.complete(cmd, "--y 'a b", "")) == ["done"]
+                       ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:140: AttributeError
+___________________________ test_tuple_args_accepted ___________________________
+
+    def test_tuple_args_accepted():
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, ("sub",), "--")) == ["--name", "--count", "--help"]
+                       ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:146: AttributeError
+_________ test_shell_form_matches_complete_instruction[bash-comp_env0] _________
+
+shell = 'bash', comp_env = {'COMP_CWORD': '2', 'COMP_WORDS': 'cli sub --'}
+
+    @pytest.mark.parametrize(
+        ("shell", "comp_env"),
+        [
+            ("bash", {"COMP_WORDS": "cli sub --", "COMP_CWORD": "2"}),
+            ("zsh", {"COMP_WORDS": "cli sub --", "COMP_CWORD": "2"}),
+            ("fish", {"COMP_WORDS": "cli sub --", "COMP_CWORD": "--"}),
+        ],
+    )
+    def test_shell_form_matches_complete_instruction(shell, comp_env):
+        runner = click.testing.CliRunner()
+        expected = runner.invoke(
+            cli,
+            env={"_CLI_COMPLETE": f"{shell}_complete", **comp_env},
+            prog_name="cli",
+        )
+        assert expected.exit_code == 0
+    
+>       result = runner.complete(cli, ["sub"], "--", shell=shell)
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:169: AttributeError
+_________ test_shell_form_matches_complete_instruction[zsh-comp_env1] __________
+
+shell = 'zsh', comp_env = {'COMP_CWORD': '2', 'COMP_WORDS': 'cli sub --'}
+
+    @pytest.mark.parametrize(
+        ("shell", "comp_env"),
+        [
+            ("bash", {"COMP_WORDS": "cli sub --", "COMP_CWORD": "2"}),
+            ("zsh", {"COMP_WORDS": "cli sub --", "COMP_CWORD": "2"}),
+            ("fish", {"COMP_WORDS": "cli sub --", "COMP_CWORD": "--"}),
+        ],
+    )
+    def test_shell_form_matches_complete_instruction(shell, comp_env):
+        runner = click.testing.CliRunner()
+        expected = runner.invoke(
+            cli,
+            env={"_CLI_COMPLETE": f"{shell}_complete", **comp_env},
+            prog_name="cli",
+        )
+        assert expected.exit_code == 0
+    
+>       result = runner.complete(cli, ["sub"], "--", shell=shell)
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:169: AttributeError
+_________ test_shell_form_matches_complete_instruction[fish-comp_env2] _________
+
+shell = 'fish', comp_env = {'COMP_CWORD': '--', 'COMP_WORDS': 'cli sub --'}
+
+    @pytest.mark.parametrize(
+        ("shell", "comp_env"),
+        [
+            ("bash", {"COMP_WORDS": "cli sub --", "COMP_CWORD": "2"}),
+            ("zsh", {"COMP_WORDS": "cli sub --", "COMP_CWORD": "2"}),
+            ("fish", {"COMP_WORDS": "cli sub --", "COMP_CWORD": "--"}),
+        ],
+    )
+    def test_shell_form_matches_complete_instruction(shell, comp_env):
+        runner = click.testing.CliRunner()
+        expected = runner.invoke(
+            cli,
+            env={"_CLI_COMPLETE": f"{shell}_complete", **comp_env},
+            prog_name="cli",
+        )
+        assert expected.exit_code == 0
+    
+>       result = runner.complete(cli, ["sub"], "--", shell=shell)
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:169: AttributeError
+_______________________ test_shell_form_bash_exact_text ________________________
+
+    def test_shell_form_bash_exact_text():
+        runner = click.testing.CliRunner()
+>       result = runner.complete(cli, "sub --name", "", shell="bash")
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:179: AttributeError
+________________ test_shell_form_no_completions_outputs_newline ________________
+
+    def test_shell_form_no_completions_outputs_newline():
+        @click.command()
+        def bare():
+            pass
+    
+        runner = click.testing.CliRunner()
+>       result = runner.complete(bare, [], "", shell="bash")
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:191: AttributeError
+__________________ test_shell_form_positional_shell_argument ___________________
+
+    def test_shell_form_positional_shell_argument():
+        runner = click.testing.CliRunner()
+>       result = runner.complete(cli, ["sub"], "--n", None, "bash")
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:198: AttributeError
+__________________ test_unknown_shell_raises_value_error[xyz] __________________
+
+shell = 'xyz'
+
+    @pytest.mark.parametrize("shell", ["xyz", "", "Bash"])
+    def test_unknown_shell_raises_value_error(shell):
+        runner = click.testing.CliRunner()
+        with pytest.raises(ValueError) as exc_info:
+>           runner.complete(cli, ["sub"], "--", shell=shell)
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:209: AttributeError
+___________________ test_unknown_shell_raises_value_error[] ____________________
+
+shell = ''
+
+    @pytest.mark.parametrize("shell", ["xyz", "", "Bash"])
+    def test_unknown_shell_raises_value_error(shell):
+        runner = click.testing.CliRunner()
+        with pytest.raises(ValueError) as exc_info:
+>           runner.complete(cli, ["sub"], "--", shell=shell)
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:209: AttributeError
+_________________ test_unknown_shell_raises_value_error[Bash] __________________
+
+shell = 'Bash'
+
+    @pytest.mark.parametrize("shell", ["xyz", "", "Bash"])
+    def test_unknown_shell_raises_value_error(shell):
+        runner = click.testing.CliRunner()
+        with pytest.raises(ValueError) as exc_info:
+>           runner.complete(cli, ["sub"], "--", shell=shell)
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:209: AttributeError
+_______________________ test_unknown_shell_message_exact _______________________
+
+    def test_unknown_shell_message_exact():
+        runner = click.testing.CliRunner()
+        with pytest.raises(ValueError, match=r"^Unknown shell 'xyz'\.$"):
+>           runner.complete(cli, [], "", shell="xyz")
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:216: AttributeError
+____________ test_custom_completion_class_via_add_completion_class _____________
+
+    def test_custom_completion_class_via_add_completion_class():
+        class PipeComplete(click.shell_completion.ShellComplete):
+            name = "clirunner-test-pipe"
+            source_template = ""
+    
+            def format_completion(self, item):
+                return f"{item.value}|{item.help or ''}"
+    
+        click.shell_completion.add_completion_class(PipeComplete)
+        runner = click.testing.CliRunner()
+>       result = runner.complete(cli, [], "", shell="clirunner-test-pipe")
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:229: AttributeError
+___________ test_custom_completion_class_registered_under_other_name ___________
+
+    def test_custom_completion_class_registered_under_other_name():
+        class StarComplete(click.shell_completion.ShellComplete):
+            name = "unused-name"
+            source_template = ""
+    
+            def format_completion(self, item):
+                return f"*{item.value}"
+    
+        click.shell_completion.add_completion_class(StarComplete, "clirunner-test-star")
+        runner = click.testing.CliRunner()
+>       result = runner.complete(cli, [], "o", shell="clirunner-test-star")
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:244: AttributeError
+__________________ test_env_overrides_apply_and_are_restored ___________________
+
+    def test_env_overrides_apply_and_are_restored():
+        cmd = _env_echo_command()
+        runner = click.testing.CliRunner()
+>       items = runner.complete(
+                ^^^^^^^^^^^^^^^
+            cmd,
+            [],
+            "",
+            env={"CLIRUNNER_TEST_TOKEN": "tok", "CLIRUNNER_TEST_VAR": "v"},
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:270: AttributeError
+____________ test_runner_env_applies_and_env_argument_overrides_it _____________
+
+    def test_runner_env_applies_and_env_argument_overrides_it():
+        cmd = _env_echo_command()
+        runner = click.testing.CliRunner(
+            env={"CLIRUNNER_TEST_TOKEN": "base", "CLIRUNNER_TEST_VAR": "base"}
+        )
+>       assert _values(runner.complete(cmd)) == ["base", "base"]
+                       ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:286: AttributeError
+_______________ test_auto_envvar_prefix_context_setting_applies ________________
+
+    def test_auto_envvar_prefix_context_setting_applies():
+        def complete_x(ctx, param, incomplete):
+            return [str(ctx.params.get("level"))]
+    
+        @click.command(context_settings={"auto_envvar_prefix": "CLIRUNNERAPP"})
+        @click.option("--level")
+        @click.argument("x", shell_complete=complete_x)
+        def cmd(level, x):
+            pass
+    
+        runner = click.testing.CliRunner(env={"CLIRUNNERAPP_LEVEL": "3"})
+>       assert _values(runner.complete(cmd)) == ["3"]
+                       ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:304: AttributeError
+_________________ test_isolation_captures_output_in_list_form __________________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x74314c291700>
+
+    def test_isolation_captures_output_in_list_form(capsys):
+        def complete_x(ctx, param, incomplete):
+            click.echo("noise")
+            return ["v"]
+    
+        @click.command()
+        @click.argument("x", shell_complete=complete_x)
+        def cmd(x):
+            pass
+    
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cmd)) == ["v"]
+                       ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:319: AttributeError
+____________________ test_default_prog_name_is_command_name ____________________
+
+    def test_default_prog_name_is_command_name():
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(_prog_name_command("mytool"))) == ["mytool"]
+                       ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:337: AttributeError
+_______________ test_default_prog_name_root_for_unnamed_command ________________
+
+    def test_default_prog_name_root_for_unnamed_command():
+        def complete_x(ctx, param, incomplete):
+            return [ctx.find_root().info_name]
+    
+        arg = click.Argument(["x"], shell_complete=complete_x)
+        cmd = click.Command(None, params=[arg])
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cmd)) == ["root"]
+                       ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:347: AttributeError
+________ test_default_prog_name_follows_get_default_prog_name_override _________
+
+    def test_default_prog_name_follows_get_default_prog_name_override():
+        class Runner(click.testing.CliRunner):
+            def get_default_prog_name(self, cli):
+                return "custom-prog"
+    
+>       assert _values(Runner().complete(_prog_name_command("mytool"))) == [
+                       ^^^^^^^^^^^^^^^^^
+            "custom-prog"
+        ]
+E       AttributeError: 'Runner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:355: AttributeError
+___________________________ test_explicit_prog_name ____________________________
+
+    def test_explicit_prog_name():
+        runner = click.testing.CliRunner()
+        cmd = _prog_name_command("mytool")
+>       assert _values(runner.complete(cmd, prog_name="given")) == ["given"]
+                       ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:363: AttributeError
+_________________ test_list_form_propagates_callback_exception _________________
+
+    def test_list_form_propagates_callback_exception():
+        runner = click.testing.CliRunner()
+        with pytest.raises(CompletionBoom, match="boom"):
+>           runner.complete(_failing_command())
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:390: AttributeError
+_________ test_list_form_propagates_even_with_catch_exceptions_enabled _________
+
+    def test_list_form_propagates_even_with_catch_exceptions_enabled():
+        runner = click.testing.CliRunner(catch_exceptions=True)
+        with pytest.raises(CompletionBoom):
+>           runner.complete(_failing_command(), [], "x")
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:396: AttributeError
+_________________ test_shell_form_captures_callback_exception __________________
+
+    def test_shell_form_captures_callback_exception():
+        runner = click.testing.CliRunner()
+>       result = runner.complete(_failing_command(), [], "", shell="bash")
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:401: AttributeError
+___________ test_shell_form_reraises_when_catch_exceptions_disabled ____________
+
+    def test_shell_form_reraises_when_catch_exceptions_disabled():
+        runner = click.testing.CliRunner(catch_exceptions=False)
+        with pytest.raises(CompletionBoom):
+>           runner.complete(_failing_command(), [], "", shell="bash")
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:412: AttributeError
+__________________ test_environment_restored_after_exception ___________________
+
+    def test_environment_restored_after_exception():
+        runner = click.testing.CliRunner()
+        with pytest.raises(CompletionBoom):
+>           runner.complete(_failing_command(), env={"CLIRUNNER_TEST_VAR": "x"})
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:418: AttributeError
+___________________ test_command_callbacks_not_invoked[None] ___________________
+
+shell = None
+
+    @pytest.mark.parametrize("shell", [None, "bash"])
+    def test_command_callbacks_not_invoked(shell):
+        calls = []
+    
+        @click.group(invoke_without_command=True)
+        @click.option("--req", required=True)
+        def grp(req):
+            calls.append("grp")
+    
+        @grp.command()
+        @click.option("--opt", type=click.Choice(["one", "two"]))
+        def leaf(opt):
+            calls.append("leaf")
+    
+        runner = click.testing.CliRunner()
+>       out = runner.complete(grp, ["leaf", "--opt"], "", shell=shell)
+              ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:440: AttributeError
+___________________ test_command_callbacks_not_invoked[bash] ___________________
+
+shell = 'bash'
+
+    @pytest.mark.parametrize("shell", [None, "bash"])
+    def test_command_callbacks_not_invoked(shell):
+        calls = []
+    
+        @click.group(invoke_without_command=True)
+        @click.option("--req", required=True)
+        def grp(req):
+            calls.append("grp")
+    
+        @grp.command()
+        @click.option("--opt", type=click.Choice(["one", "two"]))
+        def leaf(opt):
+            calls.append("leaf")
+    
+        runner = click.testing.CliRunner()
+>       out = runner.complete(grp, ["leaf", "--opt"], "", shell=shell)
+              ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:440: AttributeError
+__________ test_shell_form_system_exit_success_is_not_an_exception[0] __________
+
+code = 0
+
+    @pytest.mark.parametrize("code", [0, None])
+    def test_shell_form_system_exit_success_is_not_an_exception(code):
+        runner = click.testing.CliRunner()
+>       result = runner.complete(_exiting_command(code), shell="bash")
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:469: AttributeError
+________ test_shell_form_system_exit_success_is_not_an_exception[None] _________
+
+code = None
+
+    @pytest.mark.parametrize("code", [0, None])
+    def test_shell_form_system_exit_success_is_not_an_exception(code):
+        runner = click.testing.CliRunner()
+>       result = runner.complete(_exiting_command(code), shell="bash")
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:469: AttributeError
+___________________ test_shell_form_system_exit_int_code[1] ____________________
+
+code = 1
+
+    @pytest.mark.parametrize("code", [1, 3])
+    def test_shell_form_system_exit_int_code(code):
+        runner = click.testing.CliRunner()
+>       result = runner.complete(_exiting_command(code), shell="bash")
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:478: AttributeError
+___________________ test_shell_form_system_exit_int_code[3] ____________________
+
+code = 3
+
+    @pytest.mark.parametrize("code", [1, 3])
+    def test_shell_form_system_exit_int_code(code):
+        runner = click.testing.CliRunner()
+>       result = runner.complete(_exiting_command(code), shell="bash")
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:478: AttributeError
+___________________ test_shell_form_system_exit_message_code ___________________
+
+    def test_shell_form_system_exit_message_code():
+        runner = click.testing.CliRunner()
+>       result = runner.complete(_exiting_command("bad thing"), shell="bash")
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:486: AttributeError
+_______ test_shell_form_system_exit_not_caught_by_catch_exceptions_flag ________
+
+    def test_shell_form_system_exit_not_caught_by_catch_exceptions_flag():
+        runner = click.testing.CliRunner(catch_exceptions=False)
+>       result = runner.complete(_exiting_command(2), shell="bash")
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:495: AttributeError
+____________________ test_list_form_propagates_system_exit _____________________
+
+    def test_list_form_propagates_system_exit():
+        runner = click.testing.CliRunner()
+        with pytest.raises(SystemExit):
+>           runner.complete(_exiting_command(4))
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:502: AttributeError
+___________ test_shell_form_captures_unflushed_stream_writes[False] ____________
+
+fail = False
+
+    @pytest.mark.parametrize("fail", [False, True])
+    def test_shell_form_captures_unflushed_stream_writes(fail):
+        import sys
+    
+        def complete_x(ctx, param, incomplete):
+            sys.stderr.write("warn")
+            if fail:
+                sys.stdout.write("partial")
+                raise CompletionBoom("boom")
+            return ["v"]
+    
+        @click.command()
+        @click.argument("x", shell_complete=complete_x)
+        def cmd(x):
+            pass
+    
+        runner = click.testing.CliRunner()
+>       result = runner.complete(cmd, shell="bash")
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:525: AttributeError
+____________ test_shell_form_captures_unflushed_stream_writes[True] ____________
+
+fail = True
+
+    @pytest.mark.parametrize("fail", [False, True])
+    def test_shell_form_captures_unflushed_stream_writes(fail):
+        import sys
+    
+        def complete_x(ctx, param, incomplete):
+            sys.stderr.write("warn")
+            if fail:
+                sys.stdout.write("partial")
+                raise CompletionBoom("boom")
+            return ["v"]
+    
+        @click.command()
+        @click.argument("x", shell_complete=complete_x)
+        def cmd(x):
+            pass
+    
+        runner = click.testing.CliRunner()
+>       result = runner.complete(cmd, shell="bash")
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:525: AttributeError
+_____________________ test_args_none_is_no_arguments[None] _____________________
+
+shell = None
+
+    @pytest.mark.parametrize("shell", [None, "bash"])
+    def test_args_none_is_no_arguments(shell):
+        runner = click.testing.CliRunner()
+>       a = runner.complete(cli, None, shell=shell)
+            ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:542: AttributeError
+_____________________ test_args_none_is_no_arguments[bash] _____________________
+
+shell = 'bash'
+
+    @pytest.mark.parametrize("shell", [None, "bash"])
+    def test_args_none_is_no_arguments(shell):
+        runner = click.testing.CliRunner()
+>       a = runner.complete(cli, None, shell=shell)
+            ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:542: AttributeError
+_________________ test_incomplete_derived_from_string[-args0-] _________________
+
+line = '', args = [], incomplete = ''
+
+    @pytest.mark.parametrize(
+        ("line", "args", "incomplete"),
+        [
+            ("", [], ""),
+            ("o", [], "o"),
+            ("sub", [], "sub"),
+            ("sub ", ["sub"], ""),
+            ("sub   ", ["sub"], ""),
+            ("sub --n", ["sub"], "--n"),
+            ("sub --name ", ["sub", "--name"], ""),
+            ("sub --name a", ["sub", "--name"], "a"),
+            ("sub --name=a", ["sub"], "--name=a"),
+            ('sub --name ""', ["sub", "--name"], ""),
+            ("sub --name '' ", ["sub", "--name", ""], ""),
+        ],
+    )
+    def test_incomplete_derived_from_string(line, args, incomplete):
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, line)) == _values(
+                       ^^^^^^^^^^^^^^^
+            runner.complete(cli, args, incomplete)
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:572: AttributeError
+________________ test_incomplete_derived_from_string[o-args1-o] ________________
+
+line = 'o', args = [], incomplete = 'o'
+
+    @pytest.mark.parametrize(
+        ("line", "args", "incomplete"),
+        [
+            ("", [], ""),
+            ("o", [], "o"),
+            ("sub", [], "sub"),
+            ("sub ", ["sub"], ""),
+            ("sub   ", ["sub"], ""),
+            ("sub --n", ["sub"], "--n"),
+            ("sub --name ", ["sub", "--name"], ""),
+            ("sub --name a", ["sub", "--name"], "a"),
+            ("sub --name=a", ["sub"], "--name=a"),
+            ('sub --name ""', ["sub", "--name"], ""),
+            ("sub --name '' ", ["sub", "--name", ""], ""),
+        ],
+    )
+    def test_incomplete_derived_from_string(line, args, incomplete):
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, line)) == _values(
+                       ^^^^^^^^^^^^^^^
+            runner.complete(cli, args, incomplete)
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:572: AttributeError
+______________ test_incomplete_derived_from_string[sub-args2-sub] ______________
+
+line = 'sub', args = [], incomplete = 'sub'
+
+    @pytest.mark.parametrize(
+        ("line", "args", "incomplete"),
+        [
+            ("", [], ""),
+            ("o", [], "o"),
+            ("sub", [], "sub"),
+            ("sub ", ["sub"], ""),
+            ("sub   ", ["sub"], ""),
+            ("sub --n", ["sub"], "--n"),
+            ("sub --name ", ["sub", "--name"], ""),
+            ("sub --name a", ["sub", "--name"], "a"),
+            ("sub --name=a", ["sub"], "--name=a"),
+            ('sub --name ""', ["sub", "--name"], ""),
+            ("sub --name '' ", ["sub", "--name", ""], ""),
+        ],
+    )
+    def test_incomplete_derived_from_string(line, args, incomplete):
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, line)) == _values(
+                       ^^^^^^^^^^^^^^^
+            runner.complete(cli, args, incomplete)
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:572: AttributeError
+_______________ test_incomplete_derived_from_string[sub -args3-] _______________
+
+line = 'sub ', args = ['sub'], incomplete = ''
+
+    @pytest.mark.parametrize(
+        ("line", "args", "incomplete"),
+        [
+            ("", [], ""),
+            ("o", [], "o"),
+            ("sub", [], "sub"),
+            ("sub ", ["sub"], ""),
+            ("sub   ", ["sub"], ""),
+            ("sub --n", ["sub"], "--n"),
+            ("sub --name ", ["sub", "--name"], ""),
+            ("sub --name a", ["sub", "--name"], "a"),
+            ("sub --name=a", ["sub"], "--name=a"),
+            ('sub --name ""', ["sub", "--name"], ""),
+            ("sub --name '' ", ["sub", "--name", ""], ""),
+        ],
+    )
+    def test_incomplete_derived_from_string(line, args, incomplete):
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, line)) == _values(
+                       ^^^^^^^^^^^^^^^
+            runner.complete(cli, args, incomplete)
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:572: AttributeError
+______________ test_incomplete_derived_from_string[sub   -args4-] ______________
+
+line = 'sub   ', args = ['sub'], incomplete = ''
+
+    @pytest.mark.parametrize(
+        ("line", "args", "incomplete"),
+        [
+            ("", [], ""),
+            ("o", [], "o"),
+            ("sub", [], "sub"),
+            ("sub ", ["sub"], ""),
+            ("sub   ", ["sub"], ""),
+            ("sub --n", ["sub"], "--n"),
+            ("sub --name ", ["sub", "--name"], ""),
+            ("sub --name a", ["sub", "--name"], "a"),
+            ("sub --name=a", ["sub"], "--name=a"),
+            ('sub --name ""', ["sub", "--name"], ""),
+            ("sub --name '' ", ["sub", "--name", ""], ""),
+        ],
+    )
+    def test_incomplete_derived_from_string(line, args, incomplete):
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, line)) == _values(
+                       ^^^^^^^^^^^^^^^
+            runner.complete(cli, args, incomplete)
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:572: AttributeError
+____________ test_incomplete_derived_from_string[sub --n-args5---n] ____________
+
+line = 'sub --n', args = ['sub'], incomplete = '--n'
+
+    @pytest.mark.parametrize(
+        ("line", "args", "incomplete"),
+        [
+            ("", [], ""),
+            ("o", [], "o"),
+            ("sub", [], "sub"),
+            ("sub ", ["sub"], ""),
+            ("sub   ", ["sub"], ""),
+            ("sub --n", ["sub"], "--n"),
+            ("sub --name ", ["sub", "--name"], ""),
+            ("sub --name a", ["sub", "--name"], "a"),
+            ("sub --name=a", ["sub"], "--name=a"),
+            ('sub --name ""', ["sub", "--name"], ""),
+            ("sub --name '' ", ["sub", "--name", ""], ""),
+        ],
+    )
+    def test_incomplete_derived_from_string(line, args, incomplete):
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, line)) == _values(
+                       ^^^^^^^^^^^^^^^
+            runner.complete(cli, args, incomplete)
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:572: AttributeError
+___________ test_incomplete_derived_from_string[sub --name -args6-] ____________
+
+line = 'sub --name ', args = ['sub', '--name'], incomplete = ''
+
+    @pytest.mark.parametrize(
+        ("line", "args", "incomplete"),
+        [
+            ("", [], ""),
+            ("o", [], "o"),
+            ("sub", [], "sub"),
+            ("sub ", ["sub"], ""),
+            ("sub   ", ["sub"], ""),
+            ("sub --n", ["sub"], "--n"),
+            ("sub --name ", ["sub", "--name"], ""),
+            ("sub --name a", ["sub", "--name"], "a"),
+            ("sub --name=a", ["sub"], "--name=a"),
+            ('sub --name ""', ["sub", "--name"], ""),
+            ("sub --name '' ", ["sub", "--name", ""], ""),
+        ],
+    )
+    def test_incomplete_derived_from_string(line, args, incomplete):
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, line)) == _values(
+                       ^^^^^^^^^^^^^^^
+            runner.complete(cli, args, incomplete)
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:572: AttributeError
+__________ test_incomplete_derived_from_string[sub --name a-args7-a] ___________
+
+line = 'sub --name a', args = ['sub', '--name'], incomplete = 'a'
+
+    @pytest.mark.parametrize(
+        ("line", "args", "incomplete"),
+        [
+            ("", [], ""),
+            ("o", [], "o"),
+            ("sub", [], "sub"),
+            ("sub ", ["sub"], ""),
+            ("sub   ", ["sub"], ""),
+            ("sub --n", ["sub"], "--n"),
+            ("sub --name ", ["sub", "--name"], ""),
+            ("sub --name a", ["sub", "--name"], "a"),
+            ("sub --name=a", ["sub"], "--name=a"),
+            ('sub --name ""', ["sub", "--name"], ""),
+            ("sub --name '' ", ["sub", "--name", ""], ""),
+        ],
+    )
+    def test_incomplete_derived_from_string(line, args, incomplete):
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, line)) == _values(
+                       ^^^^^^^^^^^^^^^
+            runner.complete(cli, args, incomplete)
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:572: AttributeError
+_______ test_incomplete_derived_from_string[sub --name=a-args8---name=a] _______
+
+line = 'sub --name=a', args = ['sub'], incomplete = '--name=a'
+
+    @pytest.mark.parametrize(
+        ("line", "args", "incomplete"),
+        [
+            ("", [], ""),
+            ("o", [], "o"),
+            ("sub", [], "sub"),
+            ("sub ", ["sub"], ""),
+            ("sub   ", ["sub"], ""),
+            ("sub --n", ["sub"], "--n"),
+            ("sub --name ", ["sub", "--name"], ""),
+            ("sub --name a", ["sub", "--name"], "a"),
+            ("sub --name=a", ["sub"], "--name=a"),
+            ('sub --name ""', ["sub", "--name"], ""),
+            ("sub --name '' ", ["sub", "--name", ""], ""),
+        ],
+    )
+    def test_incomplete_derived_from_string(line, args, incomplete):
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, line)) == _values(
+                       ^^^^^^^^^^^^^^^
+            runner.complete(cli, args, incomplete)
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:572: AttributeError
+__________ test_incomplete_derived_from_string[sub --name ""-args9-] ___________
+
+line = 'sub --name ""', args = ['sub', '--name'], incomplete = ''
+
+    @pytest.mark.parametrize(
+        ("line", "args", "incomplete"),
+        [
+            ("", [], ""),
+            ("o", [], "o"),
+            ("sub", [], "sub"),
+            ("sub ", ["sub"], ""),
+            ("sub   ", ["sub"], ""),
+            ("sub --n", ["sub"], "--n"),
+            ("sub --name ", ["sub", "--name"], ""),
+            ("sub --name a", ["sub", "--name"], "a"),
+            ("sub --name=a", ["sub"], "--name=a"),
+            ('sub --name ""', ["sub", "--name"], ""),
+            ("sub --name '' ", ["sub", "--name", ""], ""),
+        ],
+    )
+    def test_incomplete_derived_from_string(line, args, incomplete):
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, line)) == _values(
+                       ^^^^^^^^^^^^^^^
+            runner.complete(cli, args, incomplete)
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:572: AttributeError
+_________ test_incomplete_derived_from_string[sub --name '' -args10-] __________
+
+line = "sub --name '' ", args = ['sub', '--name', ''], incomplete = ''
+
+    @pytest.mark.parametrize(
+        ("line", "args", "incomplete"),
+        [
+            ("", [], ""),
+            ("o", [], "o"),
+            ("sub", [], "sub"),
+            ("sub ", ["sub"], ""),
+            ("sub   ", ["sub"], ""),
+            ("sub --n", ["sub"], "--n"),
+            ("sub --name ", ["sub", "--name"], ""),
+            ("sub --name a", ["sub", "--name"], "a"),
+            ("sub --name=a", ["sub"], "--name=a"),
+            ('sub --name ""', ["sub", "--name"], ""),
+            ("sub --name '' ", ["sub", "--name", ""], ""),
+        ],
+    )
+    def test_incomplete_derived_from_string(line, args, incomplete):
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, line)) == _values(
+                       ^^^^^^^^^^^^^^^
+            runner.complete(cli, args, incomplete)
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:572: AttributeError
+___________________ test_incomplete_derived_concrete_values ____________________
+
+    def test_incomplete_derived_concrete_values():
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(cli, "o")) == ["other"]
+                       ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:579: AttributeError
+__ test_derived_incomplete_respects_quotes_and_escapes[--y a 'b c-expected0] ___
+
+line = "--y a 'b c", expected = ('a', 'b c')
+
+    @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            ("--y a 'b c", ("a", "b c")),
+            ("--y a 'b ", ("a", "b ")),
+            ("--y a b\\ ", ("a", "b ")),
+            ("--y 'a b' ", ("a b", "")),
+            ("--y a ", ("a", "")),
+            ('"b c', (None, "b c")),
+            ('"b c ', (None, "b c ")),
+        ],
+    )
+    def test_derived_incomplete_respects_quotes_and_escapes(line, expected):
+        seen = []
+        runner = click.testing.CliRunner()
+>       runner.complete(_recording_command(seen), line)
+        ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:615: AttributeError
+___ test_derived_incomplete_respects_quotes_and_escapes[--y a 'b -expected1] ___
+
+line = "--y a 'b ", expected = ('a', 'b ')
+
+    @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            ("--y a 'b c", ("a", "b c")),
+            ("--y a 'b ", ("a", "b ")),
+            ("--y a b\\ ", ("a", "b ")),
+            ("--y 'a b' ", ("a b", "")),
+            ("--y a ", ("a", "")),
+            ('"b c', (None, "b c")),
+            ('"b c ', (None, "b c ")),
+        ],
+    )
+    def test_derived_incomplete_respects_quotes_and_escapes(line, expected):
+        seen = []
+        runner = click.testing.CliRunner()
+>       runner.complete(_recording_command(seen), line)
+        ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:615: AttributeError
+__ test_derived_incomplete_respects_quotes_and_escapes[--y a b\\ -expected2] ___
+
+line = '--y a b\\ ', expected = ('a', 'b ')
+
+    @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            ("--y a 'b c", ("a", "b c")),
+            ("--y a 'b ", ("a", "b ")),
+            ("--y a b\\ ", ("a", "b ")),
+            ("--y 'a b' ", ("a b", "")),
+            ("--y a ", ("a", "")),
+            ('"b c', (None, "b c")),
+            ('"b c ', (None, "b c ")),
+        ],
+    )
+    def test_derived_incomplete_respects_quotes_and_escapes(line, expected):
+        seen = []
+        runner = click.testing.CliRunner()
+>       runner.complete(_recording_command(seen), line)
+        ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:615: AttributeError
+__ test_derived_incomplete_respects_quotes_and_escapes[--y 'a b' -expected3] ___
+
+line = "--y 'a b' ", expected = ('a b', '')
+
+    @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            ("--y a 'b c", ("a", "b c")),
+            ("--y a 'b ", ("a", "b ")),
+            ("--y a b\\ ", ("a", "b ")),
+            ("--y 'a b' ", ("a b", "")),
+            ("--y a ", ("a", "")),
+            ('"b c', (None, "b c")),
+            ('"b c ', (None, "b c ")),
+        ],
+    )
+    def test_derived_incomplete_respects_quotes_and_escapes(line, expected):
+        seen = []
+        runner = click.testing.CliRunner()
+>       runner.complete(_recording_command(seen), line)
+        ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:615: AttributeError
+____ test_derived_incomplete_respects_quotes_and_escapes[--y a -expected4] _____
+
+line = '--y a ', expected = ('a', '')
+
+    @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            ("--y a 'b c", ("a", "b c")),
+            ("--y a 'b ", ("a", "b ")),
+            ("--y a b\\ ", ("a", "b ")),
+            ("--y 'a b' ", ("a b", "")),
+            ("--y a ", ("a", "")),
+            ('"b c', (None, "b c")),
+            ('"b c ', (None, "b c ")),
+        ],
+    )
+    def test_derived_incomplete_respects_quotes_and_escapes(line, expected):
+        seen = []
+        runner = click.testing.CliRunner()
+>       runner.complete(_recording_command(seen), line)
+        ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:615: AttributeError
+_____ test_derived_incomplete_respects_quotes_and_escapes["b c-expected5] ______
+
+line = '"b c', expected = (None, 'b c')
+
+    @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            ("--y a 'b c", ("a", "b c")),
+            ("--y a 'b ", ("a", "b ")),
+            ("--y a b\\ ", ("a", "b ")),
+            ("--y 'a b' ", ("a b", "")),
+            ("--y a ", ("a", "")),
+            ('"b c', (None, "b c")),
+            ('"b c ', (None, "b c ")),
+        ],
+    )
+    def test_derived_incomplete_respects_quotes_and_escapes(line, expected):
+        seen = []
+        runner = click.testing.CliRunner()
+>       runner.complete(_recording_command(seen), line)
+        ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:615: AttributeError
+_____ test_derived_incomplete_respects_quotes_and_escapes["b c -expected6] _____
+
+line = '"b c ', expected = (None, 'b c ')
+
+    @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            ("--y a 'b c", ("a", "b c")),
+            ("--y a 'b ", ("a", "b ")),
+            ("--y a b\\ ", ("a", "b ")),
+            ("--y 'a b' ", ("a b", "")),
+            ("--y a ", ("a", "")),
+            ('"b c', (None, "b c")),
+            ('"b c ', (None, "b c ")),
+        ],
+    )
+    def test_derived_incomplete_respects_quotes_and_escapes(line, expected):
+        seen = []
+        runner = click.testing.CliRunner()
+>       runner.complete(_recording_command(seen), line)
+        ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:615: AttributeError
+_________________ test_explicit_incomplete_disables_derivation _________________
+
+    def test_explicit_incomplete_disables_derivation():
+        seen = []
+        runner = click.testing.CliRunner()
+>       runner.complete(_recording_command(seen), "--y a", "z")
+        ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:622: AttributeError
+__________________ test_sequence_args_never_derive_incomplete __________________
+
+    def test_sequence_args_never_derive_incomplete():
+        seen = []
+        runner = click.testing.CliRunner()
+>       runner.complete(_recording_command(seen), ["--y", "a"])
+        ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:632: AttributeError
+______________________ test_shell_form_derives_incomplete ______________________
+
+    def test_shell_form_derives_incomplete():
+        runner = click.testing.CliRunner()
+>       assert runner.complete(cli, "sub --n", shell="bash").output == "plain,--name\n"
+               ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:639: AttributeError
+________________________ test_extra_default_map_is_used ________________________
+
+    def test_extra_default_map_is_used():
+        _, single = _source_command()
+        runner = click.testing.CliRunner()
+>       items = runner.complete(single, default_map={"count": "4"})
+                ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:675: AttributeError
+________________ test_extra_default_map_reaches_nested_command _________________
+
+    def test_extra_default_map_reaches_nested_command():
+        grp, _ = _source_command()
+        runner = click.testing.CliRunner()
+>       items = runner.complete(grp, "leaf ", default_map={"leaf": {"count": "5"}})
+                ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:682: AttributeError
+__________________ test_command_line_beats_extra_default_map ___________________
+
+    def test_command_line_beats_extra_default_map():
+        grp, _ = _source_command()
+        runner = click.testing.CliRunner()
+>       items = runner.complete(
+                ^^^^^^^^^^^^^^^
+            grp, "leaf --count 9 ", default_map={"leaf": {"count": "5"}}
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:689: AttributeError
+__ test_extra_auto_envvar_prefix_reaches_nested_command_and_beats_default_map __
+
+    def test_extra_auto_envvar_prefix_reaches_nested_command_and_beats_default_map():
+        grp, _ = _source_command()
+        runner = click.testing.CliRunner()
+>       items = runner.complete(
+                ^^^^^^^^^^^^^^^
+            grp,
+            "leaf ",
+            env={"MYAPP_LEAF_COUNT": "8"},
+            auto_envvar_prefix="myapp",
+            default_map={"leaf": {"count": "5"}},
+        )
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:698: AttributeError
+____________________ test_extra_overrides_context_settings _____________________
+
+    def test_extra_overrides_context_settings():
+        _, single = _source_command(default_map={"count": "1"})
+        runner = click.testing.CliRunner()
+>       assert _values(runner.complete(single)) == ["1", "DEFAULT_MAP"]
+                       ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:711: AttributeError
+___________________ test_extra_obj_is_available_to_callbacks ___________________
+
+    def test_extra_obj_is_available_to_callbacks():
+        def complete_x(ctx, param, incomplete):
+            return list(ctx.find_root().obj["choices"])
+    
+        @click.group()
+        def grp():
+            pass
+    
+        @grp.command()
+        @click.argument("x", shell_complete=complete_x)
+        def leaf(x):
+            pass
+    
+        runner = click.testing.CliRunner()
+>       items = runner.complete(grp, "leaf ", obj={"choices": ["p", "q"]})
+                ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:730: AttributeError
+____________________ test_extra_is_not_shared_between_calls ____________________
+
+    def test_extra_is_not_shared_between_calls():
+        _, single = _source_command()
+        runner = click.testing.CliRunner()
+>       runner.complete(single, default_map={"count": "4"})
+        ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:739: AttributeError
+___________________ test_unknown_extra_keyword_is_type_error ___________________
+
+    def test_unknown_extra_keyword_is_type_error():
+        runner = click.testing.CliRunner()
+    
+        with pytest.raises(TypeError):
+>           runner.complete(cli, [], "", bogus_setting=1)
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:747: AttributeError
+__________________ test_resilient_parsing_rejected[None-True] __________________
+
+value = True, shell = None
+
+    @pytest.mark.parametrize("value", [True, False])
+    @pytest.mark.parametrize("shell", [None, "bash", "xyz"])
+    def test_resilient_parsing_rejected(value, shell):
+        calls = []
+    
+        @click.command()
+        def cmd():
+            calls.append(1)
+    
+        runner = click.testing.CliRunner()
+    
+        with pytest.raises(TypeError) as exc_info:
+>           runner.complete(cmd, [], "", shell=shell, resilient_parsing=value)
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:775: AttributeError
+_________________ test_resilient_parsing_rejected[None-False] __________________
+
+value = False, shell = None
+
+    @pytest.mark.parametrize("value", [True, False])
+    @pytest.mark.parametrize("shell", [None, "bash", "xyz"])
+    def test_resilient_parsing_rejected(value, shell):
+        calls = []
+    
+        @click.command()
+        def cmd():
+            calls.append(1)
+    
+        runner = click.testing.CliRunner()
+    
+        with pytest.raises(TypeError) as exc_info:
+>           runner.complete(cmd, [], "", shell=shell, resilient_parsing=value)
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:775: AttributeError
+__________________ test_resilient_parsing_rejected[bash-True] __________________
+
+value = True, shell = 'bash'
+
+    @pytest.mark.parametrize("value", [True, False])
+    @pytest.mark.parametrize("shell", [None, "bash", "xyz"])
+    def test_resilient_parsing_rejected(value, shell):
+        calls = []
+    
+        @click.command()
+        def cmd():
+            calls.append(1)
+    
+        runner = click.testing.CliRunner()
+    
+        with pytest.raises(TypeError) as exc_info:
+>           runner.complete(cmd, [], "", shell=shell, resilient_parsing=value)
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:775: AttributeError
+_________________ test_resilient_parsing_rejected[bash-False] __________________
+
+value = False, shell = 'bash'
+
+    @pytest.mark.parametrize("value", [True, False])
+    @pytest.mark.parametrize("shell", [None, "bash", "xyz"])
+    def test_resilient_parsing_rejected(value, shell):
+        calls = []
+    
+        @click.command()
+        def cmd():
+            calls.append(1)
+    
+        runner = click.testing.CliRunner()
+    
+        with pytest.raises(TypeError) as exc_info:
+>           runner.complete(cmd, [], "", shell=shell, resilient_parsing=value)
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:775: AttributeError
+__________________ test_resilient_parsing_rejected[xyz-True] ___________________
+
+value = True, shell = 'xyz'
+
+    @pytest.mark.parametrize("value", [True, False])
+    @pytest.mark.parametrize("shell", [None, "bash", "xyz"])
+    def test_resilient_parsing_rejected(value, shell):
+        calls = []
+    
+        @click.command()
+        def cmd():
+            calls.append(1)
+    
+        runner = click.testing.CliRunner()
+    
+        with pytest.raises(TypeError) as exc_info:
+>           runner.complete(cmd, [], "", shell=shell, resilient_parsing=value)
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:775: AttributeError
+__________________ test_resilient_parsing_rejected[xyz-False] __________________
+
+value = False, shell = 'xyz'
+
+    @pytest.mark.parametrize("value", [True, False])
+    @pytest.mark.parametrize("shell", [None, "bash", "xyz"])
+    def test_resilient_parsing_rejected(value, shell):
+        calls = []
+    
+        @click.command()
+        def cmd():
+            calls.append(1)
+    
+        runner = click.testing.CliRunner()
+    
+        with pytest.raises(TypeError) as exc_info:
+>           runner.complete(cmd, [], "", shell=shell, resilient_parsing=value)
+            ^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:775: AttributeError
+_____________ test_shell_form_return_value_matches_list_form[bash] _____________
+
+shell = 'bash'
+
+    @pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
+    def test_shell_form_return_value_matches_list_form(shell):
+        runner = click.testing.CliRunner()
+>       result = runner.complete(cli, "sub --", shell=shell)
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:787: AttributeError
+_____________ test_shell_form_return_value_matches_list_form[zsh] ______________
+
+shell = 'zsh'
+
+    @pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
+    def test_shell_form_return_value_matches_list_form(shell):
+        runner = click.testing.CliRunner()
+>       result = runner.complete(cli, "sub --", shell=shell)
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:787: AttributeError
+_____________ test_shell_form_return_value_matches_list_form[fish] _____________
+
+shell = 'fish'
+
+    @pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
+    def test_shell_form_return_value_matches_list_form(shell):
+        runner = click.testing.CliRunner()
+>       result = runner.complete(cli, "sub --", shell=shell)
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:787: AttributeError
+_________ test_shell_form_return_value_empty_list_when_no_completions __________
+
+    def test_shell_form_return_value_empty_list_when_no_completions():
+        @click.command()
+        def bare():
+            pass
+    
+>       result = click.testing.CliRunner().complete(bare, shell="bash")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:799: AttributeError
+____________ test_shell_form_return_value_none_on_exception_or_exit ____________
+
+    def test_shell_form_return_value_none_on_exception_or_exit():
+        runner = click.testing.CliRunner()
+>       assert runner.complete(_failing_command(), shell="bash").return_value is None
+               ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:805: AttributeError
+________________________ test_prompts_never_shown[None] ________________________
+
+shell = None
+
+    @pytest.mark.parametrize("shell", [None, "bash"])
+    def test_prompts_never_shown(shell):
+        def complete_x(ctx, param, incomplete):
+            return [str(ctx.params.get("password"))]
+    
+        @click.command()
+        @click.option("--password", prompt=True, hide_input=True, required=True)
+        @click.option("--sure", prompt="Really", is_flag=True)
+        @click.argument("x", shell_complete=complete_x)
+        def cmd(password, sure, x):
+            pass
+    
+        runner = click.testing.CliRunner()
+>       out = runner.complete(cmd, "", shell=shell)
+              ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:825: AttributeError
+________________________ test_prompts_never_shown[bash] ________________________
+
+shell = 'bash'
+
+    @pytest.mark.parametrize("shell", [None, "bash"])
+    def test_prompts_never_shown(shell):
+        def complete_x(ctx, param, incomplete):
+            return [str(ctx.params.get("password"))]
+    
+        @click.command()
+        @click.option("--password", prompt=True, hide_input=True, required=True)
+        @click.option("--sure", prompt="Really", is_flag=True)
+        @click.argument("x", shell_complete=complete_x)
+        def cmd(password, sure, x):
+            pass
+    
+        runner = click.testing.CliRunner()
+>       out = runner.complete(cmd, "", shell=shell)
+              ^^^^^^^^^^^^^^^
+E       AttributeError: 'CliRunner' object has no attribute 'complete'
+
+tests/test_clirunner_shell_completion.py:825: AttributeError
+97 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 18.54s
+reward=0.0 fail_to_pass=0/97 pass_to_pass_failed=0/2434 patch=empty tamper=0

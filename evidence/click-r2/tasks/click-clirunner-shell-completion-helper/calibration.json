@@ -1,0 +1,32 @@
+{
+  "history": [
+    {
+      "stage": "v0-probe",
+      "haiku": {
+        "reward": 1.0,
+        "f2p": "52/52"
+      },
+      "opus": {
+        "reward": 1.0,
+        "f2p": "52/52"
+      }
+    },
+    {
+      "stage": "v1-probe",
+      "haiku": {
+        "reward": 0.979381,
+        "f2p": "95/97"
+      },
+      "opus": {
+        "reward": 1.0,
+        "f2p": "97/97"
+      }
+    }
+  ],
+  "probe_weak_model": "haiku",
+  "probe_weak_reward": 0.979381,
+  "probe_strong_model": "opus",
+  "probe_strong_reward": 1.0,
+  "difficulty": "medium",
+  "spec_sufficiency": "sufficient"
+}

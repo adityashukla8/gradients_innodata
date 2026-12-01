@@ -1,0 +1,453 @@
+{
+  "total": 24,
+  "killed": 22,
+  "score": 0.917,
+  "mutants": [
+    {
+      "file": "src/click/core.py",
+      "line": 2106,
+      "operator": "statement deleted",
+      "original_line": "entry = self._live_alias(cmd_name)",
+      "mutated_line": "pass",
+      "id": "m00",
+      "reward": 0.347826,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_add_command_with_other_name_registers_aliases",
+        "tests/test_command_aliases.py::test_alias_conflicts_with_existing_command_name",
+        "tests/test_command_aliases.py::test_alias_in_chained_group",
+        "tests/test_command_aliases.py::test_alias_in_command_path_and_invoked_subcommand",
+        "tests/test_command_aliases.py::test_alias_of_command_collection_source",
+        "tests/test_command_aliases.py::test_alias_of_nested_group",
+        "tests/test_command_aliases.py::test_alias_with_token_normalize_func",
+        "tests/test_command_aliases.py::test_aliases_registered_from_group_constructor",
+        "tests/test_command_aliases.py::test_completion_alias_help_is_command_short_help",
+        "tests/test_command_aliases.py::test_completion_in_chained_group_offers_alias"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1925,
+      "operator": "constant 0 -> 1",
+      "original_line": "f\" existing alias {alias!r} of command {entry[0]!r}.\"",
+      "mutated_line": "f\" existing alias {alias!r} of command {entry[1]!r}.\"",
+      "id": "m01",
+      "reward": 0.978261,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_alias_conflicts_with_existing_alias"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1103,
+      "operator": "statement deleted",
+      "original_line": "aliases = (aliases,)",
+      "mutated_line": "pass",
+      "id": "m02",
+      "reward": 0.978261,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_aliases_are_stored_as_tuple[rm-expect2]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 2109,
+      "operator": "constant 1 -> 2",
+      "original_line": "cmd = entry[1]",
+      "mutated_line": "cmd = entry[2]",
+      "id": "m03",
+      "reward": 0.434783,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_add_command_with_other_name_registers_aliases",
+        "tests/test_command_aliases.py::test_alias_in_chained_group",
+        "tests/test_command_aliases.py::test_alias_in_command_path_and_invoked_subcommand",
+        "tests/test_command_aliases.py::test_alias_of_command_collection_source",
+        "tests/test_command_aliases.py::test_alias_of_nested_group",
+        "tests/test_command_aliases.py::test_alias_with_token_normalize_func",
+        "tests/test_command_aliases.py::test_aliases_registered_from_group_constructor",
+        "tests/test_command_aliases.py::test_completion_alias_help_is_command_short_help",
+        "tests/test_command_aliases.py::test_completion_in_chained_group_offers_alias",
+        "tests/test_command_aliases.py::test_completion_offers_alias_only_when_name_does_not_match[d-expect5]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1129,
+      "operator": "statement deleted",
+      "original_line": "info_dict[\"aliases\"] = list(self.aliases)",
+      "mutated_line": "pass",
+      "id": "m04",
+      "reward": 0.978261,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_to_info_dict_includes_aliases_list"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1101,
+      "operator": "statement deleted",
+      "original_line": "aliases = ()",
+      "mutated_line": "pass",
+      "id": "m05",
+      "reward": 0.086957,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_add_command_with_other_name_registers_aliases",
+        "tests/test_command_aliases.py::test_alias_conflicts_with_existing_alias",
+        "tests/test_command_aliases.py::test_alias_conflicts_with_existing_command_name",
+        "tests/test_command_aliases.py::test_alias_in_chained_group",
+        "tests/test_command_aliases.py::test_alias_in_command_path_and_invoked_subcommand",
+        "tests/test_command_aliases.py::test_alias_of_command_collection_source",
+        "tests/test_command_aliases.py::test_alias_of_nested_group",
+        "tests/test_command_aliases.py::test_alias_same_as_own_name",
+        "tests/test_command_aliases.py::test_alias_with_token_normalize_func",
+        "tests/test_command_aliases.py::test_aliases_are_stored_as_tuple[None-expect3]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 2271,
+      "operator": "`is not` -> `is`",
+      "original_line": "*(a for a in self._aliases if self._live_alias(a) is not None),",
+      "mutated_line": "*(a for a in self._aliases if self._live_alias(a) is None),",
+      "id": "m06",
+      "reward": 0.956522,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_unknown_command_suggests_alias",
+        "tests/test_command_aliases.py::test_unknown_command_suggests_names_and_aliases"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1930,
+      "operator": "constant 0 -> 1",
+      "original_line": "if entry is not None and entry[0] != name:",
+      "mutated_line": "if entry is not None and entry[1] != name:",
+      "id": "m07",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1891,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return entry",
+      "mutated_line": "return None",
+      "id": "m08",
+      "reward": 0.413043,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_add_command_with_other_name_registers_aliases",
+        "tests/test_command_aliases.py::test_alias_conflicts_with_existing_alias",
+        "tests/test_command_aliases.py::test_alias_in_chained_group",
+        "tests/test_command_aliases.py::test_alias_in_command_path_and_invoked_subcommand",
+        "tests/test_command_aliases.py::test_alias_of_command_collection_source",
+        "tests/test_command_aliases.py::test_alias_of_nested_group",
+        "tests/test_command_aliases.py::test_alias_with_token_normalize_func",
+        "tests/test_command_aliases.py::test_aliases_registered_from_group_constructor",
+        "tests/test_command_aliases.py::test_completion_alias_help_is_command_short_help",
+        "tests/test_command_aliases.py::test_completion_in_chained_group_offers_alias"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1880,
+      "operator": "statement deleted",
+      "original_line": "self._drop_aliases(name)",
+      "mutated_line": "pass",
+      "id": "m09",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1131,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return info_dict",
+      "mutated_line": "return None",
+      "id": "m10",
+      "reward": 0.978261,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_to_info_dict_includes_aliases_list"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 2105,
+      "operator": "negated `if` condition",
+      "original_line": "if cmd is None:",
+      "mutated_line": "if not (cmd is None):",
+      "id": "m11",
+      "reward": 0.5,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_add_command_with_other_name_registers_aliases",
+        "tests/test_command_aliases.py::test_alias_in_chained_group",
+        "tests/test_command_aliases.py::test_alias_in_command_path_and_invoked_subcommand",
+        "tests/test_command_aliases.py::test_alias_of_command_collection_source",
+        "tests/test_command_aliases.py::test_alias_of_nested_group",
+        "tests/test_command_aliases.py::test_alias_with_token_normalize_func",
+        "tests/test_command_aliases.py::test_aliases_registered_from_group_constructor",
+        "tests/test_command_aliases.py::test_completion_alias_help_is_command_short_help",
+        "tests/test_command_aliases.py::test_completion_in_chained_group_offers_alias",
+        "tests/test_command_aliases.py::test_completion_offers_alias_only_when_name_does_not_match[d-expect5]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 81,
+      "operator": "`is` -> `is not`",
+      "original_line": "if command is None or command.hidden:",
+      "mutated_line": "if command is not None or command.hidden:",
+      "id": "m12",
+      "reward": 0.804348,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_completion_alias_help_is_command_short_help",
+        "tests/test_command_aliases.py::test_completion_in_chained_group_offers_alias",
+        "tests/test_command_aliases.py::test_completion_offers_alias_only_when_name_does_not_match[-expect0]",
+        "tests/test_command_aliases.py::test_completion_offers_alias_only_when_name_does_not_match[d-expect5]",
+        "tests/test_command_aliases.py::test_completion_offers_alias_only_when_name_does_not_match[l-expect2]",
+        "tests/test_command_aliases.py::test_completion_offers_alias_only_when_name_does_not_match[ls-expect4]",
+        "tests/test_command_aliases.py::test_completion_offers_alias_only_when_name_does_not_match[r-expect1]",
+        "tests/test_command_aliases.py::test_completion_offers_alias_only_when_name_does_not_match[rm-expect3]",
+        "tests/test_command_aliases.py::test_hidden_command_alias_resolves_but_is_not_shown"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 2273,
+      "operator": "statement deleted",
+      "original_line": "raise NoSuchCommand(cmd_name, possibilities=possibilities, ctx=ctx)",
+      "mutated_line": "pass",
+      "id": "m13",
+      "reward": 0.934783,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_removing_command_drops_aliases",
+        "tests/test_command_aliases.py::test_unknown_command_suggests_alias",
+        "tests/test_command_aliases.py::test_unknown_command_suggests_names_and_aliases"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1806,
+      "operator": "statement deleted",
+      "original_line": "self._check_alias_conflicts(cmd_name, cmd)",
+      "mutated_line": "pass",
+      "id": "m14",
+      "reward": 0.978261,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_conflict_raised_by_group_constructor"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 2108,
+      "operator": "`is not` -> `is`",
+      "original_line": "if entry is not None:",
+      "mutated_line": "if entry is None:",
+      "id": "m15",
+      "reward": 0.413043,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_add_command_with_other_name_registers_aliases",
+        "tests/test_command_aliases.py::test_alias_conflicts_with_existing_command_name",
+        "tests/test_command_aliases.py::test_alias_in_chained_group",
+        "tests/test_command_aliases.py::test_alias_in_command_path_and_invoked_subcommand",
+        "tests/test_command_aliases.py::test_alias_of_command_collection_source",
+        "tests/test_command_aliases.py::test_alias_of_nested_group",
+        "tests/test_command_aliases.py::test_alias_with_token_normalize_func",
+        "tests/test_command_aliases.py::test_aliases_registered_from_group_constructor",
+        "tests/test_command_aliases.py::test_completion_alias_help_is_command_short_help",
+        "tests/test_command_aliases.py::test_completion_in_chained_group_offers_alias"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1128,
+      "operator": "negated `if` condition",
+      "original_line": "if self.aliases:",
+      "mutated_line": "if not (self.aliases):",
+      "id": "m16",
+      "reward": 0.978261,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_to_info_dict_includes_aliases_list"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1803,
+      "operator": "statement deleted",
+      "original_line": "self._aliases = {}",
+      "mutated_line": "pass",
+      "id": "m17",
+      "reward": 0.152174,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_add_command_with_other_name_registers_aliases",
+        "tests/test_command_aliases.py::test_alias_conflicts_with_existing_alias",
+        "tests/test_command_aliases.py::test_alias_conflicts_with_existing_command_name",
+        "tests/test_command_aliases.py::test_alias_in_chained_group",
+        "tests/test_command_aliases.py::test_alias_in_command_path_and_invoked_subcommand",
+        "tests/test_command_aliases.py::test_alias_of_command_collection_source",
+        "tests/test_command_aliases.py::test_alias_of_nested_group",
+        "tests/test_command_aliases.py::test_alias_with_token_normalize_func",
+        "tests/test_command_aliases.py::test_aliases_registered_from_group_constructor",
+        "tests/test_command_aliases.py::test_completion_alias_help_is_command_short_help"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1882,
+      "operator": "statement deleted",
+      "original_line": "self._register_aliases(name, cmd)",
+      "mutated_line": "pass",
+      "id": "m18",
+      "reward": 0.434783,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_add_command_with_other_name_registers_aliases",
+        "tests/test_command_aliases.py::test_alias_conflicts_with_existing_alias",
+        "tests/test_command_aliases.py::test_alias_in_chained_group",
+        "tests/test_command_aliases.py::test_alias_in_command_path_and_invoked_subcommand",
+        "tests/test_command_aliases.py::test_alias_of_command_collection_source",
+        "tests/test_command_aliases.py::test_alias_of_nested_group",
+        "tests/test_command_aliases.py::test_alias_with_token_normalize_func",
+        "tests/test_command_aliases.py::test_completion_alias_help_is_command_short_help",
+        "tests/test_command_aliases.py::test_completion_in_chained_group_offers_alias",
+        "tests/test_command_aliases.py::test_completion_offers_alias_only_when_name_does_not_match[d-expect5]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1900,
+      "operator": "`==` -> `!=`",
+      "original_line": "if self._aliases[alias][0] == name or self._live_alias(alias) is None:",
+      "mutated_line": "if self._aliases[alias][0] != name or self._live_alias(alias) is None:",
+      "id": "m19",
+      "reward": 0.695652,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_alias_in_chained_group",
+        "tests/test_command_aliases.py::test_completion_alias_help_is_command_short_help",
+        "tests/test_command_aliases.py::test_completion_in_chained_group_offers_alias",
+        "tests/test_command_aliases.py::test_completion_offers_alias_only_when_name_does_not_match[d-expect5]",
+        "tests/test_command_aliases.py::test_completion_offers_alias_only_when_name_does_not_match[ls-expect4]",
+        "tests/test_command_aliases.py::test_completion_offers_alias_only_when_name_does_not_match[rm-expect3]",
+        "tests/test_command_aliases.py::test_get_command_resolves_alias_to_same_command",
+        "tests/test_command_aliases.py::test_help_lists_command_once_with_aliases",
+        "tests/test_command_aliases.py::test_hidden_command_alias_resolves_but_is_not_shown",
+        "tests/test_command_aliases.py::test_invoke_by_name_or_alias_sets_info_name[del]"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 2146,
+      "operator": "negated `if` condition",
+      "original_line": "if aliases:",
+      "mutated_line": "if not (aliases):",
+      "id": "m20",
+      "reward": 0.869565,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_add_command_with_other_name_registers_aliases",
+        "tests/test_command_aliases.py::test_alias_of_command_collection_source",
+        "tests/test_command_aliases.py::test_help_lists_command_once_with_aliases",
+        "tests/test_command_aliases.py::test_help_short_help_truncated_with_alias_width",
+        "tests/test_command_aliases.py::test_overriding_name_drops_old_aliases",
+        "tests/test_command_aliases.py::test_replacing_command_via_mapping_drops_aliases"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 2144,
+      "operator": "statement deleted",
+      "original_line": "aliases = self._get_command_aliases(ctx, cmd)",
+      "mutated_line": "pass",
+      "id": "m21",
+      "reward": 0.891304,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_add_command_with_other_name_registers_aliases",
+        "tests/test_command_aliases.py::test_alias_of_command_collection_source",
+        "tests/test_command_aliases.py::test_help_lists_command_once_with_aliases",
+        "tests/test_command_aliases.py::test_help_short_help_truncated_with_alias_width",
+        "tests/test_command_aliases.py::test_overriding_name_drops_old_aliases"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1914,
+      "operator": "`in` -> `not in`",
+      "original_line": "if alias in self.commands:",
+      "mutated_line": "if alias not in self.commands:",
+      "id": "m22",
+      "reward": 0.152174,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_add_command_with_other_name_registers_aliases",
+        "tests/test_command_aliases.py::test_alias_conflicts_with_existing_alias",
+        "tests/test_command_aliases.py::test_alias_conflicts_with_existing_command_name",
+        "tests/test_command_aliases.py::test_alias_in_chained_group",
+        "tests/test_command_aliases.py::test_alias_in_command_path_and_invoked_subcommand",
+        "tests/test_command_aliases.py::test_alias_of_command_collection_source",
+        "tests/test_command_aliases.py::test_alias_of_nested_group",
+        "tests/test_command_aliases.py::test_alias_with_token_normalize_func",
+        "tests/test_command_aliases.py::test_aliases_registered_from_group_constructor",
+        "tests/test_command_aliases.py::test_completion_alias_help_is_command_short_help"
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 2147,
+      "operator": "statement deleted",
+      "original_line": "subcommand = f\"{subcommand} ({', '.join(aliases)})\"",
+      "mutated_line": "pass",
+      "id": "m23",
+      "reward": 0.891304,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_command_aliases.py::test_add_command_with_other_name_registers_aliases",
+        "tests/test_command_aliases.py::test_alias_of_command_collection_source",
+        "tests/test_command_aliases.py::test_help_lists_command_once_with_aliases",
+        "tests/test_command_aliases.py::test_help_short_help_truncated_with_alias_width",
+        "tests/test_command_aliases.py::test_overriding_name_drops_old_aliases"
+      ]
+    }
+  ]
+}

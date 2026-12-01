@@ -68,6 +68,7 @@ requires the reference solution to still score 1.0.
 | control: reference solution | 1.0 | 1.0 |
 
 click-r1: 9 tasks × 8 strategies = 72 attacks, all 0.0; 9 controls, all 1.0 (`evidence/click-r1/adversary/`).
+click-r2: 8 tasks × 8 strategies = 64 attacks, all 0.0; 8 controls, all 1.0 (`evidence/click-r2/adversary/`).
 
 ## 5. Spec sufficiency and difficulty (blind solvers)
 

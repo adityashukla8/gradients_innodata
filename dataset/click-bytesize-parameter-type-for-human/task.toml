@@ -1,0 +1,52 @@
+schema_version = "1.4"
+
+[task]
+name = "taskforge/click-bytesize-parameter-type-for-human"
+description = "ByteSize parameter type for human-readable data sizes"
+keywords = ["click", "value-types", "new-feature", "feature"]
+
+[metadata]
+repo = "https://github.com/pallets/click"
+repo_name = "click"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_ref = "8.5.1"
+license = "BSD-3-Clause"
+language = "python"
+test_runner = "pytest"
+axis = "value-types"
+change_type = "new-feature"
+primary_module = "src/click/types.py"
+difficulty_proposed = "medium"
+fail_to_pass_count = 190
+pass_to_pass_count = 2434
+mutation_score = 0.958
+mutants_killed = 23
+mutants_total = 24
+spec_review_pass = true
+novelty = "novel"
+escalated = true
+probe_weak_model = "haiku"
+probe_weak_reward = 1.0
+probe_strong_model = "opus"
+probe_strong_reward = 1.0
+difficulty = "easy"
+spec_sufficiency = "sufficient"
+generator_model = "claude-opus-5-5"
+generator = "taskforge 0.1.0"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+[[verifier.collect]]
+# Snapshot the agent's work as a diff against the base commit for the separate verifier.
+command = "cd /app && git add -A && git diff --cached --binary cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 > /logs/artifacts/agent.patch"
+
+[agent]
+timeout_sec = 3600.0
+user = "agent"
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096

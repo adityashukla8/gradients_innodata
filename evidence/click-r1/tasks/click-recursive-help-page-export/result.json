@@ -1,0 +1,110 @@
+{
+  "task_id": "click-recursive-help-page-export",
+  "candidate": {
+    "title": "Recursive help-page export",
+    "axis": "developer-tooling",
+    "change_type": "new-feature",
+    "primary_module": "src/click/testing.py",
+    "other_modules": [
+      "src/click/core.py"
+    ],
+    "summary": "Add CliRunner.collect_help(cli, include_hidden=False, prog_name=None) returning a dict mapping each command path (e.g. 'cli sub leaf') to its rendered help text, walking nested groups.",
+    "user_story": "Projects snapshot-test or generate docs for every help page; today they write recursive walkers by hand.",
+    "public_api": [
+      "CliRunner.collect_help"
+    ],
+    "behaviours": [
+      "For group cli with commands a and b, returns keys ['cli', 'cli a', 'cli b'] in depth-first order with commands in list_commands order",
+      "Each value equals the output of invoking the path with --help (same width and color settings as the runner)",
+      "Hidden commands are skipped unless include_hidden=True",
+      "prog_name overrides the root name used in keys and usage lines; default comes from get_default_prog_name",
+      "A command whose get_command returns None for a listed name is skipped without error",
+      "Help rendering errors propagate as exceptions rather than being captured in a Result",
+      "Does not invoke any command callbacks"
+    ],
+    "interactions": "Uses Context creation with resilient_parsing, Group.list_commands/get_command, hidden flags, Command.get_help and runner isolation.",
+    "difficulty": "medium",
+    "cid": "c10",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "collect_help"
+      ],
+      "already_in_base": {
+        "CliRunner": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/testing.py"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "test_file": "tests/test_recursive_help_page_export.py",
+    "task_id": "click-recursive-help-page-export"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 25,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    }
+  ],
+  "implement_summary": "I added `CliRunner.collect_help`, which returns the rendered `--help` page of a command and every nested subcommand, keyed by command path. The full suite passes (2459 passed, 24 skipped, 1 xfailed). With the source changes stashed, all 25 new tests failed with `AttributeError: 'CliRunner' object has no attribute 'collect_help'`. After restoring the changes they pass again, and I dropped the stash entry.\n\n## Public interface\n```python\nCliRunner.collect_help(\n    self,\n    cli: Command,\n    include_hidden: bool = False,\n    prog_name: str | None = None,\n    *,\n    env: Mapping[str, str | None] | None = None,\n    color: bool = False,\n) -> dict[str, str]\n```\nI added two keyword-only parameters that weren't in the proposal: `env` and `color`. They work like the ones on `invoke`, which makes \"same width and color settings as the runner\" exact. The docstring has `.. versionadded:: 8.6`, and `CHANGES.md` has a new `## Unreleased` entry.\n\n## Behaviour rules\n1. **Order:** keys run depth-first from the root (e.g. `cli`, `cli a`, `cli a leaf`, `cli b`), with subcommands in `Group.list_commands(ctx)` order. A plain `Command` gives a single key.\n2. **Values:** each value is exactly what `invoke(cli, [...path, \"--help\"]).output` would print, including the trailing newline. Pages are rendered inside `runner.isolation(env=env, color=color)`, so the width is 80 columns and ANSI codes are stripped unless `color=True`. The runner's own `env` and the per-call `env` both apply, and the process environment is put back afterwards.\n3. **Hidden commands:** commands with `hidden=True` are skipped, along with everything under them, unless `include_hidden=True`. The root is always included, even if it is hidden.\n4. **`prog_name`:** sets the first word of every key and the usage lines. It defaults to `self.get_default_prog_name(cli)`, which gives `cli.name`, or `\"root\"` if the command has no name, and respects subclass overrides.\n5. **Unresolvable names:** if `get_command` returns `None` for a listed name, that name is skipped without error.\n6. **Errors:** exceptions raised while creating a context or rendering help propagate to the caller, even when `catch_exceptions=True`. Nothing is wrapped in a `Result`.\n7. **No callbacks:** contexts are created with no arguments and `resilient_parsing=True`, and they are closed afterwards. No command callbacks run, and missing required options or arguments don't cause errors.\n\n## Exact strings the tests assert\n- Usage lines, all standard Click format:\n  - `\"Usage: cli a leaf [OPTIONS] NAME\\n\"`\n  - `\"Usage: cli b [OPTIONS]\\n\"`\n  - `\"Usage: tool a leaf [OPTIONS] NAME\\n\"`\n  - `\"Usage: custom b [OPTIONS]\\n\"`\n  - `\"Usage: root [OPTIONS] COMMAND [ARGS]...\\n\"`\n  - `\"Usage: cli copy [OPTIONS] SRC DST\\n\"`\n- The default root name `\"root\"`.\n- The ANSI red code `\"\\x1b[31m\"`: present only when `color=True`.\n\nNo new error messages were introduced.\n\nChanged files: `src/click/testing.py`, `CHANGES.md` and the new `tests/test_recursive_help_page_export.py` (25 tests). Nothing else was left behind.",
+  "mutation_initial": {
+    "total": 21,
+    "killed": 21,
+    "score": 1.0
+  },
+  "mutation": {
+    "total": 21,
+    "killed": 21,
+    "score": 1.0
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 0,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "Exporting the help for a whole command tree is a common need for docs and snapshot tests. CliRunner is a reasonable place for it, but upstream might prefer a standalone utility."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 25,
+    "pass_to_pass": 2434,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_recursive_help_page_export.py"
+  ],
+  "new_test_files": [
+    "tests/test_recursive_help_page_export.py"
+  ],
+  "seconds": 244
+}

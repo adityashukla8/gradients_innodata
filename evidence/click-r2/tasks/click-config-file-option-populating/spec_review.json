@@ -1,0 +1,667 @@
+{
+  "review": {
+    "pass": true,
+    "traceability": [
+      {
+        "test": "test_command_line_wins_over_config",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_config_is_eager_even_when_declared_after_options",
+        "requirements": [
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_config_option_not_exposed_and_custom_name",
+        "requirements": [
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_config_option_on_subcommand",
+        "requirements": [
+          5,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_config_path_from_auto_envvar",
+        "requirements": [
+          2,
+          7,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_config_value_is_converted_by_param_type",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_config_value_used_with_default_map_source",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_custom_loader_error_is_parse_error[exc0]",
+        "requirements": [
+          3,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_custom_loader_error_is_parse_error[exc1]",
+        "requirements": [
+          3,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_custom_loader_overrides_builtin[c.json]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_custom_loader_overrides_builtin[c.toml]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_custom_loader_overrides_builtin[c.txt]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_custom_loader_returning_non_mapping",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_dashed_keys_set_underscored_params",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_dashed_subcommand_table_kept_verbatim",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_deep_merge_with_context_settings_default_map",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_file_loaded_when_present",
+        "requirements": [
+          7,
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_directory_is_error",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_duplicate_keys_after_normalization[data0-dry_run]",
+        "requirements": [
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_duplicate_keys_after_normalization[data1-dry_run]",
+        "requirements": [
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_duplicate_keys_after_normalization[data2-sub.n_x]",
+        "requirements": [
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_envvar_wins_over_config",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_explicit_config_overrides_default_file",
+        "requirements": [
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_explicit_missing_file_errors_even_with_default",
+        "requirements": [
+          7,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_file_mapping_replaces_non_mapping_existing_value",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_lists_config_option",
+        "requirements": [
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_json_parse_error",
+        "requirements": [
+          3,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_meta_absent_when_default_missing",
+        "requirements": [
+          7,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_meta_records_loaded_file",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_meta_shared_across_nested_config_options",
+        "requirements": [
+          10,
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_missing_default_file_ignored",
+        "requirements": [
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_missing_file_error",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_missing_section_is_empty[data0]",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_missing_section_is_empty[data1]",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_missing_section_is_empty[data2]",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_missing_section_is_empty[data3]",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_default_files_skip_missing_individually",
+        "requirements": [
+          9,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_error_names_failing_file",
+        "requirements": [
+          9,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_files_merged_in_order",
+        "requirements": [
+          9,
+          10,
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_from_envvar_split_on_pathsep",
+        "requirements": [
+          9,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_required_with_missing_default_file",
+        "requirements": [
+          8,
+          9,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_without_value_loads_nothing",
+        "requirements": [
+          9,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nested_config_reaches_subcommand",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nested_group_tables_reach_leaf",
+        "requirements": [
+          5,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_no_config_given_uses_normal_defaults",
+        "requirements": [
+          2,
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_non_strict_accepts_unknown_keys",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_non_toml_extensions_parsed_as_json[c.cfg]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_non_toml_extensions_parsed_as_json[c.json]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_non_toml_extensions_parsed_as_json[c.yaml]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_non_toml_extensions_parsed_as_json[config]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_null_and_dashed_duplicate_is_not_conflict",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_null_value_does_not_override_existing_default_map",
+        "requirements": [
+          5,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_null_value_keeps_param_default",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_param_named_like_subcommand_takes_scalar",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_prompt_uses_config_value_as_prompt_default",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_required_with_existing_default_file",
+        "requirements": [
+          7,
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_required_with_missing_default_file",
+        "requirements": [
+          8,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_required_without_value",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_resilient_parsing_does_not_load_or_fail",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_resilient_parsing_does_not_validate_strict",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_section_in_toml",
+        "requirements": [
+          3,
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_section_selects_dotted_subtable",
+        "requirements": [
+          4,
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_section_that_is_not_mapping_is_error",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_strict_accepts_known_keys",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_strict_applies_after_section_selection",
+        "requirements": [
+          4,
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_strict_on_subcommand_validates_against_subcommand",
+        "requirements": [
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_strict_unknown_keys[data0-nmae]",
+        "requirements": [
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_strict_unknown_keys[data1-dry_rn]",
+        "requirements": [
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_strict_unknown_keys[data2-nope]",
+        "requirements": [
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_strict_unknown_keys[data3-sub.m]",
+        "requirements": [
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_strict_unknown_keys[data4-grp.leaf.w]",
+        "requirements": [
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_strict_unknown_keys[data5-grp.missing]",
+        "requirements": [
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_subcommand_key_must_be_mapping[data0-sub]",
+        "requirements": [
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_subcommand_key_must_be_mapping[data1-sub]",
+        "requirements": [
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_subcommand_key_must_be_mapping[data2-grp.leaf]",
+        "requirements": [
+          6,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_toml_content_in_json_file_is_parse_error",
+        "requirements": [
+          3,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_toml_file",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_toml_parse_error",
+        "requirements": [
+          3,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_top_level_not_mapping[\"text\"]",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_top_level_not_mapping[3]",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_top_level_not_mapping[[1, 2]]",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_top_level_not_mapping[null]",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      }
+    ],
+    "untested_requirements": [
+      "Req 3: `.toml` suffix matching is case-insensitive (e.g. `C.TOML`), but no test checks it",
+      "Req 4: no test covers a section whose middle part exists but is not a mapping (e.g. `{\"tool\": \"x\"}` with section `tool.app`). The document says a missing part gives an empty mapping but does not say what happens here, and the reference raises 'Config must be a mapping.'",
+      "Req 7/9: no test checks that `default` accepts an `os.PathLike`, or that an explicit value replaces a `default` sequence when `multiple=True`",
+      "Req 6: no test checks that unknown mapping-valued keys in non-strict mode are kept in default_map, or that null values inside them are dropped",
+      "Req 12: `test_multiple_error_names_failing_file` only checks 'Config must be a mapping.' and does not check that the error is about the second file, despite the test's name"
+    ],
+    "solution_leak": {
+      "leak": false,
+      "details": "The document only describes observable behaviour: the option's defaults, error messages, merge semantics and validation rules. It does not name private helpers (_load_config_file, _merge_default_maps, _prepare_config) and gives no code bodies. Saying to use tomllib/json is a reasonable dependency constraint."
+    },
+    "typos": [],
+    "structured_data_schema": {
+      "applicable": false,
+      "ok": true,
+      "details": "There is no structured output. The meta key `click.config_files` and its tuple-of-str format are stated normatively in Req 10."
+    },
+    "realism": {
+      "score": 4,
+      "comment": "A realistic feature. Third-party packages such as click-config-file and click-default-group-style helpers exist because Click lacks this, and it builds naturally on Context.default_map. The validation rules (strict, duplicates after normalization) are quite detailed for one feature, but they are plausible."
+    },
+    "test_quality": {
+      "ok": true,
+      "overconstraining_tests": [],
+      "comment": "The tests use only the public API (CliRunner, make_context, ctx.meta, get_parameter_source) and are deterministic. Every exact message they assert is spelled out in Req 12, and the parse-error reasons are compared against str() of the stdlib exception, which follows from the document. Minor nits: `_chdir` uses os.chdir instead of pytest's `monkeypatch.chdir`, which is not safe under parallel runs. `test_multiple_error_names_failing_file` does not check which file failed. I could not run the suite in this environment (command approval was denied), so this is a static review against the reference patch."
+    },
+    "fixes": [
+      "Optional: the Background says `--config PATH`, but Req 2 makes the metavar `FILE`. Change the Background to `--config FILE` to avoid confusion.",
+      "Optional: in Req 4, say what happens when part of the section path exists but is not a mapping (the reference raises 'Config must be a mapping.'). Alternatively, keep it unspecified and untested, as it is now.",
+      "Optional: rename `test_multiple_error_names_failing_file`, or make it assert that the error is about the failing second file. As written it only checks the generic message.",
+      "Optional: use `monkeypatch.chdir(tmp_path)` instead of the custom `_chdir` helper so the tests are safe to run in parallel."
+    ]
+  },
+  "history": [
+    {
+      "round": 0,
+      "pass": true,
+      "uncovered": 0,
+      "untraced": 0,
+      "leak": false,
+      "typos": 0,
+      "realism": 4
+    }
+  ],
+  "pass": true
+}

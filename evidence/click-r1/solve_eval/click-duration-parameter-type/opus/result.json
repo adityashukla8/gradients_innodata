@@ -1,0 +1,12 @@
+{
+  "task": "click-duration-parameter-type",
+  "model": "opus",
+  "reward": 1.0,
+  "f2p_passed": 79,
+  "f2p_total": 79,
+  "p2p_failed": 0,
+  "missed_tests": [],
+  "cost_usd": 0.353,
+  "turns": 16,
+  "patch_lines": 202
+}

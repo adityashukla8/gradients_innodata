@@ -1,0 +1,105 @@
+{
+  "task_id": "click-conditionally-required-options",
+  "candidate": {
+    "title": "Conditionally required options (required_if)",
+    "axis": "cross-constraints",
+    "change_type": "new-feature",
+    "primary_module": "src/click/core.py",
+    "other_modules": [],
+    "summary": "Option accepts required_if: a mapping {param_name: value}. When every listed parameter has the given resolved value, the option becomes required and a MissingParameter is raised if it has no value.",
+    "user_story": "Commands like `deploy --mode remote --host X` need --host only in remote mode; today authors write callbacks that depend on processing order.",
+    "public_api": [
+      "Option(required_if=...)",
+      "Option.required_if"
+    ],
+    "behaviours": [
+      "@option('--mode', type=Choice(['local','remote'])) and @option('--host', required_if={'mode':'remote'}): '--mode remote' without --host exits 2 with \"Error: Missing option '--host' (required when '--mode' is 'remote').\"",
+      "'--mode local' without --host succeeds and host is None",
+      "Comparison uses the converted value of the referenced parameter, independent of declaration order of the two options",
+      "Multiple entries are AND-ed: the option is required only if all conditions hold",
+      "A value supplied via default_map, envvar or default for --host satisfies the requirement",
+      "Referencing an unknown parameter name raises TypeError naming the option and the unknown name",
+      "Combining required=True with required_if raises TypeError at Option construction"
+    ],
+    "interactions": "Interacts with value processing order (iter_params_for_processing), MissingParameter message formatting, prompts (a prompting option with required_if unmet should not prompt-fail), and defaults sources.",
+    "difficulty": "hard",
+    "cid": "c03",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "required_if"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "test_file": "tests/test_conditionally_required_options.py",
+    "task_id": "click-conditionally-required-options"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 44,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    }
+  ],
+  "implement_summary": "I've added `required_if` to `Option`. The full suite passes (2478 passed, 24 skipped, 1 xfailed). With the source changes stashed, all 44 new tests failed one by one; I restored the source afterwards and dropped my stash entry.\n\nThe only changes are in `src/click/core.py`, `CHANGES.md` (new \"Unreleased\" entry) and the new `tests/test_conditionally_required_options.py`. I couldn't remove two scratch scripts, `/tmp/rq.py` and `/tmp/rq_edit.py`, because deleting outside the repo needed approval. They're outside the repo and safe to delete. No type checker is installed in `.venv`, so I couldn't run mypy.\n\n## Public interface\n- **`Option(..., required_if: Mapping[str, Any] | None = None, ...)`**: keys are the parameter names as they appear in `ctx.params`, values are what each must equal.\n- **`Option.required_if: dict[str, Any] | None`**: a copy of the mapping, so later changes to the caller's dict don't affect it. It is `None` when not set.\n- **`Option.required_if_met(ctx) -> bool`** (I added this): returns `True` when every condition holds. A parameter with no value counts as `None`. It returns `False` when `required_if` isn't set.\n- **`iter_params_for_processing`**: same signature. It now processes the parameters an option references before that option.\n\n## Behaviour rules\n1. When every condition holds and the option has no value, it exits with code 2 and a `MissingParameter` error. For `multiple`/`nargs` options, an empty tuple counts as no value. The option's own callback is not called in that case.\n2. If any condition fails, the option is optional and its value is `None` (or `()`).\n3. Conditions compare against the referenced parameter's final value, after type conversion and its callback. For example `--level 03` matches `3`, and a case-insensitive `REMOTE` matches `'remote'`. A parameter with no value compares as `None`, so `{'mode': None}` matches when `--mode` is absent.\n4. The result doesn't depend on declaration or invocation order. Chains (A depends on B, which depends on C) work.\n5. Multiple entries are AND-ed.\n6. A value from the command line, `envvar`, the auto-envvar prefix, `default_map` or `default` (including a callable default) satisfies the requirement.\n7. A prompting option only prompts for a missing value when the conditions hold. Otherwise it stays `None` with no prompt.\n8. Under `resilient_parsing` (e.g. shell completion) nothing is raised.\n9. `TypeError` is raised for:\n   - `required=True` combined with `required_if`, at construction;\n   - an empty `required_if`, at construction;\n   - an unknown parameter name, when the command is invoked;\n   - a cyclic reference, including an option referencing itself, when the command is invoked.\n\n   The unknown-name and cycle checks can only run at invocation, because an `Option` doesn't know its command's other parameters when it's built.\n\n## Exact strings asserted in tests\n- `Error: Missing option '--host' (required when '--mode' is 'remote').`\n- Multiple conditions are joined with ` and `, in mapping order: `Missing option '--host' (required when '--mode' is 'remote' and '--region' is 'eu').`\n- Expected values are shown with `repr()`, e.g. `... '--level' is 3).`, `... '--mode' is None).`, `'--force' is True and 'TARGET' is 'prod'`.\n- With `show_envvar=True`: `Missing option '--host' (env var: 'DEPLOY_HOST') (required when '--mode' is 'remote').`\n- A referenced option is shown by its main names only: a `--force/--no-force` switch appears as `'--force'`, and an argument by its metavar, e.g. `'TARGET'`.\n- `TypeError` messages:\n  - `Option 'host' references unknown parameter 'nope' in 'required_if'.`\n  - `'required' and 'required_if' cannot be combined.`\n  - `'required_if' must not be empty.`\n  - for cycles, a message containing `has a cyclic 'required_if' reference`.\n\nThe help output doesn't show conditional requirements. I also left `to_info_dict()` unchanged, because adding a key would have broken existing tests I wasn't allowed to modify.",
+  "mutation_initial": {
+    "total": 24,
+    "killed": 20,
+    "score": 0.833
+  },
+  "mutation": {
+    "total": 24,
+    "killed": 20,
+    "score": 0.833
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 25,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "This is a realistic and common Click feature request: conditionally required options, like click-option-group or cloup constraints. It fits the Option API style. Upstream maintainers have historically pushed such features to extensions, but the request is coherent and well scoped."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 44,
+    "pass_to_pass": 2434,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_conditionally_required_options.py"
+  ],
+  "new_test_files": [
+    "tests/test_conditionally_required_options.py"
+  ],
+  "seconds": 404
+}

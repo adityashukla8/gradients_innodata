@@ -1,0 +1,12 @@
+{
+  "task": "click-registry-for-mapping-python-types-to",
+  "model": "haiku",
+  "reward": 1.0,
+  "f2p_passed": 46,
+  "f2p_total": 46,
+  "p2p_failed": 0,
+  "missed_tests": [],
+  "cost_usd": 0.019,
+  "turns": 19,
+  "patch_lines": 147
+}

@@ -1,0 +1,173 @@
+{
+  "run_id": "click-r1",
+  "profile": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/profiles/click.toml",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "accepted": [
+    "click-recursive-help-page-export",
+    "click-duration-parameter-type",
+    "click-abbreviated-long-options",
+    "click-terminal-hyperlinks-in-style",
+    "click-environment-file-as-envvar-source",
+    "click-conditionally-required-options",
+    "click-limit-prompt-retry-attempts",
+    "click-group-before-subcommand-hook",
+    "click-option-groups-in-help-output"
+  ],
+  "results": [
+    {
+      "task_id": "click-recursive-help-page-export",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 244,
+      "mutation": {
+        "total": 21,
+        "killed": 21,
+        "score": 1.0
+      },
+      "counts": {
+        "fail_to_pass": 25,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      }
+    },
+    {
+      "task_id": "click-duration-parameter-type",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 320,
+      "mutation": {
+        "total": 24,
+        "killed": 21,
+        "score": 0.875
+      },
+      "counts": {
+        "fail_to_pass": 79,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      }
+    },
+    {
+      "task_id": "click-abbreviated-long-options",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 324,
+      "mutation": {
+        "total": 24,
+        "killed": 22,
+        "score": 0.917
+      },
+      "counts": {
+        "fail_to_pass": 36,
+        "pass_to_pass": 2436,
+        "base_runs": 2,
+        "oracle_runs": 3
+      }
+    },
+    {
+      "task_id": "click-terminal-hyperlinks-in-style",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 285,
+      "mutation": {
+        "total": 20,
+        "killed": 19,
+        "score": 0.95
+      },
+      "counts": {
+        "fail_to_pass": 34,
+        "pass_to_pass": 2435,
+        "base_runs": 2,
+        "oracle_runs": 3
+      }
+    },
+    {
+      "task_id": "click-environment-file-as-envvar-source",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 325,
+      "mutation": {
+        "total": 24,
+        "killed": 20,
+        "score": 0.833
+      },
+      "counts": {
+        "fail_to_pass": 34,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      }
+    },
+    {
+      "task_id": "click-conditionally-required-options",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 404,
+      "mutation": {
+        "total": 24,
+        "killed": 20,
+        "score": 0.833
+      },
+      "counts": {
+        "fail_to_pass": 44,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      }
+    },
+    {
+      "task_id": "click-limit-prompt-retry-attempts",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 245,
+      "mutation": {
+        "total": 24,
+        "killed": 24,
+        "score": 1.0
+      },
+      "counts": {
+        "fail_to_pass": 31,
+        "pass_to_pass": 2436,
+        "base_runs": 2,
+        "oracle_runs": 3
+      }
+    },
+    {
+      "task_id": "click-group-before-subcommand-hook",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 202,
+      "mutation": {
+        "total": 7,
+        "killed": 7,
+        "score": 1.0
+      },
+      "counts": {
+        "fail_to_pass": 21,
+        "pass_to_pass": 2435,
+        "base_runs": 2,
+        "oracle_runs": 3
+      }
+    },
+    {
+      "task_id": "click-option-groups-in-help-output",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 234,
+      "mutation": {
+        "total": 23,
+        "killed": 23,
+        "score": 1.0
+      },
+      "counts": {
+        "fail_to_pass": 20,
+        "pass_to_pass": 2436,
+        "base_runs": 2,
+        "oracle_runs": 3
+      }
+    }
+  ],
+  "llm_calls": 28,
+  "llm_cost_usd": 10.11
+}

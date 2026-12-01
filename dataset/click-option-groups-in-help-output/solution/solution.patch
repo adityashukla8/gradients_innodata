@@ -1,0 +1,140 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..9d2c924 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,13 @@
++## Unreleased
++
++- Add the `help_group` parameter to {class}`Option`. Options with a
++  `help_group` are listed in the help output under their own section, titled
++  with the group name, after the `Options` section. Groups appear in the
++  order their first option was declared, and a group with only hidden
++  options is not shown. {meth}`Option.to_info_dict` includes `help_group`
++  when it is set. A `help_group` that is not a string raises `TypeError`,
++  and an empty one raises `ValueError`.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..95f548b 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1294,17 +1294,46 @@ class Command:
+                 formatter.write_text(text)
+ 
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+-        """Writes all the options into the formatter if they exist."""
+-        opts = []
++        """Writes all the options into the formatter if they exist.
++
++        Options without a :attr:`Option.help_group` are written under the
++        ``Options`` section. Each named group is then written as its own
++        section, titled with the group name, in the order the group's first
++        option was declared. The automatic help option is always written
++        under ``Options``. Hidden options are skipped, and a section with no
++        visible option is not written.
++
++        .. versionchanged:: 8.6.0
++            Options are split into sections by their ``help_group``.
++        """
++        help_option = self.get_help_option(ctx)
++        opts: list[tuple[str, str]] = []
++        groups: dict[str, list[tuple[str, str]]] = {}
++
+         for param in self.get_params(ctx):
++            if isinstance(param, Argument):
++                continue
++
+             rv = param.get_help_record(ctx)
+-            if rv is not None and not isinstance(param, Argument):
++
++            if rv is None:
++                continue
++
++            group = getattr(param, "help_group", None)
++
++            if group is None or param is help_option:
+                 opts.append(rv)
++            else:
++                groups.setdefault(group, []).append(rv)
+ 
+         if opts:
+             with formatter.section(_("Options")):
+                 formatter.write_dl(opts)
+ 
++        for name, records in groups.items():
++            with formatter.section(name):
++                formatter.write_dl(records)
++
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all arguments into the formatter, if at least one is documented.
+ 
+@@ -2932,8 +2961,15 @@ class Option(Parameter):
+                                context.
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
++    :param help_group: the name of the help section this option is listed
++        under. Options without a group are listed under the default
++        ``Options`` section. Each group gets its own section, titled with
++        the group name, after the ``Options`` section.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
++    .. versionchanged:: 8.6.0
++        Added the ``help_group`` parameter.
++
+     .. versionchanged:: 8.4.0
+         Non-basic ``flag_value`` types (not ``str``, ``int``, ``float``, or
+         ``bool``) are passed through unchanged instead of being stringified.
+@@ -2967,6 +3003,7 @@ class Option(Parameter):
+     prompt_required: bool
+     hide_input: bool
+     hidden: bool
++    help_group: str | None
+ 
+     _flag_needs_value: bool
+     is_flag: bool
+@@ -2999,8 +3036,16 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        help_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        if help_group is not None:
++            if not isinstance(help_group, str):
++                raise TypeError("'help_group' must be a string or None.")
++
++            if not help_group.strip():
++                raise ValueError("'help_group' must not be empty.")
++
+         super().__init__(
+             param_decls,
+             type=type,
+@@ -3027,6 +3072,7 @@ class Option(Parameter):
+         self.prompt_required = prompt_required
+         self.hide_input = hide_input
+         self.hidden = hidden
++        self.help_group = help_group
+ 
+         # Phase 2: flag-kind inference.
+         self.is_flag, self._flag_needs_value = self._infer_flag_kind(
+@@ -3199,6 +3245,9 @@ class Option(Parameter):
+ 
+     def to_info_dict(self) -> dict[str, t.Any]:
+         """
++        .. versionchanged:: 8.6.0
++            Includes ``help_group`` when the option has one.
++
+         .. versionchanged:: 8.5.0
+             ``default`` and ``flag_value`` reflect the auto-derived values (``False``
+             for unset boolean-flag defaults, ``True`` for unset boolean-flag activation
+@@ -3217,6 +3266,8 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.help_group is not None:
++            info_dict["help_group"] = self.help_group
+         return info_dict
+ 
+     def get_default(

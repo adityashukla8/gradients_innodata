@@ -1,0 +1,167 @@
+{
+  "task_id": "click-clirunner-shell-completion-helper",
+  "candidate": {
+    "title": "CliRunner shell-completion helper",
+    "axis": "developer-tooling",
+    "change_type": "new-feature",
+    "primary_module": "src/click/testing.py",
+    "other_modules": [
+      "src/click/shell_completion.py"
+    ],
+    "summary": "Add `CliRunner.complete(cli, args, incomplete='', prog_name=None, shell=None, env=None)`, which returns the CompletionItem list Click would produce. With `shell` set, it returns a Result whose output is the formatted completion text for that shell, run in isolation like invoke.",
+    "user_story": "Testing custom shell_complete callbacks today means setting COMP_WORDS/COMP_CWORD env vars by hand and parsing shell-specific output. Users want a direct, shell-independent assertion helper.",
+    "public_api": [
+      "CliRunner.complete"
+    ],
+    "behaviours": [
+      "`runner.complete(cli, ['sub'], '--')` returns a list of CompletionItem whose `.value`s match `ShellComplete.get_completions(['sub'], '--')`.",
+      "`args` may be a string, which is split with click's split_arg_string, or a sequence.",
+      "With `shell='bash'`, it returns a Result whose `.output` equals the text the bash completer writes for `instruction='bash_complete'` with the equivalent COMP_WORDS, and whose exit_code is 0.",
+      "An unknown shell name raises ValueError(`\"Unknown shell 'xyz'.\"`), using the registered completion classes so classes added through add_completion_class work.",
+      "Runs inside `self.isolation(env=env)`, so env overrides and runner.env apply (e.g. auto_envvar_prefix defaults), and the default prog_name follows get_default_prog_name.",
+      "Exceptions raised by user shell_complete callbacks propagate from the list form. With the shell form, they are captured in Result.exception the same way catch_exceptions works for invoke.",
+      "The returned completions never invoke command callbacks (resilient parsing)."
+    ],
+    "interactions": "Combines CliRunner.isolation/env handling and Result construction with shell_completion's _resolve_context, get_completion_class and format_completion.",
+    "difficulty": "medium",
+    "cid": "c11",
+    "novelty": {
+      "verdict": "no-new-api",
+      "new_identifiers": [],
+      "already_in_base": {
+        "CliRunner": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/testing.py"
+        ],
+        "complete": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/shell_completion.py"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_clirunner_shell_completion.py",
+    "task_id": "click-clirunner-shell-completion-helper"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "v0-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 43,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    },
+    {
+      "stage": "v0-harden-validate",
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 52,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    },
+    {
+      "stage": "v1-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 97,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    }
+  ],
+  "implement_summary": "testing.py` and wrote 43 tests for it. The full suite passes (2477 passed, 24 skipped, 1 xfailed). With the source change stashed, all 43 new tests fail; with it restored, they pass again. mypy and ruff aren't installed in the venv, so I didn't run type checking or lint, and I wrapped long lines by hand. The other changes are a changelog entry under a new \"Unreleased\" heading in `CHANGES.md` and the new file `tests/test_clirunner_shell_completion.py`.\n\n## Public interface\n```python\nCliRunner.complete(\n    self,\n    cli: Command,\n    args: str | Sequence[str] = (),\n    incomplete: str = \"\",\n    prog_name: str | None = None,\n    shell: str | None = None,\n    env: Mapping[str, str | None] | None = None,\n) -> list[CompletionItem[str]] | Result\n```\nTyping overloads make it return `list[CompletionItem[str]]` when `shell` is `None`, and `Result` when `shell` is a string. The docstring says `.. versionadded:: 8.6`.\n\n## Behaviour rules\n1. **List form:** without `shell`, it returns the same items as `ShellComplete.get_completions(args, incomplete)`, including `.type` and `.help`.\n2. **Args:** a string is split with `click.shell_completion.split_arg_string`, so an unclosed quote doesn't raise an error. Any other sequence is converted to a list.\n3. **Defaults:** with `args=()` and `incomplete=\"\"`, it completes the top level of the command.\n4. **Shell form:** the output is each item formatted by that shell's registered class, joined with `\"\\n\"`, plus a trailing newline. This is the same text as the `{shell}_complete` instruction writes; the tests check that for bash, zsh and fish. `exit_code` is 0 and `return_value` is `None`. If there are no completions, the output is `\"\\n\"`.\n5. **Unknown shell:** the shell is looked up with `get_completion_class`, so classes registered with `add_completion_class` work, including under a different name. An unknown name raises `ValueError(f\"Unknown shell {shell!r}.\")` before anything runs.\n6. **Isolation:** both forms run inside `self.isolation(env=env)`.\n   - `runner.env` applies, the `env` argument overrides it, and a `None` value removes a variable.\n   - Envvar-backed options and `auto_envvar_prefix` (set in `context_settings`) are visible to completion callbacks.\n   - The environment is restored afterwards, even after an exception.\n   - In the list form, anything a callback prints is captured rather than reaching the real stdout.\n7. **Program name:** `prog_name` defaults to `self.get_default_prog_name(cli)`, so a subclass override is respected. It becomes the root context's `info_name`. The completion variable name is built the same way as in `Command.main`.\n8. **Exceptions:**\n   - In the list form, exceptions always propagate, even when `catch_exceptions=True`.\n   - In the shell form, they are handled like `invoke`: when the runner's `catch_exceptions` is on, they go into `Result.exception` and `exc_info` with `exit_code=1`; otherwise they are re-raised. `SystemExit` is handled the same way as in `invoke`.\n9. **No callbacks:** parsing is resilient, so command callbacks never run. That holds even for a group with `invoke_without_command=True` and a required option that is missing.\n\n**Design choices to note:**\n- I didn't add a `catch_exceptions` parameter to `complete`; the shell form uses the runner's own setting.\n- The method doesn't set the shell's `COMP_WORDS`/`COMP_CWORD` variables. It calls the completion class's `get_completions` and `format_completion` directly, which is what keeps it independent of the shell.\n\n## Exact strings the tests assert\n- `Unknown shell 'xyz'.` (and the same pattern for `''` and `'Bash'`)\n- Bash output in the form `\"plain,alice\\nplain,bob\\n\"`, and `\"\\n\"` when there are no completions.\n\nOne side effect: the tests register two custom shells, `clirunner-test-pipe` and `clirunner-test-star`, with `add_completion_class`. There's no public way to unregister them, so they stay registered for the rest of the test session. Their names are unique and no other test depends on them.",
+  "mutation": {
+    "total": 24,
+    "killed": 24,
+    "score": 1.0
+  },
+  "mutation_initial": {
+    "total": 24,
+    "killed": 24,
+    "score": 1.0
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 55,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "A realistic, useful testing helper for Click. The spec is very detailed, nearly a full contract, which is heavier than a typical upstream feature request but plausible for a well-specified issue."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 97,
+    "pass_to_pass": 2434,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_clirunner_shell_completion.py"
+  ],
+  "new_test_files": [
+    "tests/test_clirunner_shell_completion.py"
+  ],
+  "calibration": {
+    "probe_weak_model": "haiku",
+    "probe_weak_reward": 0.979381,
+    "probe_strong_model": "opus",
+    "probe_strong_reward": 1.0,
+    "difficulty": "medium",
+    "spec_sufficiency": "sufficient",
+    "history": [
+      {
+        "stage": "v0-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "52/52"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "52/52"
+        }
+      },
+      {
+        "stage": "v1-probe",
+        "haiku": {
+          "reward": 0.979381,
+          "f2p": "95/97"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "97/97"
+        }
+      }
+    ]
+  },
+  "seconds": 1241
+}
