@@ -1,0 +1,484 @@
+{
+  "total": 24,
+  "killed": 23,
+  "score": 0.958,
+  "mutants": [
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 625,
+      "operator": "statement deleted",
+      "original_line": "lines.push(`${pad}  ${block.indices.length > 1 ? \"options\" : \"option\"} ${block.indices.join(\", \")}:`);",
+      "mutated_line": ";",
+      "id": "m00",
+      "reward": 0.803922,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand combined with groupByPath indents branches under the grouped message",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand folds identical branches under one header in first-appearance order",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand recurses into nested unions with deeper indentation and prefixed paths",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand renders branch blocks with full paths for a real union",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand skips empty branches and omits the path line for root nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper receives the original issue objects for top-level, branch and nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper skips truncated issues and its output drives branch folding",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues counts only top-level issues and applies before grouping",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::nestedIssues applies inside expanded union branches and needs the union expanded",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::zod/mini exposes the same options"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 653,
+      "operator": "negated `if` condition",
+      "original_line": "if (groupByPath) {",
+      "mutated_line": "if (!(groupByPath)) {",
+      "id": "m01",
+      "reward": 0.627451,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best breaks remaining ties by lowest index and skips empty branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best lists the options an exclusive union matched",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best recurses into nested unions and never renders unselected branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand combined with groupByPath indents branches under the grouped message",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand lists the options an exclusive union matched",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand recurses into nested unions with deeper indentation and prefixed paths",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand renders branch blocks with full paths for a real union",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand skips empty branches and omits the path line for root nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::groupByPath groups messages under a single path header",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::groupByPath with a real schema and only root issues"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 597,
+      "operator": "`&&` -> `||`",
+      "original_line": "if (showPath && path.length) lines.push(`${pad}  \u2192 at ${toDotPath(path)}`);",
+      "mutated_line": "if (showPath || path.length) lines.push(`${pad}  \u2192 at ${toDotPath(path)}`);",
+      "id": "m02",
+      "reward": 0.705882,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best breaks remaining ties by lowest index and skips empty branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best picks the branch with the deepest path, then the fewest issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand combined with groupByPath indents branches under the grouped message",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand folds identical branches under one header in first-appearance order",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand skips empty branches and omits the path line for root nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::groupByPath groups messages under a single path header",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::groupByPath with a real schema and only root issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper receives the original issue objects for top-level, branch and nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper skips truncated issues and its output drives branch folding",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues 2 truncates after sorting"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 643,
+      "operator": "statement deleted",
+      "original_line": "throw new RangeError(`maxIssues must be a positive integer, received ${maxIssues}`);",
+      "mutated_line": ";",
+      "id": "m03",
+      "reward": 0.901961,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues -1 throws RangeError",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues -Infinity throws RangeError",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues 0 throws RangeError",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues 1.5 throws RangeError",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues NaN throws RangeError"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 618,
+      "operator": "statement deleted",
+      "original_line": "prettifyIssues(block, branches[i], path, inner, ctx);",
+      "mutated_line": ";",
+      "id": "m04",
+      "reward": 0.803922,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand combined with groupByPath indents branches under the grouped message",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand folds identical branches under one header in first-appearance order",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand recurses into nested unions with deeper indentation and prefixed paths",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand renders branch blocks with full paths for a real union",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand skips empty branches and omits the path line for root nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper receives the original issue objects for top-level, branch and nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper skips truncated issues and its output drives branch folding",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues counts only top-level issues and applies before grouping",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::nestedIssues applies inside expanded union branches and needs the union expanded",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::zod/mini exposes the same options"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 600,
+      "operator": "`===` -> `!==`",
+      "original_line": "if (iss.code === \"invalid_union\" && ctx.mode !== \"collapse\") {",
+      "mutated_line": "if (iss.code !== \"invalid_union\" && ctx.mode !== \"collapse\") {",
+      "id": "m05",
+      "reward": 0.686275,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best breaks remaining ties by lowest index and skips empty branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best lists the options an exclusive union matched",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best picks the branch with the deepest path, then the fewest issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best recurses into nested unions and never renders unselected branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand combined with groupByPath indents branches under the grouped message",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand folds identical branches under one header in first-appearance order",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand lists the options an exclusive union matched",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand recurses into nested unions with deeper indentation and prefixed paths",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand renders branch blocks with full paths for a real union",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand skips empty branches and omits the path line for root nested issues"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 638,
+      "operator": "`false` flipped",
+      "original_line": "nestedIssues = false,",
+      "mutated_line": "nestedIssues = true,",
+      "id": "m06",
+      "reward": 0.960784,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::nestedIssues applies inside expanded union branches and needs the union expanded",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::nestedIssues renders record key issues with the key's full path"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 673,
+      "operator": "`>` -> `>=`",
+      "original_line": "if (omitted > 0) lines.push(`\u2026 and ${omitted} more issue${omitted === 1 ? \"\" : \"s\"}`);",
+      "mutated_line": "if (omitted >= 0) lines.push(`\u2026 and ${omitted} more issue${omitted === 1 ? \"\" : \"s\"}`);",
+      "id": "m07",
+      "reward": 0.607843,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best breaks remaining ties by lowest index and skips empty branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best lists the options an exclusive union matched",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best picks the branch with the deepest path, then the fewest issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best recurses into nested unions and never renders unselected branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand combined with groupByPath indents branches under the grouped message",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand folds identical branches under one header in first-appearance order",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand lists the options an exclusive union matched",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand recurses into nested unions with deeper indentation and prefixed paths",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand renders branch blocks with full paths for a real union",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand skips empty branches and omits the path line for root nested issues"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 609,
+      "operator": "statement deleted",
+      "original_line": "lines.push(`${pad}  closest option ${best + 1} of ${branches.length}:`);",
+      "mutated_line": ";",
+      "id": "m08",
+      "reward": 0.941176,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best breaks remaining ties by lowest index and skips empty branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best picks the branch with the deepest path, then the fewest issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best recurses into nested unions and never renders unselected branches"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 661,
+      "operator": "statement deleted",
+      "original_line": "group.issues.push(issue);",
+      "mutated_line": ";",
+      "id": "m09",
+      "reward": 0.862745,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand combined with groupByPath indents branches under the grouped message",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::groupByPath groups messages under a single path header",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::groupByPath with a real schema and only root issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper receives the original issue objects for top-level, branch and nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues counts only top-level issues and applies before grouping",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::plain StandardSchema failure results work with every option",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::zod/mini exposes the same options"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 616,
+      "operator": "dropped `!`",
+      "original_line": "if (!branches[i]?.length) continue;",
+      "mutated_line": "if (branches[i]?.length) continue;",
+      "id": "m10",
+      "reward": 0.803922,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand combined with groupByPath indents branches under the grouped message",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand folds identical branches under one header in first-appearance order",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand recurses into nested unions with deeper indentation and prefixed paths",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand renders branch blocks with full paths for a real union",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand skips empty branches and omits the path line for root nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper receives the original issue objects for top-level, branch and nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper skips truncated issues and its output drives branch folding",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues counts only top-level issues and applies before grouping",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::nestedIssues applies inside expanded union branches and needs the union expanded",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::zod/mini exposes the same options"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 559,
+      "operator": "constant 1 -> 2",
+      "original_line": "let best = -1;",
+      "mutated_line": "let best = -2;",
+      "id": "m11",
+      "reward": 0.960784,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best breaks remaining ties by lowest index and skips empty branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best lists the options an exclusive union matched"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 596,
+      "operator": "statement deleted",
+      "original_line": "lines.push(`${pad}\u2716 ${ctx.mapper ? ctx.mapper(issue) : issue.message}`);",
+      "mutated_line": ";",
+      "id": "m12",
+      "reward": 0.54902,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best breaks remaining ties by lowest index and skips empty branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best lists the options an exclusive union matched",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best picks the branch with the deepest path, then the fewest issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best recurses into nested unions and never renders unselected branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand combined with groupByPath indents branches under the grouped message",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand folds identical branches under one header in first-appearance order",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand lists the options an exclusive union matched",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand recurses into nested unions with deeper indentation and prefixed paths",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand renders branch blocks with full paths for a real union",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand skips empty branches and omits the path line for root nested issues"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 620,
+      "operator": "`===` -> `!==`",
+      "original_line": "const same = blocks.find((b) => b.text === text);",
+      "mutated_line": "const same = blocks.find((b) => b.text !== text);",
+      "id": "m13",
+      "reward": 0.803922,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand combined with groupByPath indents branches under the grouped message",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand folds identical branches under one header in first-appearance order",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand recurses into nested unions with deeper indentation and prefixed paths",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand renders branch blocks with full paths for a real union",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand skips empty branches and omits the path line for root nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper receives the original issue objects for top-level, branch and nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper skips truncated issues and its output drives branch folding",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues counts only top-level issues and applies before grouping",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::nestedIssues applies inside expanded union branches and needs the union expanded",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::zod/mini exposes the same options"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 567,
+      "operator": "`||` -> `&&`",
+      "original_line": "if (depth > bestDepth || (depth === bestDepth && branch.length < bestCount)) {",
+      "mutated_line": "if (depth > bestDepth && (depth === bestDepth && branch.length < bestCount)) {",
+      "id": "m14",
+      "reward": 0.941176,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best breaks remaining ties by lowest index and skips empty branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best picks the branch with the deepest path, then the fewest issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best recurses into nested unions and never renders unselected branches"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 573,
+      "operator": "`return X` -> `return undefined`",
+      "original_line": "return best;",
+      "mutated_line": "return undefined;",
+      "id": "m15",
+      "reward": 0.921569,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best breaks remaining ties by lowest index and skips empty branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best lists the options an exclusive union matched",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best picks the branch with the deepest path, then the fewest issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best recurses into nested unions and never renders unselected branches"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 666,
+      "operator": "`false` flipped",
+      "original_line": "for (const issue of group.issues) prettifyIssue(lines, issue, group.path, pad, ctx, false);",
+      "mutated_line": "for (const issue of group.issues) prettifyIssue(lines, issue, group.path, pad, ctx, true);",
+      "id": "m16",
+      "reward": 0.862745,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand combined with groupByPath indents branches under the grouped message",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::groupByPath groups messages under a single path header",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::groupByPath with a real schema and only root issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper receives the original issue objects for top-level, branch and nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues counts only top-level issues and applies before grouping",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::plain StandardSchema failure results work with every option",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::zod/mini exposes the same options"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 672,
+      "operator": "`-` -> `+`",
+      "original_line": "const omitted = sorted.length - issues.length;",
+      "mutated_line": "const omitted = sorted.length + issues.length;",
+      "id": "m17",
+      "reward": 0.54902,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best breaks remaining ties by lowest index and skips empty branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best lists the options an exclusive union matched",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best picks the branch with the deepest path, then the fewest issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best recurses into nested unions and never renders unselected branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand combined with groupByPath indents branches under the grouped message",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand folds identical branches under one header in first-appearance order",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand lists the options an exclusive union matched",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand recurses into nested unions with deeper indentation and prefixed paths",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand renders branch blocks with full paths for a real union",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand skips empty branches and omits the path line for root nested issues"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 669,
+      "operator": "`true` flipped",
+      "original_line": "for (const issue of issues) prettifyIssue(lines, issue, issue.path ?? [], \"\", ctx, true);",
+      "mutated_line": "for (const issue of issues) prettifyIssue(lines, issue, issue.path ?? [], \"\", ctx, false);",
+      "id": "m18",
+      "reward": 0.72549,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best breaks remaining ties by lowest index and skips empty branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best lists the options an exclusive union matched",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best recurses into nested unions and never renders unselected branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand lists the options an exclusive union matched",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand recurses into nested unions with deeper indentation and prefixed paths",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand renders branch blocks with full paths for a real union",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand skips empty branches and omits the path line for root nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper skips truncated issues and its output drives branch folding",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues 4 truncates after sorting",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues counts only top-level issues and applies before grouping"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 584,
+      "operator": "`true` flipped",
+      "original_line": "prettifyIssue(lines, nested, [...path, ...(nested.path ?? [])], pad, ctx, true);",
+      "mutated_line": "prettifyIssue(lines, nested, [...path, ...(nested.path ?? [])], pad, ctx, false);",
+      "id": "m19",
+      "reward": 0.72549,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best breaks remaining ties by lowest index and skips empty branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best picks the branch with the deepest path, then the fewest issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best recurses into nested unions and never renders unselected branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand combined with groupByPath indents branches under the grouped message",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand folds identical branches under one header in first-appearance order",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand recurses into nested unions with deeper indentation and prefixed paths",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand renders branch blocks with full paths for a real union",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand skips empty branches and omits the path line for root nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper receives the original issue objects for top-level, branch and nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::maxIssues counts only top-level issues and applies before grouping"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 646,
+      "operator": "statement deleted",
+      "original_line": "throw new TypeError(`unionErrors must be \"collapse\", \"expand\" or \"best\", received ${String(unionErrors)}`);",
+      "mutated_line": ";",
+      "id": "m20",
+      "reward": 0.980392,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::unknown unionErrors modes throw TypeError and undefined means collapse"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 560,
+      "operator": "constant 1 -> 2",
+      "original_line": "let bestDepth = -1;",
+      "mutated_line": "let bestDepth = -2;",
+      "id": "m21",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 601,
+      "operator": "`false` flipped",
+      "original_line": "if (iss.inclusive === false && Array.isArray(iss.matches) && iss.matches.length) {",
+      "mutated_line": "if (iss.inclusive === true && Array.isArray(iss.matches) && iss.matches.length) {",
+      "id": "m22",
+      "reward": 0.960784,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best lists the options an exclusive union matched",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand lists the options an exclusive union matched"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/errors.ts",
+      "line": 606,
+      "operator": "`===` -> `!==`",
+      "original_line": "if (ctx.mode === \"best\") {",
+      "mutated_line": "if (ctx.mode !== \"best\") {",
+      "id": "m23",
+      "reward": 0.745098,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best breaks remaining ties by lowest index and skips empty branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best picks the branch with the deepest path, then the fewest issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::best recurses into nested unions and never renders unselected branches",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand combined with groupByPath indents branches under the grouped message",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand folds identical branches under one header in first-appearance order",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand recurses into nested unions with deeper indentation and prefixed paths",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand renders branch blocks with full paths for a real union",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::expand skips empty branches and omits the path line for root nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper receives the original issue objects for top-level, branch and nested issues",
+        "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts::mapper skips truncated issues and its output drives branch folding"
+      ]
+    }
+  ]
+}

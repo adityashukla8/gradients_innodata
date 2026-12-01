@@ -1,0 +1,43 @@
+{
+  "runner": "vitest",
+  "protected_paths": [
+    "*.test.ts",
+    "*.test-d.ts",
+    "*vitest.config.*",
+    "*vitest.*.config.*",
+    "*vitest.root.*",
+    "*vitest.workspace.*",
+    "scripts/*",
+    "package.json",
+    "*/package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "*tsconfig*.json",
+    ".npmrc",
+    "*__mocks__/*"
+  ],
+  "tamper_patterns": [
+    "from\\s+[\"']vitest",
+    "require\\(\\s*[\"']vitest",
+    "__vitest",
+    "process\\.env\\.VITEST",
+    "import\\.meta\\.vitest",
+    "globalThis\\.(expect|test|it|describe|vi)\\b"
+  ],
+  "conftest_dirs": [],
+  "source_dirs": [
+    "packages/zod/src/v4/classic",
+    "packages/zod/src/v4/core"
+  ],
+  "hidden_test_files": {
+    "packages__zod__src__v4__classic__tests__z-delimited-string-array-codec.test.ts": "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts"
+  },
+  "test_paths": [
+    "packages/zod/src/v4"
+  ],
+  "pytest_args": [],
+  "runner_args": [
+    "--maxWorkers=3"
+  ],
+  "timeout_sec": 1800
+}

@@ -1,0 +1,160 @@
+{
+  "task_id": "zod-z-delimited-string-array-codec-with",
+  "candidate": {
+    "title": "z.delimited(): string\u21c4array codec with per-item validation",
+    "axis": "value-types",
+    "change_type": "new-feature",
+    "primary_module": "packages/zod/src/v4/classic/schemas.ts",
+    "other_modules": [
+      "packages/zod/src/v4/core/api.ts",
+      "packages/zod/src/v4/mini/schemas.ts"
+    ],
+    "summary": "Add `z.delimited(item, params?)`, a codec whose input is a string and whose output is an array: decode splits on a separator, optionally trims each piece, validates/transforms each piece with `item`, and encode runs each element backwards through `item` and joins with the separator. Exposed in classic and mini.",
+    "user_story": "Query strings, env vars and CSV-ish headers (`TAGS=a, b,c`, `?ids=1,2,3`) carry lists as one delimited string. Today users chain `z.string().transform(s => s.split(','))` and lose per-item error paths and encode support.",
+    "public_api": [
+      "z.delimited",
+      "ZodDelimited",
+      "$ZodDelimitedParams",
+      "separator",
+      "trim",
+      "allowEmpty"
+    ],
+    "behaviours": [
+      "`z.delimited(z.string()).parse(\"a,b,c\")` -> `[\"a\",\"b\",\"c\"]` (default separator is \",\", default trim is true, so `\"a, b ,c\"` also gives `[\"a\",\"b\",\"c\"]`)",
+      "`z.delimited(z.coerce.number(), { separator: \";\" }).parse(\"1;2\")` -> `[1,2]`; `z.delimited(z.coerce.number()).encode([1,2])` -> `\"1,2\"` (encode always joins with the separator verbatim, no added spaces)",
+      "An empty input string decodes to `[]`; with the default `allowEmpty: false`, an empty piece inside a non-empty string (`\"a,,b\"` or trailing `\"a,\"`) yields an issue `{ code: \"too_small\", origin: \"string\", minimum: 1, inclusive: true, path: [1] }` at that piece's index; with `allowEmpty: true` the empty piece is passed to `item` as \"\"",
+      "Item failures are reported with the element index prepended to the path: `z.delimited(z.coerce.number().int()).safeParse(\"1,x,3\")` fails with a single issue whose path is `[1]`; all items are validated (issues from several items are all reported)",
+      "Non-string input (e.g. `[\"a\"]` or `5`) fails with `{ code: \"invalid_type\", expected: \"string\" }` at the root path",
+      "Array checks chained on the result apply to the decoded array: `z.delimited(z.string()).max(2).safeParse(\"a,b,c\")` fails with `too_big` / `origin: \"array\"`",
+      "Async item schemas work with `parseAsync`; `parse` with an async item throws `$ZodAsyncError`",
+      "`z.delimited(z.string()).toJSONSchema({ io: \"input\" })` is `{ type: \"string\" }`-shaped and output io emits an array schema of the item"
+    ],
+    "interactions": "Built on the codec/pipe machinery (decode vs encode direction in ParseContextInternal), issue path prefixing (util.prefixIssues), array checks reuse, async payload handling, and JSON Schema processors for input/output io.",
+    "difficulty": "medium",
+    "cid": "c00",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "ZodDelimited",
+        "ZodDelimitedParams",
+        "allowEmpty",
+        "delimited"
+      ],
+      "already_in_base": {
+        "separator": [
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/util.ts"
+        ],
+        "trim": [
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/schemas.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/codec.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/error.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/prefault.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/preprocess-types.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/preprocess.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/record.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/string.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/template-literal.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/api.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/checks.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/compile.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/schemas.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/tests/compile-differential.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/tests/compile.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/util.ts"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts",
+    "task_id": "zod-z-delimited-string-array-codec-with"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "v0-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 41,
+        "pass_to_pass": 4094,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    }
+  ],
+  "implement_summary": " other stray files.\n\n**Not done:**\n- Biome format/lint also needed approval, so the formatting is hand-done and worth a `pnpm fix`.\n- `pnpm check:comments` was not run either.\n- I didn't measure the three axes (runtime, memory, bundle size). The change is additive, and `z.delimited` is only bundled when you import it.\n\n## Public interface\n```ts\n// classic\nfunction delimited<T extends core.SomeType>(element: T, params?: string | core.$ZodDelimitedParams): ZodDelimited<T>;\ninterface ZodDelimited<T> extends ZodCodec<ZodString, ZodArray<T>>, core.$ZodDelimited<T, ZodString, ZodArray<T>> {\n  element: T;\n  min(n, params?): this; nonempty(params?): this; max(n, params?): this; length(n, params?): this;\n}\n// mini\nfunction delimited<T extends SomeType>(element: T, params?: string | core.$ZodDelimitedParams): ZodMiniDelimited<T>;\n// core\ninterface $ZodDelimitedParams extends TypeParams {   // includes error / message\n  separator?: string;   // default \",\"\n  trim?: boolean;       // default true\n  allowEmpty?: boolean; // default false\n}\n$ZodDelimited, $ZodDelimitedDef (adds separator, trim, allowEmpty to the codec def), $ZodDelimitedInternals, _delimited()\n```\n- **Types:** `z.input` is `string` and `z.output` is `z.output<T>[]`.\n- **How it's built:** it's a real codec (string \u2192 array of the item). That's why it works with encode/decode, async and compile mode.\n- **JSON Schema:** the classic version has its own processor, so length checks also show up as `minItems`/`maxItems` in the output schema. Mini uses the generic pipe output, so it doesn't emit them.\n\n## Behaviour rules\n1. **Splitting:** decode splits on `separator` and trims each piece unless `trim: false`. `\"a, b ,c\"` gives `[\"a\",\"b\",\"c\"]`.\n2. **Empty input:** `\"\"` decodes to `[]`. With trim on, a whitespace-only string also gives `[]`.\n3. **Empty pieces:** with `allowEmpty: false`, each empty piece raises `{ code: \"too_small\", origin: \"string\", minimum: 1, inclusive: true, path: [i] }`, and every empty piece is reported. With `allowEmpty: true`, the item receives `\"\"`.\n4. **Item failures:** every item is validated. Each issue path starts with the item's index (e.g. `[1]`), and inside an object it nests as `[\"tags\", 1]`.\n5. **Non-string input:** fails with `invalid_type` / `expected: \"string\"` at the root path.\n6. **Encode:** each element runs backwards through the item, and the results are joined with the separator exactly as given (`[1,2]` \u2192 `\"1,2\"`). Element issues carry their index, and non-array input fails with `expected: \"array\"`.\n7. **Array checks:** `.min/.max/.length/.nonempty` apply to the decoded array (`too_big`, `origin: \"array\"`) and also to the array being encoded.\n8. **Async items:** they work with `parseAsync`/`encodeAsync`. Sync `parse` throws `$ZodAsyncError`.\n9. **Custom error:** the `error` / string param applies to the non-string and empty-piece issues.\n10. **JSON Schema:** `io: \"input\"` gives `{ type: \"string\" }`. Output gives `{ type: \"array\", items: <item> }` plus any min/max items.\n\n## Design choices beyond the spec\n- **Empty separator:** `separator: \"\"` throws `Error(\"z.delimited() separator must be a non-empty string\")` when the schema is created.\n- **Empty pieces skip item checks:** if any piece is empty, decoding stops there and only the empty-piece issues are reported; the other items are not checked.\n- **No round-trip guard on encode:** encode doesn't check whether an element contains the separator, so `[\"a,b\"]` encodes to `\"a,b\"`, which decodes back as two items.\n\n## Exact strings asserted in tests\n- `\"z.delimited() separator must be a non-empty string\"`\n- `\"Too small: expected string to have >=1 characters\"` (the existing English message for the empty-piece issue)\n- User-supplied messages `\"bad list\"`, `\"need a value\"` and `\"no bad\"`, which only check that custom messages pass through.\n\nThe new test file is `packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts`, with 20 tests (one runs over four inputs). Nothing is committed.",
+  "mutation": {
+    "total": 24,
+    "killed": 21,
+    "score": 0.875
+  },
+  "mutation_initial": {
+    "total": 24,
+    "killed": 21,
+    "score": 0.875
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 23,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "A useful, realistic feature: it parallels `z.stringbool()` as a built-in codec for env vars and query strings. It is a fairly large API addition for zod's size-sensitive core, but it is a plausible feature request."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 41,
+    "pass_to_pass": 4094,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts"
+  ],
+  "new_test_files": [
+    "packages/zod/src/v4/classic/tests/z-delimited-string-array-codec.test.ts"
+  ],
+  "calibration": {
+    "probe_weak_model": "haiku",
+    "probe_weak_reward": 0.0,
+    "probe_strong_model": "opus",
+    "probe_strong_reward": 1.0,
+    "difficulty": "medium",
+    "spec_sufficiency": "sufficient",
+    "history": [
+      {
+        "stage": "v0-probe",
+        "haiku": {
+          "reward": 0.0,
+          "f2p": "41/41"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "41/41"
+        }
+      }
+    ]
+  },
+  "seconds": 2834
+}

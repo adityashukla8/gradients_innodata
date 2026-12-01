@@ -1,0 +1,190 @@
+{
+  "tasks": [
+    {
+      "id": "zod-fromjsonschema-extension-hooks-for",
+      "axis": "extension-hooks",
+      "primary_module": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "files": [
+        "packages/zod/src/v4/classic/external.ts",
+        "packages/zod/src/v4/classic/from-json-schema.ts"
+      ],
+      "functions": [
+        "const",
+        "export",
+        "function",
+        "import",
+        "interface"
+      ],
+      "added": 43,
+      "removed": 9
+    },
+    {
+      "id": "zod-prettifyerror-options-grouping-union",
+      "axis": "presentation",
+      "primary_module": "packages/zod/src/v4/core/errors.ts",
+      "files": [
+        "packages/zod/src/v4/classic/external.ts",
+        "packages/zod/src/v4/core/errors.ts",
+        "packages/zod/src/v4/mini/external.ts"
+      ],
+      "functions": [
+        "export"
+      ],
+      "added": 140,
+      "removed": 11
+    },
+    {
+      "id": "zod-registry-fallback-chain-z-registry",
+      "axis": "configuration",
+      "primary_module": "packages/zod/src/v4/core/registries.ts",
+      "files": [
+        "packages/zod/src/v4/classic/external.ts",
+        "packages/zod/src/v4/core/json-schema-processors.ts",
+        "packages/zod/src/v4/core/registries.ts",
+        "packages/zod/src/v4/mini/external.ts"
+      ],
+      "functions": [
+        "export"
+      ],
+      "added": 66,
+      "removed": 7
+    },
+    {
+      "id": "zod-z-delimited-string-array-codec-with",
+      "axis": "value-types",
+      "primary_module": "packages/zod/src/v4/classic/schemas.ts",
+      "files": [
+        "packages/zod/src/v4/classic/schemas.ts",
+        "packages/zod/src/v4/core/api.ts",
+        "packages/zod/src/v4/core/json-schema-processors.ts",
+        "packages/zod/src/v4/core/schemas.ts",
+        "packages/zod/src/v4/mini/schemas.ts"
+      ],
+      "functions": [
+        "export",
+        "function"
+      ],
+      "added": 192,
+      "removed": 0
+    },
+    {
+      "id": "zod-z-totypescript-render-a-schema-as-a",
+      "axis": "developer-tooling",
+      "primary_module": "packages/zod/src/v4/core/to-typescript.ts",
+      "files": [
+        "packages/zod/src/v4/classic/external.ts",
+        "packages/zod/src/v4/core/index.ts",
+        "packages/zod/src/v4/core/json-schema-processors.ts",
+        "packages/zod/src/v4/core/to-typescript.ts",
+        "packages/zod/src/v4/mini/external.ts"
+      ],
+      "functions": [
+        "export"
+      ],
+      "added": 357,
+      "removed": 1
+    }
+  ],
+  "distinct_axes": 5,
+  "distinct_primary_modules": 5,
+  "pairs": [
+    {
+      "a": "zod-fromjsonschema-extension-hooks-for",
+      "b": "zod-prettifyerror-options-grouping-union",
+      "instruction_cosine": 0.17,
+      "file_jaccard": 0.25,
+      "function_jaccard": 0.2,
+      "test_api_jaccard": 0.154
+    },
+    {
+      "a": "zod-fromjsonschema-extension-hooks-for",
+      "b": "zod-registry-fallback-chain-z-registry",
+      "instruction_cosine": 0.226,
+      "file_jaccard": 0.2,
+      "function_jaccard": 0.2,
+      "test_api_jaccard": 0.163
+    },
+    {
+      "a": "zod-fromjsonschema-extension-hooks-for",
+      "b": "zod-z-delimited-string-array-codec-with",
+      "instruction_cosine": 0.176,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.4,
+      "test_api_jaccard": 0.184
+    },
+    {
+      "a": "zod-fromjsonschema-extension-hooks-for",
+      "b": "zod-z-totypescript-render-a-schema-as-a",
+      "instruction_cosine": 0.226,
+      "file_jaccard": 0.167,
+      "function_jaccard": 0.2,
+      "test_api_jaccard": 0.129
+    },
+    {
+      "a": "zod-prettifyerror-options-grouping-union",
+      "b": "zod-registry-fallback-chain-z-registry",
+      "instruction_cosine": 0.16,
+      "file_jaccard": 0.4,
+      "function_jaccard": 1.0,
+      "test_api_jaccard": 0.167
+    },
+    {
+      "a": "zod-prettifyerror-options-grouping-union",
+      "b": "zod-z-delimited-string-array-codec-with",
+      "instruction_cosine": 0.22,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.5,
+      "test_api_jaccard": 0.22
+    },
+    {
+      "a": "zod-prettifyerror-options-grouping-union",
+      "b": "zod-z-totypescript-render-a-schema-as-a",
+      "instruction_cosine": 0.228,
+      "file_jaccard": 0.333,
+      "function_jaccard": 1.0,
+      "test_api_jaccard": 0.19
+    },
+    {
+      "a": "zod-registry-fallback-chain-z-registry",
+      "b": "zod-z-delimited-string-array-codec-with",
+      "instruction_cosine": 0.176,
+      "file_jaccard": 0.125,
+      "function_jaccard": 0.5,
+      "test_api_jaccard": 0.17
+    },
+    {
+      "a": "zod-registry-fallback-chain-z-registry",
+      "b": "zod-z-totypescript-render-a-schema-as-a",
+      "instruction_cosine": 0.248,
+      "file_jaccard": 0.5,
+      "function_jaccard": 1.0,
+      "test_api_jaccard": 0.151
+    },
+    {
+      "a": "zod-z-delimited-string-array-codec-with",
+      "b": "zod-z-totypescript-render-a-schema-as-a",
+      "instruction_cosine": 0.19,
+      "file_jaccard": 0.111,
+      "function_jaccard": 0.5,
+      "test_api_jaccard": 0.156
+    }
+  ],
+  "summary": {
+    "instruction_cosine": {
+      "mean": 0.202,
+      "max": 0.248
+    },
+    "file_jaccard": {
+      "mean": 0.209,
+      "max": 0.5
+    },
+    "function_jaccard": {
+      "mean": 0.55,
+      "max": 1.0
+    },
+    "test_api_jaccard": {
+      "mean": 0.168,
+      "max": 0.22
+    }
+  }
+}

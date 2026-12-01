@@ -1,0 +1,44 @@
+{
+  "history": [
+    {
+      "stage": "v0-probe",
+      "haiku": {
+        "reward": 1.0,
+        "f2p": "28/28"
+      },
+      "opus": {
+        "reward": 0.0,
+        "f2p": "28/28"
+      }
+    },
+    {
+      "stage": "v0-triage",
+      "verdict": "solver_error",
+      "missed": [],
+      "per_test": [
+        {
+          "test": "packages/zod/src/v4/classic/tests/prettifyerror-options-grouping.test.ts (all 28 entries in fail_to_pass.json)",
+          "cause": "solver_error",
+          "explanation": "Not run (commands needed approval); traced by hand. The engineer's prettifyError gives the expected output for every hidden test: default layout, type export from classic and mini, groupByPath ordering and headers, union expansion (empty branches, indentation, full paths, recursion, grouped indentation), maxIssues truncation and RangeError messages, and plain StandardSchema issues. The instruction fully specifies all of this. The one clear deviation is that the patch edits existing test files (error-utils.test.ts, mini/tests/error.test.ts), which the instruction forbids ('Do not modify existing tests'). That likely caused the patch or harness to fail as a whole, failing every hidden test together. No spec gap or over-constrained test was found."
+        }
+      ]
+    },
+    {
+      "stage": "v1-probe",
+      "haiku": {
+        "reward": 1.0,
+        "f2p": "51/51"
+      },
+      "opus": {
+        "reward": 1.0,
+        "f2p": "51/51"
+      }
+    }
+  ],
+  "probe_weak_model": "haiku",
+  "probe_weak_reward": 1.0,
+  "probe_strong_model": "opus",
+  "probe_strong_reward": 1.0,
+  "difficulty": "easy",
+  "spec_sufficiency": "sufficient"
+}

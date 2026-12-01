@@ -1,0 +1,335 @@
+{
+  "tag": "zod-z-totypescript-render-a-schema-as-a-v1-spec-review0",
+  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/tasks/zod-z-totypescript-render-a-schema-as-a/repo",
+  "cmd": [
+    "claude",
+    "-p",
+    "--output-format",
+    "..."
+  ],
+  "prompt": "You are a strict reviewer of a coding-task package built from **zod**.\nAn engineer receives only `instruction.md` and the repository at the base commit;\nhidden tests check their implementation. Files in the current directory:\n- requirement document: `.taskforge/instruction.md`\n- reference implementation (hidden): `.taskforge/solution.patch`\n- hidden tests: `packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts`\n- tests that must pass (fail_to_pass): `.taskforge/fail_to_pass.json`\n\nReview the package against each criterion and return the JSON schema given:\n\n1. `traceability`: for EVERY test in fail_to_pass.json, cite the requirement\n   number(s) that make its expected outcome derivable. Mark `covered: false` if\n   a competent engineer following the document could reasonably implement\n   something different that fails this test (unspecified name, default, error\n   type, message text, ordering, formatting detail, edge case...).\n2. `behavior_in_tests`: important required behaviour described in the document\n   but not tested.\n3. `solution_leak`: does the document give away the implementation (code bodies,\n   private helper names, step-by-step algorithm beyond observable behaviour)?\n4. `typos`: typos in names, paths, commands or identifiers.\n5. `structured_data_schema`: if structured output is expected, is the exact\n   format normative?\n6. `realism`: is this a realistic feature request for this project?\n7. `test_quality`: are tests well structured, deterministic, testing public\n   behaviour only (no private internals that would reject a valid alternative\n   implementation)?\n\nSet `pass` true only if every fail_to_pass test is covered and there is no\nsolution leak, no typo, and no test that would reject a valid implementation.\nFor each problem give a concrete, actionable fix (document wording, or a test\nthat over-constrains the implementation).\n",
+  "result": "{\"pass\":true,\"traceability\":[{\"test\":\"leaf string/number/int/nan/boolean/bigint/symbol/undefined/null/void/never/any/unknown/date/file/string format (and the parametrized 'leaf %s' id)\",\"requirements\":[4],\"covered\":true},{\"test\":\"leaf template literal\",\"requirements\":[5],\"covered\":true},{\"test\":\"custom, function and bare transform render unknown in both io modes\",\"requirements\":[23,15],\"covered\":true},{\"test\":\"literals and enums\",\"requirements\":[6],\"covered\":true},{\"test\":\"object with default 2-space indent and optional key\",\"requirements\":[9,11,13,2],\"covered\":true},{\"test\":\"non-identifier keys are quoted\",\"requirements\":[10],\"covered\":true},{\"test\":\"nested objects and indent option\",\"requirements\":[9,19,2],\"covered\":true},{\"test\":\"strict, loose and catchall objects\",\"requirements\":[12],\"covered\":true},{\"test\":\"default is required in output and optional in input\",\"requirements\":[11,13],\"covered\":true},{\"test\":\"transforms and pipes follow io\",\"requirements\":[15,23,11],\"covered\":true},{\"test\":\"other wrappers: nullable, nonoptional, catch, promise, success\",\"requirements\":[13,7,16,17],\"covered\":true},{\"test\":\"arrays parenthesize compound elements\",\"requirements\":[19,22],\"covered\":true},{\"test\":\"tuples with optional items and rest\",\"requirements\":[20,11,13],\"covered\":true},{\"test\":\"records, maps and sets\",\"requirements\":[21],\"covered\":true},{\"test\":\"readonly\",\"requirements\":[22],\"covered\":true},{\"test\":\"unions flatten and intersections parenthesize unions\",\"requirements\":[7,8,9],\"covered\":true},{\"test\":\"recursive getter schema gets an auto-named alias\",\"requirements\":[25,26,27],\"covered\":true},{\"test\":\"meta id names the alias and z.lazy recursion is supported\",\"requirements\":[18,26,27],\"covered\":true},{\"test\":\"mutually recursive schemas alias only the schema the cycle re-enters\",\"requirements\":[26,27],\"covered\":true},{\"test\":\"user ids take precedence and auto names skip taken ones\",\"requirements\":[27],\"covered\":true},{\"test\":\"recursion respects io\",\"requirements\":[26,11,13],\"covered\":true},{\"test\":\"output is deterministic across calls\",\"requirements\":[1],\"covered\":true},{\"test\":\"invalid params throw\",\"requirements\":[3],\"covered\":true},{\"test\":\"exported from classic, mini and core with typed params\",\"requirements\":[1],\"covered\":true},{\"test\":\"exactOptional keys and tuple items omit undefined in both io modes\",\"requirements\":[14,20],\"covered\":true},{\"test\":\"unrepresentable throw messages carry the path\",\"requirements\":[24],\"covered\":true},{\"test\":\"transforms only throw on the side of the pipe that is rendered\",\"requirements\":[15,23,24],\"covered\":true},{\"test\":\"named aliases hoist id-carrying schemas in first-encounter order\",\"requirements\":[27,28],\"covered\":true},{\"test\":\"named aliases: ids are not inherited by clones and readonly uses inline\",\"requirements\":[28,22],\"covered\":true},{\"test\":\"named aliases claim their ids before auto names are assigned\",\"requirements\":[27,28],\"covered\":true},{\"test\":\"named aliases reject duplicate and invalid ids\",\"requirements\":[27,28],\"covered\":true},{\"test\":\"metadata option replaces the global registry for ids and comments\",\"requirements\":[29,30,31,28],\"covered\":true},{\"test\":\"comments render member JSDoc following metadata inheritance\",\"requirements\":[30,22],\"covered\":true},{\"test\":\"comments move to the alias declaration instead of repeating on members\",\"requirements\":[30,31,26,27],\"covered\":true},{\"test\":\"invalid aliases and unrepresentable options throw\",\"requirements\":[3],\"covered\":true}],\"untested_requirements\":[\"Req 24: the `.key` form for an identifier key after an earlier segment (e.g. `a.b`) is never checked, and neither are the set-value / tuple-rest `[*]` segments\",\"Req 11/13: `.prefault()` key optionality in output and `.catch()` key requiredness in output are not checked\",\"Req 22: `z.partialRecord(...).readonly()` and readonly passing through a union are not checked\",\"Req 30: `@deprecated` on an alias declaration's JSDoc is not checked\"],\"solution_leak\":{\"leak\":false,\"details\":\"The document describes only observable output: formats, messages, path syntax and the reserved-word list. It gives no code bodies, internal helper names or implementation algorithm beyond what the output requires.\"},\"typos\":[],\"structured_data_schema\":{\"applicable\":true,\"ok\":true,\"details\":\"The output string format is normative and exact: alias lines `type Name = <body>;` joined with `\\\\n`, the object block layout, `;` terminators, indent rules, the JSDoc layout and the error message texts with the ` (at <path>)` suffix.\"},\"realism\":{\"score\":4,\"comment\":\"This is a plausible feature request: rendering a schema's inferred type as TypeScript source text, alongside toJSONSchema. The scope is large and very prescriptive, but it stays consistent with zod's conventions: io modes, the registry, unrepresentable modes and metadata inheritance.\"},\"test_quality\":{\"ok\":true,\"comment\":\"The tests are deterministic and exercise only the public `z.toTypeScript` API through the classic, mini and core entry points. Each exact string they expect can be derived from the numbered requirements. Recursion and alias tests use orderings where several reasonable implementations agree, for example the [Y, X, Z] ordering gives the same result whether or not ids are reserved up front in recursive mode. The `expectTypeOf` shape check matches the Interface block exactly. One small issue: fail_to_pass.json lists both the expanded `leaf <name>` ids and a literal `leaf %s` id, which is a harness naming artifact rather than a test defect. I did not run the test file to confirm the reference patch passes, because the command was not approved.\",\"overconstraining_tests\":[]},\"fixes\":[\"Optional: add assertions for the untested path forms in Req 24, e.g. `z.object({ a: z.object({ b: z.custom() }) })` \u2192 `(at a.b)` and `z.set(z.custom())` \u2192 `(at [*])`, so that half of the path spec is checked\",\"Optional: normalise fail_to_pass.json so the parametrized test appears once per expanded name and not also as the literal `leaf %s` id\"]}",
+  "structured": {
+    "pass": true,
+    "traceability": [
+      {
+        "test": "leaf string/number/int/nan/boolean/bigint/symbol/undefined/null/void/never/any/unknown/date/file/string format (and the parametrized 'leaf %s' id)",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "leaf template literal",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "custom, function and bare transform render unknown in both io modes",
+        "requirements": [
+          23,
+          15
+        ],
+        "covered": true
+      },
+      {
+        "test": "literals and enums",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "object with default 2-space indent and optional key",
+        "requirements": [
+          9,
+          11,
+          13,
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "non-identifier keys are quoted",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "nested objects and indent option",
+        "requirements": [
+          9,
+          19,
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "strict, loose and catchall objects",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "default is required in output and optional in input",
+        "requirements": [
+          11,
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "transforms and pipes follow io",
+        "requirements": [
+          15,
+          23,
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "other wrappers: nullable, nonoptional, catch, promise, success",
+        "requirements": [
+          13,
+          7,
+          16,
+          17
+        ],
+        "covered": true
+      },
+      {
+        "test": "arrays parenthesize compound elements",
+        "requirements": [
+          19,
+          22
+        ],
+        "covered": true
+      },
+      {
+        "test": "tuples with optional items and rest",
+        "requirements": [
+          20,
+          11,
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "records, maps and sets",
+        "requirements": [
+          21
+        ],
+        "covered": true
+      },
+      {
+        "test": "readonly",
+        "requirements": [
+          22
+        ],
+        "covered": true
+      },
+      {
+        "test": "unions flatten and intersections parenthesize unions",
+        "requirements": [
+          7,
+          8,
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "recursive getter schema gets an auto-named alias",
+        "requirements": [
+          25,
+          26,
+          27
+        ],
+        "covered": true
+      },
+      {
+        "test": "meta id names the alias and z.lazy recursion is supported",
+        "requirements": [
+          18,
+          26,
+          27
+        ],
+        "covered": true
+      },
+      {
+        "test": "mutually recursive schemas alias only the schema the cycle re-enters",
+        "requirements": [
+          26,
+          27
+        ],
+        "covered": true
+      },
+      {
+        "test": "user ids take precedence and auto names skip taken ones",
+        "requirements": [
+          27
+        ],
+        "covered": true
+      },
+      {
+        "test": "recursion respects io",
+        "requirements": [
+          26,
+          11,
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "output is deterministic across calls",
+        "requirements": [
+          1
+        ],
+        "covered": true
+      },
+      {
+        "test": "invalid params throw",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "exported from classic, mini and core with typed params",
+        "requirements": [
+          1
+        ],
+        "covered": true
+      },
+      {
+        "test": "exactOptional keys and tuple items omit undefined in both io modes",
+        "requirements": [
+          14,
+          20
+        ],
+        "covered": true
+      },
+      {
+        "test": "unrepresentable throw messages carry the path",
+        "requirements": [
+          24
+        ],
+        "covered": true
+      },
+      {
+        "test": "transforms only throw on the side of the pipe that is rendered",
+        "requirements": [
+          15,
+          23,
+          24
+        ],
+        "covered": true
+      },
+      {
+        "test": "named aliases hoist id-carrying schemas in first-encounter order",
+        "requirements": [
+          27,
+          28
+        ],
+        "covered": true
+      },
+      {
+        "test": "named aliases: ids are not inherited by clones and readonly uses inline",
+        "requirements": [
+          28,
+          22
+        ],
+        "covered": true
+      },
+      {
+        "test": "named aliases claim their ids before auto names are assigned",
+        "requirements": [
+          27,
+          28
+        ],
+        "covered": true
+      },
+      {
+        "test": "named aliases reject duplicate and invalid ids",
+        "requirements": [
+          27,
+          28
+        ],
+        "covered": true
+      },
+      {
+        "test": "metadata option replaces the global registry for ids and comments",
+        "requirements": [
+          29,
+          30,
+          31,
+          28
+        ],
+        "covered": true
+      },
+      {
+        "test": "comments render member JSDoc following metadata inheritance",
+        "requirements": [
+          30,
+          22
+        ],
+        "covered": true
+      },
+      {
+        "test": "comments move to the alias declaration instead of repeating on members",
+        "requirements": [
+          30,
+          31,
+          26,
+          27
+        ],
+        "covered": true
+      },
+      {
+        "test": "invalid aliases and unrepresentable options throw",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      }
+    ],
+    "untested_requirements": [
+      "Req 24: the `.key` form for an identifier key after an earlier segment (e.g. `a.b`) is never checked, and neither are the set-value / tuple-rest `[*]` segments",
+      "Req 11/13: `.prefault()` key optionality in output and `.catch()` key requiredness in output are not checked",
+      "Req 22: `z.partialRecord(...).readonly()` and readonly passing through a union are not checked",
+      "Req 30: `@deprecated` on an alias declaration's JSDoc is not checked"
+    ],
+    "solution_leak": {
+      "leak": false,
+      "details": "The document describes only observable output: formats, messages, path syntax and the reserved-word list. It gives no code bodies, internal helper names or implementation algorithm beyond what the output requires."
+    },
+    "typos": [],
+    "structured_data_schema": {
+      "applicable": true,
+      "ok": true,
+      "details": "The output string format is normative and exact: alias lines `type Name = <body>;` joined with `\\n`, the object block layout, `;` terminators, indent rules, the JSDoc layout and the error message texts with the ` (at <path>)` suffix."
+    },
+    "realism": {
+      "score": 4,
+      "comment": "This is a plausible feature request: rendering a schema's inferred type as TypeScript source text, alongside toJSONSchema. The scope is large and very prescriptive, but it stays consistent with zod's conventions: io modes, the registry, unrepresentable modes and metadata inheritance."
+    },
+    "test_quality": {
+      "ok": true,
+      "comment": "The tests are deterministic and exercise only the public `z.toTypeScript` API through the classic, mini and core entry points. Each exact string they expect can be derived from the numbered requirements. Recursion and alias tests use orderings where several reasonable implementations agree, for example the [Y, X, Z] ordering gives the same result whether or not ids are reserved up front in recursive mode. The `expectTypeOf` shape check matches the Interface block exactly. One small issue: fail_to_pass.json lists both the expanded `leaf <name>` ids and a literal `leaf %s` id, which is a harness naming artifact rather than a test defect. I did not run the test file to confirm the reference patch passes, because the command was not approved.",
+      "overconstraining_tests": []
+    },
+    "fixes": [
+      "Optional: add assertions for the untested path forms in Req 24, e.g. `z.object({ a: z.object({ b: z.custom() }) })` \u2192 `(at a.b)` and `z.set(z.custom())` \u2192 `(at [*])`, so that half of the path spec is checked",
+      "Optional: normalise fail_to_pass.json so the parametrized test appears once per expanded name and not also as the literal `leaf %s` id"
+    ]
+  },
+  "session_id": "ae5abce5-0244-44b3-8c66-a13c9e22dfb6",
+  "cost_usd": 0.38893730000000004,
+  "model": "claude-opus-5-5",
+  "turns": 6,
+  "seconds": 78.5,
+  "ok": true
+}

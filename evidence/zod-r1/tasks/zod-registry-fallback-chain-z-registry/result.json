@@ -1,0 +1,192 @@
+{
+  "task_id": "zod-registry-fallback-chain-z-registry",
+  "candidate": {
+    "title": "Registry fallback chain (`z.registry({ parent })`)",
+    "axis": "configuration",
+    "change_type": "new-feature",
+    "primary_module": "packages/zod/src/v4/core/registries.ts",
+    "other_modules": [
+      "packages/zod/src/v4/core/to-json-schema.ts"
+    ],
+    "summary": "Let `z.registry<Meta>({ parent })` create a registry that falls back to another registry for metadata it doesn't hold itself, merging shallowly with local entries taking precedence. Lookups, `has`, id resolution and toJSONSchema's `metadata` option all honour the chain.",
+    "user_story": "Libraries want a private registry (e.g. for OpenAPI docs) that layers on top of `z.globalRegistry` descriptions without copying every `.describe()` call into their own registry.",
+    "public_api": [
+      "z.registry",
+      "RegistryParams",
+      "parent",
+      "$ZodRegistry.parent",
+      "$ZodRegistry.getOwn"
+    ],
+    "behaviours": [
+      "`const r = z.registry({ parent: z.globalRegistry }); const s = z.string().describe(\"name\"); r.get(s)` -> `{ description: \"name\" }`",
+      "After `r.add(s, { title: \"T\" })`, `r.get(s)` -> `{ description: \"name\", title: \"T\" }`; if both define `description` the local value wins",
+      "`r.getOwn(s)` returns only local metadata (undefined if none); `r.has(s)` is true when the schema is registered locally or anywhere up the chain",
+      "`id` is never inherited from the parent registry (same rule as clone-parent inheritance), but parent registry ids are resolvable: `r._idmap`-backed lookup used by toJSONSchema treats a parent `id` as unavailable for `$defs` extraction",
+      "Schema clone inheritance and registry fallback combine: for a cloned schema, lookup order is local(child) > local(parent-schema) > parentRegistry(child) > parentRegistry(parent-schema) \u2014 i.e. the registry chain is consulted per schema, then clone inheritance applies",
+      "Mutating the parent registry after creation is reflected in child lookups (no snapshot); `r.clear()`/`r.remove()` affect only local entries",
+      "Passing a registry that would create a cycle (`r1` parent of `r2`, then attempting to make `r2` the parent of `r1` via the constructor is impossible, but `z.registry({ parent: r })` where `r` is non-registry) throws `TypeError(\"parent must be a $ZodRegistry\")`; `toJSONSchema(s, { metadata: r })` emits merged description/title"
+    ],
+    "interactions": "Interacts with the existing clone-parent metadata inheritance in `$ZodRegistry.get`, id maps used by JSON Schema extraction, `.meta()`/`.describe()` in classic, and the globalThis-shared global registry.",
+    "difficulty": "medium",
+    "cid": "c06",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "RegistryParams",
+        "ZodRegistry",
+        "getOwn"
+      ],
+      "already_in_base": {
+        "parent": [
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/from-json-schema.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/error-utils.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/recursive-types.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/registries.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/to-json-schema.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/util.ts"
+        ],
+        "registry": [
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/from-json-schema.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/registries.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/json-schema-processors.ts",
+          "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/to-json-schema.ts"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts",
+    "task_id": "zod-registry-fallback-chain-z-registry"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "v0-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 35,
+        "pass_to_pass": 4095,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\npackages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::registry without params has no parent and behaves as before"
+      ]
+    },
+    {
+      "stage": "v0-harden-validate",
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 41,
+        "pass_to_pass": 4094,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\npackages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::registry without params has no parent and behaves as before"
+      ]
+    },
+    {
+      "stage": "v1-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 62,
+        "pass_to_pass": 4100,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": [
+        "These new tests already pass WITHOUT the feature, so they do not test it (fine only for checking that existing defaults are unchanged):\npackages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a local id shadows the same id on a different schema in the parent without a duplicate-id error\npackages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::registries without a parent keep undefined values as stored\npackages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::registry without params has no parent and behaves as before\npackages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::src/v4/classic/tests/registry-fallback-chain-z.test.ts registries without a parent keep undefined values as stored\npackages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::src/v4/classic/tests/registry-fallback-chain-z.test.ts toJSONSchema(registry) without a parent still reads metadata from the global registry\npackages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::toJSONSchema(registry) without a parent still reads metadata from the global registry"
+      ]
+    }
+  ],
+  "implement_summary": " now fall back to another registry for metadata it doesn't hold. The full `packages/zod/src/v4` suite passes (262 files, 4156 tests, no type errors). With the source changes set aside, every new test fails at runtime, at typecheck, or both.\n\n**How I ran the tests:** the shell has Node 20, the repo needs Node 24, and running the Node 24 tools wasn't allowed. On Node 20 the workspace config won't load because the `docs` package config breaks. So I ran the `zod` and `compile-mode` projects through a temporary config that left out the other packages, and deleted it afterwards. Biome also needed approval and didn't run, so lint and format are unchecked.\n\n## Public interface\n```ts\n// core/registries.ts, re-exported from classic and mini as `z.RegistryParams`\nexport interface RegistryParams {\n  parent?: $ZodRegistry<any, any> | undefined;\n}\n\nexport function registry<T extends MetadataType = MetadataType, S extends $ZodType = $ZodType>(\n  params?: RegistryParams\n): $ZodRegistry<T, S>;\n\nclass $ZodRegistry<Meta, Schema> {\n  constructor(params?: RegistryParams);\n  readonly parent: $ZodRegistry<any, any> | undefined;    // undefined by default\n  get<S extends Schema>(schema: S): $replace<Meta, S> | undefined;    // follows the parent chain\n  getOwn<S extends Schema>(schema: S): $replace<Meta, S> | undefined; // ignores the parent registry\n  has(schema: Schema): boolean;                           // local, or anywhere up the chain\n  // add / clear / remove are unchanged and only touch local entries\n}\n```\n\n## Behaviour rules\n1. **Defaults:** with no params, `{}`, or `{ parent: undefined }`, `parent` is `undefined` and the registry behaves exactly as before.\n2. **Merging:** `get(s)` returns the parent registry's metadata merged with this registry's own. The merge is shallow, local values win on conflicts, and an empty result is `undefined`. Chains of any length resolve nearest-first.\n3. **`id` is never inherited from the parent registry.** As a result:\n   - `toJSONSchema(s, { metadata: r })` does not pull a parent-only `id` out into `$defs`; that schema is inlined.\n   - If the parent's metadata for a schema is only an `id`, `get` returns `undefined` but `has` returns `true`.\n   - A local `id` is still extracted as normal.\n4. **`getOwn(s)`** returns only this registry's metadata, still with schema clone inheritance applied (it is what `get` did before this change).\n5. **Order with cloned schemas:** local(child) > local(clone parent) > parent registry(child) > parent registry(clone parent). So `.describe()` clones pick up local metadata from the schema they were cloned from.\n6. **Live view:** later changes to the parent registry show up in the child (no snapshot). `clear()` and `remove()` only affect local entries.\n7. **Validation:** any `parent` other than `undefined` must be a registry, either an `instanceof $ZodRegistry` or a registry from another zod copy (detected by its `_idmap` Map plus `get`/`has` methods). Anything else throws.\n8. **`toJSONSchema(s, { metadata: r })`** outputs the merged `description` and `title`.\n\n**Design change from the proposal:** the proposal mentioned cycles, but a cycle can't be built: `parent` is readonly and only set when the registry is created. So the only error path is a non-registry parent.\n\n## Exact user-visible string asserted\n- `TypeError(\"parent must be a $ZodRegistry\")`, tested with `{}`, `null`, a string, a number and a `Map`.\n\n## Files\n- `packages/zod/src/v4/core/registries.ts`: the implementation.\n- `packages/zod/src/v4/classic/external.ts` and `packages/zod/src/v4/mini/external.ts`: re-export `type RegistryParams`.\n- `packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts`: the new tests, 18 test functions including one parametrized over 5 cases.\n\n## Not measured\nI didn't measure runtime, memory or bundle size, which the repo guidelines ask for on `core/` changes. I expect the cost to be small: one extra own property per registry, and one extra lookup in `get` when there's no parent.",
+  "mutation": {
+    "total": 24,
+    "killed": 23,
+    "score": 0.958
+  },
+  "mutation_initial": {
+    "total": 24,
+    "killed": 23,
+    "score": 0.958
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 37,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "A plausible feature for zod, which already has registries and clone-parent metadata inheritance. The duck-typed check for registries from another zod copy matches a real dual-package concern. Its scope is somewhat larger than a typical upstream PR."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 62,
+    "pass_to_pass": 4100,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts"
+  ],
+  "new_test_files": [
+    "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts"
+  ],
+  "calibration": {
+    "probe_weak_model": "haiku",
+    "probe_weak_reward": 1.0,
+    "probe_strong_model": "opus",
+    "probe_strong_reward": 1.0,
+    "difficulty": "easy",
+    "spec_sufficiency": "sufficient",
+    "history": [
+      {
+        "stage": "v0-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "41/41"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "41/41"
+        }
+      },
+      {
+        "stage": "v1-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "62/62"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "62/62"
+        }
+      }
+    ]
+  },
+  "seconds": 5456
+}

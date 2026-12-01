@@ -1,0 +1,167 @@
+{
+  "task_id": "zod-z-totypescript-render-a-schema-as-a",
+  "candidate": {
+    "title": "z.toTypeScript(): render a schema as a TypeScript type string",
+    "axis": "developer-tooling",
+    "change_type": "new-feature",
+    "primary_module": "packages/zod/src/v4/core/to-typescript.ts",
+    "other_modules": [
+      "packages/zod/src/v4/core/index.ts",
+      "packages/zod/src/v4/classic/external.ts"
+    ],
+    "summary": "Add `z.toTypeScript(schema, { io?: \"output\" | \"input\", indent?: number })` returning a deterministic TypeScript type expression string for a schema, used for codegen, docs and debugging. Supports primitives, literals, enums, objects (optional/readonly keys, catchall/loose), arrays, tuples with rest, records, maps, sets, unions, intersections, nullable/optional/default, pipes/transforms (by io), lazy and recursive schemas via named aliases.",
+    "user_story": "Developers generating client SDKs or debugging inferred types want to see the actual shape a runtime schema describes (especially input vs output for defaults/transforms) without spinning up the compiler.",
+    "public_api": [
+      "z.toTypeScript",
+      "ToTypeScriptParams"
+    ],
+    "behaviours": [
+      "`z.toTypeScript(z.object({ a: z.string(), b: z.number().optional() }))` -> `\"{\\n  a: string;\\n  b?: number | undefined;\\n}\"` (2-space indent default, `;` after each member)",
+      "Literals and enums render as quoted unions in declaration order: `z.enum([\"a\",\"b\"])` -> `\"a\" | \"b\"`; `z.literal(1n)` -> `1n`; `z.null()` -> `null`; `z.array(z.string().or(z.number()))` -> `(string | number)[]`",
+      "io matters: `z.string().default(\"x\")` -> `string` for output and `string | undefined` for input; in objects a defaulted key is required in output and optional (`?`) in input; `z.string().transform(Number)` renders `unknown` for output and `string` for input",
+      "Tuples: `z.tuple([z.string()], z.number())` -> `[string, ...number[]]`; records: `z.record(z.string(), z.number())` -> `Record<string, number>`; `.readonly()` arrays -> `readonly string[]`",
+      "Recursive schemas (via getters or `z.lazy`) render as `type T0 = \u2026` alias definitions preceding the expression, references printed as `T0`; an id from `.meta({ id: \"Node\" })` is used as the alias name when present",
+      "Unrepresentable schemas (`z.custom()`, `z.function()`) render `unknown`; `indent: 4` changes nesting indentation; keys that aren't valid identifiers are quoted (`\"a-b\": string;`)"
+    ],
+    "interactions": "Needs a processor-per-type walk similar to to-json-schema (respecting optin/optout for key optionality per io), cycle detection akin to the JSON Schema `seen` map, registry metadata lookup for ids, and export wiring in core and classic.",
+    "difficulty": "hard",
+    "cid": "c12",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "ToTypeScriptParams",
+        "toTypeScript"
+      ],
+      "already_in_base": {},
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts",
+    "task_id": "zod-z-totypescript-render-a-schema-as-a"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "v0-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 62,
+        "pass_to_pass": 4094,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    },
+    {
+      "stage": "v1-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 84,
+        "pass_to_pass": 4094,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    }
+  ],
+  "implement_summary": "(marked `@internal`), so input key optionality matches JSON Schema. Users who don't call `toTypeScript` get no bundle cost, since it tree-shakes away. I didn't run the runtime, memory or bundle-size benchmarks.\n\n**Behaviour rules**\n- **Simple types:** `string`, `number` (also used for int and NaN), `boolean`, `bigint`, `symbol`, `undefined`, `null`, `void`, `never`, `any`, `unknown`, `Date`, `File`. Template literals render as a backtick type with `${T}` slots, escaping backticks, `\\` and `${`.\n- **Unsupported schemas:** `z.custom()`, `z.function()` and a bare `z.transform()` render `unknown`.\n- **Literals and enums** render as a union in declaration order. Strings are JSON-quoted, bigints get an `n` suffix (`1n`), and `null`, `undefined`, booleans and numbers print as-is. An empty enum or literal renders `never`.\n- **Unions** are flattened, duplicates are dropped, and `never` members are removed.\n- **Objects:** each member is on its own line with `;` after it, indented `indent` spaces per level; an empty object is `{}`. Keys that aren't valid identifiers are JSON-quoted (`\"a-b\": string;`). A key is optional (`?`) when:\n  - output: the field can come out missing (e.g. `.optional()`);\n  - input: the field can be left out (e.g. `.optional()` or `.default()`). Transform and catch fields stay required, matching their declared input type.\n- **Extra keys:** loose objects and catchalls add `[key: string]: T;`. Strict objects add nothing. The index signature goes inside the object literal, so `{ a: string; [key: string]: number; }` is shown even though the compiler would reject that pairing.\n- **Wrappers:**\n  - `.optional()` adds `| undefined`; `.nullable()` adds `| null`.\n  - `.nonoptional()` removes `undefined`.\n  - `.default()` and `.prefault()` give the inner type without `undefined` for output, and the inner type `| undefined` for input.\n  - `.catch()` gives the inner type.\n  - Pipes render their input side for input and their output side for output, so `z.string().transform(Number)` is `unknown` for output and `string` for input.\n  - `z.promise()` is `Promise<T>` for output and `T | Promise<T>` for input.\n  - `z.success()` is `boolean` for output and the inner input type for input.\n- **Arrays** render as `T[]`, adding parentheses when the element is a union, intersection or readonly type. Intersections render as `A & B`, with parentheses around union operands.\n- **Tuples** render as `[A, B?, ...R[]]`. Only trailing items that can be omitted (by the same io rule as object keys) get `?`.\n- **Records** render as `Record<K, V>`, and partial records as `Partial<Record<K, V>>`. Maps render as `Map<K, V>` and sets as `Set<T>`.\n- **`.readonly()`** produces `readonly T[]`, `readonly [..]`, `readonly` object keys (top level only), `ReadonlyMap`, `ReadonlySet` and `Readonly<Record<..>>`. It passes through unions and wrappers and has no effect on simple types.\n- **Recursive schemas:** a schema that the walk re-enters becomes a `type Name = \u2026;` line placed before the final expression, and is referenced by `Name`. Schemas that aren't recursive are written out in full each time.\n  - The name is the `.meta({ id })` value if it's a valid, unused identifier; otherwise it's `T0`, `T1`, \u2026 skipping names already taken.\n  - In a mutual recursion, only the schema the cycle comes back to gets an alias; the other is written out in full.\n  - Readonly and normal versions of the same schema are tracked separately.\n- The output is deterministic.\n\n**Exact strings the tests assert**\n- `Error(\"Invalid indent: expected a non-negative integer\")` for negative, non-integer or NaN `indent`.\n- `Error('Invalid io: expected \"input\" or \"output\"')`.\n- The output format itself, e.g. `\"{\\n  a: string;\\n  b?: number | undefined;\\n}\"` and `\"type T0 = {\\n  value: number;\\n  children: T0[];\\n};\\nT0\"`.\n\nThe tests are in `packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts`: 23 test functions plus a 17-case table of simple types, grouped under rule headers.",
+  "mutation": {
+    "total": 24,
+    "killed": 20,
+    "score": 0.833
+  },
+  "mutation_initial": {
+    "total": 24,
+    "killed": 20,
+    "score": 0.833
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 50,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "This is a plausible feature request: rendering a schema's inferred type as TypeScript source text, alongside toJSONSchema. The scope is large and very prescriptive, but it stays consistent with zod's conventions: io modes, the registry, unrepresentable modes and metadata inheritance."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 84,
+    "pass_to_pass": 4094,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts"
+  ],
+  "new_test_files": [
+    "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts"
+  ],
+  "calibration": {
+    "probe_weak_model": "haiku",
+    "probe_weak_reward": 0.988095,
+    "probe_strong_model": "opus",
+    "probe_strong_reward": 1.0,
+    "difficulty": "medium",
+    "spec_sufficiency": "sufficient",
+    "history": [
+      {
+        "stage": "v0-probe",
+        "haiku": {
+          "reward": 1.0,
+          "f2p": "62/62"
+        },
+        "opus": {
+          "reward": 0.983871,
+          "f2p": "61/62"
+        }
+      },
+      {
+        "stage": "v0-triage",
+        "verdict": "solver_error",
+        "missed": [
+          "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::mutually recursive schemas alias only the schema the cycle re-enters"
+        ],
+        "per_test": [
+          {
+            "test": "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::mutually recursive schemas alias only the schema the cycle re-enters",
+            "cause": "solver_error",
+            "explanation": "The solver finds aliases in a separate discovery pass. That pass treats every schema that ever gets re-entered as an alias, and it does not account for aliases already found. For `z.tuple([A, B])` the pass re-enters A while walking A's body, so A becomes an alias. Then, walking the second element B, it renders A's full body again instead of the alias name. That re-enters B, so B also becomes an alias and the output has `type T1 = ...` for B. Requirement 16 rules this out explicitly. 'only that schema becomes a named alias', 'every occurrence of it, inside or outside the cycle, renders as the alias name' and 'other schemas on the cycle are inlined' together mean that once A is an alias, rendering B reaches A only as `T0`. So B is never re-entered, and B is on A's cycle, so it must be inlined. The expected output follows from the spec as written. The second assertion, `toTypeScript(B)`, is the plain single-alias case. The engineer misapplied a stated rule; the spec has no gap here."
+          }
+        ]
+      },
+      {
+        "stage": "v1-probe",
+        "haiku": {
+          "reward": 0.988095,
+          "f2p": "83/84"
+        },
+        "opus": {
+          "reward": 1.0,
+          "f2p": "84/84"
+        }
+      }
+    ]
+  },
+  "seconds": 6019
+}

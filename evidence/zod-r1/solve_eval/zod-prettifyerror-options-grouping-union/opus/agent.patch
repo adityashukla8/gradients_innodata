@@ -1,0 +1,251 @@
+diff --git a/packages/zod/src/v4/classic/external.ts b/packages/zod/src/v4/classic/external.ts
+index 95ee454a..53308376 100644
+--- a/packages/zod/src/v4/classic/external.ts
++++ b/packages/zod/src/v4/classic/external.ts
+@@ -7,7 +7,7 @@ export * from "./compat.js";
+ 
+ export type { infer } from "../core/index.js";
+ export type { JSONType } from "../core/util.js";
+-export type { CompileOptions } from "../core/index.js";
++export type { CompileOptions, PrettifyErrorOptions } from "../core/index.js";
+ export {
+   globalRegistry,
+   type GlobalMeta,
+diff --git a/packages/zod/src/v4/classic/tests/error-utils.test.ts b/packages/zod/src/v4/classic/tests/error-utils.test.ts
+index fc3cca1c..c8eaff4c 100644
+--- a/packages/zod/src/v4/classic/tests/error-utils.test.ts
++++ b/packages/zod/src/v4/classic/tests/error-utils.test.ts
+@@ -915,3 +915,93 @@ test("error walkers handle path elements named after inherited methods", () => {
+     }
+   }
+ });
++
++test("z.prettifyError options", () => {
++  const pw = z.object({ password: z.string().min(8).regex(/\d/) }).safeParse({ password: "abc" }).error!;
++  expect(z.prettifyError(pw, {})).toBe(z.prettifyError(pw));
++  expect(z.prettifyError(pw, { groupByPath: true })).toMatchInlineSnapshot(`
++    "→ at password
++      ✖ Too small: expected string to have >=8 characters
++      ✖ Invalid string: must match pattern /\\d/"
++  `);
++
++  const u = z.object({ contact: z.union([z.object({ email: z.string() }), z.object({ phone: z.number() })]) });
++  const ue = u.safeParse({ contact: { phone: "x" } }).error!;
++  expect(z.prettifyError(ue, { unionErrors: "expand" })).toMatchInlineSnapshot(`
++    "✖ Invalid input
++      → at contact
++      option 1:
++        ✖ Invalid input: expected string, received undefined
++          → at contact.email
++      option 2:
++        ✖ Invalid input: expected number, received string
++          → at contact.phone"
++  `);
++  expect(z.prettifyError(ue, { unionErrors: "best", groupByPath: true })).toMatchInlineSnapshot(`
++    "→ at contact
++      ✖ Invalid input
++        closest option 1 of 2:
++          ✖ Invalid input: expected string, received undefined
++            → at contact.email"
++  `);
++  const folded = z.union([z.string(), z.string().min(2)]).safeParse(1).error!;
++  expect(z.prettifyError(folded, { unionErrors: "expand" })).toMatchInlineSnapshot(`
++    "✖ Invalid input
++      options 1, 2:
++        ✖ Invalid input: expected string, received number"
++  `);
++  const xor = z.xor([z.string(), z.string()]).safeParse("a").error!;
++  expect(z.prettifyError(xor, { unionErrors: "best" })).toMatchInlineSnapshot(`
++    "✖ Invalid input: more than one option matched
++      matched options: 1, 2"
++  `);
++
++  const rec = z.record(z.string().min(3), z.number()).safeParse({ ab: 1 }).error!;
++  expect(z.prettifyError(rec, { nestedIssues: true })).toMatchInlineSnapshot(`
++    "✖ Invalid key in record
++      → at ab
++      key issues:
++        ✖ Too small: expected string to have >=3 characters
++          → at ab"
++  `);
++
++  const many = {
++    issues: [
++      { message: "a", path: [{ key: "x" }] },
++      { message: "r1" },
++      { message: "r2" },
++      { message: "b", path: ["y"] },
++      { message: "c", path: ["y"] },
++    ],
++  };
++  const seen: string[] = [];
++  const mapper = (i: { message: string }) => {
++    seen.push(i.message);
++    return i.message.toUpperCase();
++  };
++  expect(z.prettifyError(many, { maxIssues: 2, mapper })).toMatchInlineSnapshot(`
++    "✖ R1
++    ✖ R2
++    … and 3 more issues"
++  `);
++  expect(seen).toEqual(["r1", "r2"]);
++  expect(z.prettifyError(many, { maxIssues: 4 })).toMatch(/… and 1 more issue$/);
++  expect(z.prettifyError(many, { groupByPath: true })).toMatchInlineSnapshot(`
++    "✖ r1
++    ✖ r2
++    → at x
++      ✖ a
++    → at y
++      ✖ b
++      ✖ c"
++  `);
++
++  for (const bad of [0, -1, 1.5, Number.NaN, Number.NEGATIVE_INFINITY]) {
++    expect(() => z.prettifyError(many, { maxIssues: bad })).toThrow(
++      new RangeError(`maxIssues must be a positive integer, received ${bad}`)
++    );
++  }
++  expect(() => z.prettifyError(many, { unionErrors: "x" as any })).toThrow(
++    new TypeError(`unionErrors must be "collapse", "expand" or "best", received x`)
++  );
++});
+diff --git a/packages/zod/src/v4/core/errors.ts b/packages/zod/src/v4/core/errors.ts
+index 862d0e4d..d7cc36cc 100644
+--- a/packages/zod/src/v4/core/errors.ts
++++ b/packages/zod/src/v4/core/errors.ts
+@@ -530,17 +530,113 @@ export function toDotPath(_path: readonly (string | number | symbol | StandardSc
+   return segs.join("");
+ }
+ 
+-export function prettifyError(error: StandardSchemaV1.FailureResult): string {
+-  const lines: string[] = [];
+-  // sort by path length
+-  const issues = [...error.issues].sort((a, b) => (a.path ?? []).length - (b.path ?? []).length);
++export interface PrettifyErrorOptions {
++  groupByPath?: boolean;
++  unionErrors?: "collapse" | "expand" | "best";
++  nestedIssues?: boolean;
++  maxIssues?: number;
++  /** Maps each rendered issue to the text printed in place of its message. */
++  mapper?: (issue: StandardSchemaV1.Issue) => string;
++}
++
++type PrettyPath = readonly (PropertyKey | StandardSchemaV1.PathSegment)[];
++
++const sortByPathLength = <T extends { path?: PrettyPath | undefined }>(issues: readonly T[]): T[] =>
++  [...issues].sort((a, b) => (a.path ?? []).length - (b.path ?? []).length);
++
++export function prettifyError(error: StandardSchemaV1.FailureResult, options: PrettifyErrorOptions = {}): string {
++  const { groupByPath, nestedIssues, mapper } = options;
++  const unionErrors = options.unionErrors ?? "collapse";
++  const maxIssues = options.maxIssues ?? Number.POSITIVE_INFINITY;
++  if (unionErrors !== "collapse" && unionErrors !== "expand" && unionErrors !== "best") {
++    throw new TypeError(`unionErrors must be "collapse", "expand" or "best", received ${String(unionErrors)}`);
++  }
++  if (!(maxIssues === Number.POSITIVE_INFINITY || (Number.isInteger(maxIssues) && maxIssues > 0))) {
++    throw new RangeError(`maxIssues must be a positive integer, received ${String(maxIssues)}`);
++  }
++
++  const renderList = (issues: readonly any[], base: PrettyPath, pad: string, out: string[]): void => {
++    for (const issue of sortByPathLength(issues)) render(issue, [...base, ...(issue.path ?? [])], pad, true, out);
++  };
+ 
+-  // Process each issue
+-  for (const issue of issues) {
+-    lines.push(`✖ ${issue.message}`);
+-    if (issue.path?.length) lines.push(`  → at ${toDotPath(issue.path)}`);
++  const render = (issue: any, fullPath: PrettyPath, pad: string, showPath: boolean, out: string[]): void => {
++    out.push(`${pad}✖ ${mapper ? mapper(issue) : issue.message}`);
++    if (showPath && fullPath.length) out.push(`${pad}  → at ${toDotPath(fullPath)}`);
++    const code = issue.code;
++    const sub = `${pad}  `;
++    const inner = `${pad}    `;
++    if (code === "invalid_union" && unionErrors !== "collapse") {
++      if (issue.inclusive === false && issue.matches?.length) {
++        out.push(`${sub}matched options: ${issue.matches.map((i: number) => i + 1).join(", ")}`);
++      }
++      const branches: any[][] = Array.isArray(issue.errors) ? issue.errors : [];
++      if (unionErrors === "best") {
++        let best = -1;
++        let bestDepth = -1;
++        for (let i = 0; i < branches.length; i++) {
++          const branch = branches[i];
++          if (!branch?.length) continue;
++          let depth = 0;
++          for (const iss of branch) depth = Math.max(depth, (iss.path ?? []).length);
++          if (depth > bestDepth || (depth === bestDepth && branch.length < branches[best]!.length)) {
++            best = i;
++            bestDepth = depth;
++          }
++        }
++        if (best !== -1) {
++          out.push(`${sub}closest option ${best + 1} of ${branches.length}:`);
++          renderList(branches[best]!, fullPath, inner, out);
++        }
++      } else {
++        const blocks: { nums: number[]; text: string; lines: string[] }[] = [];
++        for (let i = 0; i < branches.length; i++) {
++          if (!branches[i]?.length) continue;
++          const lines: string[] = [];
++          renderList(branches[i]!, fullPath, inner, lines);
++          const text = lines.join("\n");
++          const same = blocks.find((b) => b.text === text);
++          if (same) same.nums.push(i + 1);
++          else blocks.push({ nums: [i + 1], text, lines });
++        }
++        for (const b of blocks) {
++          out.push(`${sub}${b.nums.length > 1 ? "options" : "option"} ${b.nums.join(", ")}:`, ...b.lines);
++        }
++      }
++    } else if (
++      nestedIssues &&
++      (code === "invalid_key" || code === "invalid_element") &&
++      Array.isArray(issue.issues) &&
++      issue.issues.length
++    ) {
++      out.push(`${sub}${code === "invalid_key" ? "key" : "value"} issues:`);
++      renderList(issue.issues, fullPath, inner, out);
++    }
++  };
++
++  const lines: string[] = [];
++  const sorted = sortByPathLength(error.issues);
++  const shown = maxIssues < sorted.length ? sorted.slice(0, maxIssues) : sorted;
++
++  if (groupByPath) {
++    const groups = new Map<string | undefined, { path: PrettyPath; issues: StandardSchemaV1.Issue[] }>();
++    for (const issue of shown) {
++      const path = issue.path ?? [];
++      // undefined keys the root group so it never merges with a non-empty path
++      const key = path.length ? toDotPath(path) : undefined;
++      let group = groups.get(key);
++      if (!group) groups.set(key, (group = { path, issues: [] }));
++      group.issues.push(issue);
++    }
++    for (const [key, group] of groups) {
++      const pad = key === undefined ? "" : "  ";
++      if (key !== undefined) lines.push(`→ at ${key}`);
++      for (const issue of group.issues) render(issue, group.path, pad, false, lines);
++    }
++  } else {
++    for (const issue of shown) render(issue, issue.path ?? [], "", true, lines);
+   }
+ 
+-  // Convert Map to formatted string
++  const omitted = sorted.length - shown.length;
++  if (omitted > 0) lines.push(`… and ${omitted} more issue${omitted === 1 ? "" : "s"}`);
+   return lines.join("\n");
+ }
+diff --git a/packages/zod/src/v4/mini/external.ts b/packages/zod/src/v4/mini/external.ts
+index 8f41ffdd..3a843d30 100644
+--- a/packages/zod/src/v4/mini/external.ts
++++ b/packages/zod/src/v4/mini/external.ts
+@@ -7,7 +7,7 @@ export { input, output } from "./in-out.js";
+ 
+ export type { infer } from "../core/index.js";
+ export type { JSONType } from "../core/util.js";
+-export type { CompileOptions } from "../core/index.js";
++export type { CompileOptions, PrettifyErrorOptions } from "../core/index.js";
+ export {
+   globalRegistry,
+   registry,

@@ -1,0 +1,12 @@
+{
+  "task": "zod-fromjsonschema-extension-hooks-for",
+  "model": "opus",
+  "reward": 1.0,
+  "f2p_passed": 38,
+  "f2p_total": 38,
+  "p2p_failed": 0,
+  "missed_tests": [],
+  "cost_usd": 1.138,
+  "turns": 46,
+  "patch_lines": 287
+}

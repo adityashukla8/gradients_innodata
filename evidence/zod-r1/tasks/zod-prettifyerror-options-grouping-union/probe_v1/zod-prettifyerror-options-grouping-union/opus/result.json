@@ -1,0 +1,12 @@
+{
+  "task": "zod-prettifyerror-options-grouping-union",
+  "model": "opus",
+  "reward": 1.0,
+  "f2p_passed": 51,
+  "f2p_total": 51,
+  "p2p_failed": 0,
+  "missed_tests": [],
+  "cost_usd": 0.99,
+  "turns": 36,
+  "patch_lines": 235
+}

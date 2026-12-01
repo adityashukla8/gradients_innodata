@@ -1,0 +1,670 @@
+{
+  "upstream_head": "d40c329910436e528d3c26cb1b9179e05abebf05",
+  "candidates": [
+    {
+      "title": "z.delimited(): string\u21c4array codec with per-item validation",
+      "axis": "value-types",
+      "change_type": "new-feature",
+      "primary_module": "packages/zod/src/v4/classic/schemas.ts",
+      "other_modules": [
+        "packages/zod/src/v4/core/api.ts",
+        "packages/zod/src/v4/mini/schemas.ts"
+      ],
+      "summary": "Add `z.delimited(item, params?)`, a codec whose input is a string and whose output is an array: decode splits on a separator, optionally trims each piece, validates/transforms each piece with `item`, and encode runs each element backwards through `item` and joins with the separator. Exposed in classic and mini.",
+      "user_story": "Query strings, env vars and CSV-ish headers (`TAGS=a, b,c`, `?ids=1,2,3`) carry lists as one delimited string. Today users chain `z.string().transform(s => s.split(','))` and lose per-item error paths and encode support.",
+      "public_api": [
+        "z.delimited",
+        "ZodDelimited",
+        "$ZodDelimitedParams",
+        "separator",
+        "trim",
+        "allowEmpty"
+      ],
+      "behaviours": [
+        "`z.delimited(z.string()).parse(\"a,b,c\")` -> `[\"a\",\"b\",\"c\"]` (default separator is \",\", default trim is true, so `\"a, b ,c\"` also gives `[\"a\",\"b\",\"c\"]`)",
+        "`z.delimited(z.coerce.number(), { separator: \";\" }).parse(\"1;2\")` -> `[1,2]`; `z.delimited(z.coerce.number()).encode([1,2])` -> `\"1,2\"` (encode always joins with the separator verbatim, no added spaces)",
+        "An empty input string decodes to `[]`; with the default `allowEmpty: false`, an empty piece inside a non-empty string (`\"a,,b\"` or trailing `\"a,\"`) yields an issue `{ code: \"too_small\", origin: \"string\", minimum: 1, inclusive: true, path: [1] }` at that piece's index; with `allowEmpty: true` the empty piece is passed to `item` as \"\"",
+        "Item failures are reported with the element index prepended to the path: `z.delimited(z.coerce.number().int()).safeParse(\"1,x,3\")` fails with a single issue whose path is `[1]`; all items are validated (issues from several items are all reported)",
+        "Non-string input (e.g. `[\"a\"]` or `5`) fails with `{ code: \"invalid_type\", expected: \"string\" }` at the root path",
+        "Array checks chained on the result apply to the decoded array: `z.delimited(z.string()).max(2).safeParse(\"a,b,c\")` fails with `too_big` / `origin: \"array\"`",
+        "Async item schemas work with `parseAsync`; `parse` with an async item throws `$ZodAsyncError`",
+        "`z.delimited(z.string()).toJSONSchema({ io: \"input\" })` is `{ type: \"string\" }`-shaped and output io emits an array schema of the item"
+      ],
+      "interactions": "Built on the codec/pipe machinery (decode vs encode direction in ParseContextInternal), issue path prefixing (util.prefixIssues), array checks reuse, async payload handling, and JSON Schema processors for input/output io.",
+      "difficulty": "medium",
+      "cid": "c00",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "ZodDelimited",
+          "ZodDelimitedParams",
+          "allowEmpty",
+          "delimited"
+        ],
+        "already_in_base": {
+          "separator": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/util.ts"
+          ],
+          "trim": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/schemas.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/codec.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/error.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/prefault.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/preprocess-types.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/preprocess.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/record.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/string.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/template-literal.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/api.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/checks.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/compile.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/schemas.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/tests/compile-differential.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/tests/compile.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/util.ts"
+          ]
+        },
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "Object .dependentRequired(): conditional required keys with JSON Schema round-trip",
+      "axis": "cross-constraints",
+      "change_type": "new-feature",
+      "primary_module": "packages/zod/src/v4/classic/schemas.ts",
+      "other_modules": [
+        "packages/zod/src/v4/core/json-schema-processors.ts",
+        "packages/zod/src/v4/classic/from-json-schema.ts",
+        "packages/zod/src/v4/core/api.ts"
+      ],
+      "summary": "Add `ZodObject.dependentRequired(map, params?)`: for each trigger key present in the parsed output (value !== undefined), every listed dependent key must also be present. Emits `dependentRequired` in toJSONSchema (draft 2020-12; `dependencies` for draft-07/04) and makes fromJSONSchema accept `dependentRequired` instead of throwing.",
+      "user_story": "Billing forms (`creditCard` requires `billingAddress`), API filters (`sortBy` requires `sortOrder`) \u2014 users hand-roll superRefine and lose the JSON Schema representation, and `fromJSONSchema` currently rejects schemas using `dependentRequired`.",
+      "public_api": [
+        "ZodObject.dependentRequired",
+        "dependentRequired"
+      ],
+      "behaviours": [
+        "`z.object({a: z.string().optional(), b: z.string().optional()}).dependentRequired({ a: [\"b\"] })` accepts `{}`, `{b:\"x\"}`, `{a:\"x\",b:\"y\"}`",
+        "`{a:\"x\"}` fails with exactly one issue `{ code: \"custom\", path: [\"b\"], message: 'Key \"b\" is required when \"a\" is present', params: { dependentRequired: { key: \"a\", missing: \"b\" } } }`; multiple missing dependents produce one issue each, in declaration order",
+        "A key whose value is explicitly `undefined` counts as absent for both trigger and dependent (`{a: undefined}` passes; `{a:\"x\", b: undefined}` fails)",
+        "The constraint is not evaluated when shape parsing already produced issues (it only runs on otherwise-valid objects, like other object-level refinements), so `{a: 1}` reports only the `invalid_type` for `a`",
+        "Calling `.dependentRequired()` twice merges the maps (union of dependents per trigger); `.extend()`, `.pick()`, `.omit()`, `.partial()` drop the constraint (they rebuild the shape) \u2014 documented and tested",
+        "A dependent or trigger key not in the shape throws at definition time: `Error('dependentRequired: unknown key \"zz\"')`",
+        "`toJSONSchema` emits `dependentRequired: { a: [\"b\"] }` for draft-2020-12 and `dependencies: { a: [\"b\"] }` for draft-07; `z.fromJSONSchema({type:\"object\",properties:{a:{type:\"string\"},b:{type:\"string\"}},dependentRequired:{a:[\"b\"]}})` returns a schema that rejects `{a:\"x\"}` and accepts `{a:\"x\",b:\"y\"}`"
+      ],
+      "interactions": "Object checks run after shape parsing (check `when` semantics/abort), def cloning in util.pick/omit/extend, JSON Schema object processor with target-specific keyword names, and the from-json-schema keyword whitelist/conversion pipeline.",
+      "difficulty": "hard",
+      "cid": "c01",
+      "novelty": {
+        "verdict": "no-new-api",
+        "new_identifiers": [],
+        "already_in_base": {
+          "ZodObject": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/deep-partial.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/schemas.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/assignability.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/deep-partial.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/generics.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/json.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/object.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/recursive-types.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/to-json-schema.test.ts"
+          ],
+          "dependentRequired": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/from-json-schema.ts"
+          ]
+        },
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "Array/set uniqueness check `.unique()` with key selector",
+      "axis": "cross-constraints",
+      "change_type": "new-feature",
+      "primary_module": "packages/zod/src/v4/core/checks.ts",
+      "other_modules": [
+        "packages/zod/src/v4/classic/schemas.ts",
+        "packages/zod/src/v4/core/json-schema-processors.ts",
+        "packages/zod/src/v4/classic/from-json-schema.ts"
+      ],
+      "summary": "Add a `$ZodCheckUnique` check and `ZodArray.unique(params?)` / `z.unique()` (mini) that rejects arrays containing duplicate elements, optionally compared by a `by` selector. Emits `uniqueItems: true` in JSON Schema when no selector is used and fromJSONSchema honours `uniqueItems`.",
+      "user_story": "Lists of emails, tag names or entity ids frequently must be distinct; users write superRefine with Sets, getting poor error paths and no `uniqueItems` in generated OpenAPI.",
+      "public_api": [
+        "ZodArray.unique",
+        "z.unique",
+        "$ZodCheckUnique",
+        "$ZodCheckUniqueParams",
+        "by"
+      ],
+      "behaviours": [
+        "`z.array(z.number()).unique().parse([1,2,3])` -> `[1,2,3]`; `[1,2,1,3,1]` fails with one issue per duplicate occurrence (not the first): paths `[2]` and `[4]`, `code: \"custom\"`, `params: { unique: { firstIndex: 0 } }`, default message \"Duplicate element\"",
+        "Equality is SameValueZero for primitives (`NaN` equals `NaN`, `0` equals `-0`); objects are compared by reference unless `by` is given",
+        "`z.array(z.object({id: z.number()})).unique({ by: (x) => x.id })` rejects `[{id:1},{id:1}]` at path `[1]`; selector keys are also compared with SameValueZero",
+        "The check runs on the parsed output, so `z.array(z.string().trim()).unique()` rejects `[\"a\", \" a\"]`",
+        "Custom message via `.unique(\"must be distinct\")` or `.unique({ message, by })`",
+        "`toJSONSchema(z.array(z.string()).unique())` contains `uniqueItems: true`; with a `by` selector no `uniqueItems` is emitted",
+        "`z.fromJSONSchema({ type: \"array\", items: {type:\"number\"}, uniqueItems: true })` rejects `[1,1]`; `uniqueItems: false` is accepted and has no effect"
+      ],
+      "interactions": "Check infrastructure ($ZodCheck onattach/when/abort), output-time evaluation after element transforms, issue path construction, array JSON Schema processor (check bag \u2192 keyword) and from-json-schema array handling.",
+      "difficulty": "medium",
+      "cid": "c02",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "ZodCheckUnique",
+          "ZodCheckUniqueParams"
+        ],
+        "already_in_base": {
+          "ZodArray": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/deep-partial.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/schemas.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/assignability.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/deep-partial.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/detached-methods.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/index.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/object.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/recursive-types.test.ts"
+          ],
+          "unique": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/array.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/to-json-schema.ts"
+          ]
+        },
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "prettifyError options: grouping, union expansion and truncation",
+      "axis": "presentation",
+      "change_type": "new-feature",
+      "primary_module": "packages/zod/src/v4/core/errors.ts",
+      "other_modules": [
+        "packages/zod/src/v4/classic/errors.ts"
+      ],
+      "summary": "Extend `z.prettifyError(error, options?)` with `{ groupByPath?: boolean, unionErrors?: \"collapse\" | \"expand\", maxIssues?: number }` producing exact, documented text layouts. Default output stays byte-identical to today.",
+      "user_story": "CLI tools and server logs print Zod errors; today union failures show only \"Invalid input\" and many issues on one field repeat the path line, making output noisy and uninformative.",
+      "public_api": [
+        "prettifyError",
+        "PrettifyErrorOptions",
+        "groupByPath",
+        "unionErrors",
+        "maxIssues"
+      ],
+      "behaviours": [
+        "`prettifyError(err)` with no options returns exactly the current format (`\u2716 msg` then `  \u2192 at path`, sorted by path length, stable)",
+        "`groupByPath: true` emits one header line per distinct path in first-appearance order after sorting: root issues first under no header as `\u2716 msg`, then for each path `\u2192 at <dotpath>` followed by each message as `  \u2716 msg`",
+        "`unionErrors: \"expand\"` renders each `invalid_union` issue's branch errors beneath it, one block per branch as `  option <n>:` (1-based) then each nested issue indented two further spaces with its full path (union path + nested path); branches with zero issues are skipped; nested unions expand recursively with deeper indentation",
+        "`maxIssues: 2` with 5 issues prints the first 2 (after sorting) followed by a final line `\u2026 and 3 more issues`; singular `\u2026 and 1 more issue`; `maxIssues` of 0 or negative throws `RangeError`",
+        "Truncation counts top-level issues only (expanded union branch issues do not count toward maxIssues)",
+        "Works with plain StandardSchema failure results whose issues lack `code` (no union expansion attempted)"
+      ],
+      "interactions": "Requires understanding the $ZodIssueInvalidUnion shape (`errors: $ZodIssue[][]`), path prefixing semantics for nested union issues, toDotPath rendering, and StandardSchema compatibility of prettifyError input.",
+      "difficulty": "medium",
+      "cid": "c03",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "PrettifyErrorOptions",
+          "groupByPath",
+          "maxIssues",
+          "unionErrors"
+        ],
+        "already_in_base": {
+          "prettifyError": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/error-utils.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/errors.ts"
+          ]
+        },
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "Placeholder interpolation in custom error messages",
+      "axis": "presentation",
+      "change_type": "new-feature",
+      "primary_module": "packages/zod/src/v4/core/util.ts",
+      "other_modules": [
+        "packages/zod/src/v4/core/core.ts",
+        "packages/zod/src/v4/core/schemas.ts"
+      ],
+      "summary": "Allow custom messages to reference issue fields with `{field}` placeholders (e.g. `z.string().min(5, \"At least {minimum} chars, got {input}\")`), enabled by `z.config({ interpolateMessages: true })` or per parse via `ParseContext.interpolateMessages`. Interpolation happens in `finalizeIssue` for every message source (inline string, error maps, locale).",
+      "user_story": "Users translating or customising messages must write a full error-map function just to include the limit value; a template string is the common ask and matches i18n tooling.",
+      "public_api": [
+        "interpolateMessages",
+        "$ZodConfig.interpolateMessages",
+        "ParseContext.interpolateMessages"
+      ],
+      "behaviours": [
+        "With interpolation enabled, `z.string().min(5, \"min {minimum}\").safeParse(\"ab\")` produces message `\"min 5\"`; with it disabled (default) the message is the literal `\"min {minimum}\"`",
+        "Any top-level own field of the raw issue may be referenced (`{code}`, `{origin}`, `{maximum}`, `{expected}`, `{format}`, `{input}`); `{path}` renders the issue path via `toDotPath` (empty string for root)",
+        "`{input}` is available even when `reportInput` is false, and the `input` field is still omitted from the final issue unless `reportInput` is true",
+        "Values are stringified: strings verbatim, bigint as digits without `n`, arrays joined with `\", \"`, other objects via `JSON.stringify`, `undefined`/missing field -> the placeholder is left untouched (`{nope}` stays `{nope}`)",
+        "`{{` and `}}` are escapes for literal `{` and `}`: message `\"{{minimum}} is {minimum}\"` -> `\"{minimum} is 5\"`",
+        "Per-call `ParseContext.interpolateMessages: false` overrides a global `true` and vice versa",
+        "Interpolation also applies to messages returned by error-map functions and locale messages, and to `.refine(fn, \"\u2026{input}\u2026\")` custom issues"
+      ],
+      "interactions": "Touches the message precedence chain in finalizeIssue (inline vs check map vs schema map vs ctx.error vs config.customError vs localeError), the reportInput stripping, global config, and ParseContext plumbing through parse/safeParse/encode.",
+      "difficulty": "medium",
+      "cid": "c04",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "interpolateMessages"
+        ],
+        "already_in_base": {
+          "ParseContext": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/parse.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/schemas.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/parse.ts"
+          ],
+          "ZodConfig": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/core.ts"
+          ]
+        },
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "fromJSONSchema extension hooks for custom formats and keywords",
+      "axis": "extension-hooks",
+      "change_type": "new-feature",
+      "primary_module": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "other_modules": [],
+      "summary": "Add `formats` and `keywords` options to `z.fromJSONSchema`. `formats: Record<string, (schema) => ZodType>` supplies or overrides string `format` handling; `keywords: Record<string, (zodSchema, value, jsonSchema) => ZodType>` lets callers implement vendor/unsupported keywords (e.g. `x-\u2026`) by transforming the converted schema.",
+      "user_story": "Teams importing OpenAPI documents use vendor formats (`format: \"phone\"`) and extension keywords; today custom formats are silently ignored and there's no way to plug in behaviour without forking the converter.",
+      "public_api": [
+        "FromJSONSchemaParams.formats",
+        "FromJSONSchemaParams.keywords",
+        "FormatHandler",
+        "KeywordHandler"
+      ],
+      "behaviours": [
+        "`fromJSONSchema({type:\"string\",format:\"lower\"}, { formats: { lower: () => z.string().lowercase() } })` rejects `\"ABC\"` and accepts `\"abc\"`",
+        "A handler for a built-in format name (e.g. `email`) replaces the built-in mapping; without a handler built-ins behave as before and unknown formats are still ignored",
+        "String constraints on the same JSON schema (`minLength`, `maxLength`, `pattern`) are still applied on top of the schema returned by the format handler",
+        "`keywords` handlers run once per JSON sub-schema containing the keyword, after the sub-schema is fully converted (including description/default/meta handling), in the order the keywords appear in the JSON object; the handler's return value replaces the converted schema",
+        "Keyword handlers apply recursively in nested `properties`, `items`, `$defs` targets, and `$ref`-resolved definitions are converted (and handled) only once",
+        "A handler that throws propagates the error out of `fromJSONSchema` unchanged; a handler returning a non-Zod value throws `TypeError(\"keyword handler for \\\"x-foo\\\" must return a Zod schema\")`",
+        "Keywords that have handlers are not copied into the result's metadata as unknown keys (current behaviour copies unrecognized keys into meta)"
+      ],
+      "interactions": "Must thread options through ConversionContext, the per-type conversion switch, the RECOGNIZED_KEYS/unknown-key metadata copying, ref resolution/caching, and the ordering of meta/default application.",
+      "difficulty": "medium",
+      "cid": "c05",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "FormatHandler",
+          "FromJSONSchemaParams",
+          "KeywordHandler",
+          "formats",
+          "keywords"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "Registry fallback chain (`z.registry({ parent })`)",
+      "axis": "configuration",
+      "change_type": "new-feature",
+      "primary_module": "packages/zod/src/v4/core/registries.ts",
+      "other_modules": [
+        "packages/zod/src/v4/core/to-json-schema.ts"
+      ],
+      "summary": "Let `z.registry<Meta>({ parent })` create a registry that falls back to another registry for metadata it doesn't hold itself, merging shallowly with local entries taking precedence. Lookups, `has`, id resolution and toJSONSchema's `metadata` option all honour the chain.",
+      "user_story": "Libraries want a private registry (e.g. for OpenAPI docs) that layers on top of `z.globalRegistry` descriptions without copying every `.describe()` call into their own registry.",
+      "public_api": [
+        "z.registry",
+        "RegistryParams",
+        "parent",
+        "$ZodRegistry.parent",
+        "$ZodRegistry.getOwn"
+      ],
+      "behaviours": [
+        "`const r = z.registry({ parent: z.globalRegistry }); const s = z.string().describe(\"name\"); r.get(s)` -> `{ description: \"name\" }`",
+        "After `r.add(s, { title: \"T\" })`, `r.get(s)` -> `{ description: \"name\", title: \"T\" }`; if both define `description` the local value wins",
+        "`r.getOwn(s)` returns only local metadata (undefined if none); `r.has(s)` is true when the schema is registered locally or anywhere up the chain",
+        "`id` is never inherited from the parent registry (same rule as clone-parent inheritance), but parent registry ids are resolvable: `r._idmap`-backed lookup used by toJSONSchema treats a parent `id` as unavailable for `$defs` extraction",
+        "Schema clone inheritance and registry fallback combine: for a cloned schema, lookup order is local(child) > local(parent-schema) > parentRegistry(child) > parentRegistry(parent-schema) \u2014 i.e. the registry chain is consulted per schema, then clone inheritance applies",
+        "Mutating the parent registry after creation is reflected in child lookups (no snapshot); `r.clear()`/`r.remove()` affect only local entries",
+        "Passing a registry that would create a cycle (`r1` parent of `r2`, then attempting to make `r2` the parent of `r1` via the constructor is impossible, but `z.registry({ parent: r })` where `r` is non-registry) throws `TypeError(\"parent must be a $ZodRegistry\")`; `toJSONSchema(s, { metadata: r })` emits merged description/title"
+      ],
+      "interactions": "Interacts with the existing clone-parent metadata inheritance in `$ZodRegistry.get`, id maps used by JSON Schema extraction, `.meta()`/`.describe()` in classic, and the globalThis-shared global registry.",
+      "difficulty": "medium",
+      "cid": "c06",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "RegistryParams",
+          "ZodRegistry",
+          "getOwn"
+        ],
+        "already_in_base": {
+          "parent": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/from-json-schema.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/error-utils.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/recursive-types.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/registries.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/to-json-schema.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/util.ts"
+          ],
+          "registry": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/from-json-schema.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/registries.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/json-schema-processors.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/to-json-schema.ts"
+          ]
+        },
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "z.envObject(): map environment-variable bags onto an object schema",
+      "axis": "configuration",
+      "change_type": "new-feature",
+      "primary_module": "packages/zod/src/v4/classic/schemas.ts",
+      "other_modules": [
+        "packages/zod/src/v4/core/api.ts",
+        "packages/zod/src/v4/core/util.ts"
+      ],
+      "summary": "Add `z.envObject(shape, { prefix?, nestedDelimiter?: \"__\" })`: a schema whose input is a `Record<string, string | undefined>` (e.g. `process.env`) and which maps env variable names onto camelCase shape keys (`DB_HOST` -> `dbHost`), with nested `z.object` shape keys reached via the delimiter (`DB__HOST` -> `db.host`). Values are passed to the field schemas unchanged (users pick coerce/stringbool), and issue paths are reported as env variable names.",
+      "user_story": "Validating `process.env` is one of the most common Zod uses; every project re-implements prefix stripping, SCREAMING_CASE\u2194camelCase mapping and nesting, and errors point at camelCase keys instead of the variable the operator must fix.",
+      "public_api": [
+        "z.envObject",
+        "ZodEnvObject",
+        "$ZodEnvObjectParams",
+        "prefix",
+        "nestedDelimiter"
+      ],
+      "behaviours": [
+        "`z.envObject({ port: z.coerce.number(), dbHost: z.string() }).parse({ PORT: \"80\", DB_HOST: \"h\", OTHER: \"x\" })` -> `{ port: 80, dbHost: \"h\" }` (unmapped variables are ignored)",
+        "With `{ prefix: \"APP_\" }` only variables starting with `APP_` are considered and the prefix is stripped before mapping; `PORT` without prefix is ignored",
+        "Key conversion: camelCase shape key -> SCREAMING_SNAKE (`apiKeyV2` -> `API_KEY_V2`, `url` -> `URL`); env names are matched exactly (case-sensitive)",
+        "Nested object fields: with shape `{ db: z.object({ host: z.string() }) }`, `DB__HOST=h` -> `{ db: { host: \"h\" } }`; a nested object for which no variables are present is passed `undefined` (so `.optional()`/`.default()` on it work)",
+        "A missing required variable yields `{ code: \"invalid_type\", expected: \"string\"... }` from the field schema with path `[\"APP_DB__HOST\"]` (the full env name including prefix), not the camelCase path",
+        "Empty-string values are treated as `undefined` (so `PORT=\"\"` with `.default(3000)` gives 3000)",
+        "Non-object input (e.g. `null`, `\"x\"`) fails with `invalid_type` expected `object` at root; a shape key whose SCREAMING form collides with another key (`fooBar` and `foo_bar`) throws `Error` at definition time"
+      ],
+      "interactions": "Needs to run the inner object schema on a remapped input while rewriting issue paths, respect optin/optout of fields for absent variables, support async field schemas, and use structural shape info for nesting (nested object detection via `def.shape`/`propValues` rather than type checks).",
+      "difficulty": "hard",
+      "cid": "c07",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "ZodEnvObject",
+          "ZodEnvObjectParams",
+          "envObject",
+          "nestedDelimiter"
+        ],
+        "already_in_base": {
+          "prefix": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/api.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/checks.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/compile.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/zsf.ts"
+          ]
+        },
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "z.iterable() / z.asyncIterable(): lazily validated streams",
+      "axis": "io-interaction",
+      "change_type": "new-feature",
+      "primary_module": "packages/zod/src/v4/core/schemas.ts",
+      "other_modules": [
+        "packages/zod/src/v4/classic/schemas.ts",
+        "packages/zod/src/v4/core/api.ts",
+        "packages/zod/src/v4/mini/schemas.ts"
+      ],
+      "summary": "Add `z.iterable(item)` and `z.asyncIterable(item)`. Parsing checks the input implements the (async) iterator protocol and returns a wrapper iterable whose iteration validates each yielded value with `item` lazily, throwing a `ZodError` (with the element index in the path) at the first invalid element.",
+      "user_story": "Users validate streams of records (async generators from DB cursors, NDJSON readers) and cannot load everything into an array first; `z.promise` covers single async values but not streams.",
+      "public_api": [
+        "z.iterable",
+        "z.asyncIterable",
+        "ZodIterable",
+        "ZodAsyncIterable",
+        "$ZodIterable",
+        "$ZodAsyncIterable"
+      ],
+      "behaviours": [
+        "`z.iterable(z.number()).parse([1,2])` returns an iterable (not the original array); `[...result]` -> `[1,2]`",
+        "`z.iterable(z.number()).parse(5)` fails immediately with `{ code: \"invalid_type\", expected: \"iterable\" }`; strings are accepted as iterables; `z.asyncIterable` accepts sync iterables too and rejects non-iterables with `expected: \"asyncIterable\"`",
+        "Element validation is lazy: parsing a generator does not call `next()`; a side-effect counter in the generator stays 0 until iteration begins",
+        "On the first invalid element iteration throws a `ZodError` whose single issue path is `[index]` (0-based) prefixed by the schema's position (e.g. `[\"rows\", 2]` when nested under an object key `rows`); elements before it were yielded successfully",
+        "Transforms in the item schema apply to yielded values (`z.asyncIterable(z.string().transform(Number))` yields numbers); async refinements are allowed in `z.asyncIterable` items but `z.iterable` with an async item throws `$ZodAsyncError` on iteration",
+        "Breaking out of iteration early (`for\u2026of` + `break`) calls the source iterator's `return()`",
+        "toJSONSchema treats both as unrepresentable (throws by default, `{}` with `unrepresentable: \"any\"`)"
+      ],
+      "interactions": "Requires a new core schema type with its own parse (returning a deferred wrapper), the ParsePayload/issue finalization machinery reused outside the parse call (finalizeIssue with the original ctx/config), path prefixing for nested positions, async vs sync parse contexts, and JSON Schema processor registration.",
+      "difficulty": "hard",
+      "cid": "c08",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "ZodAsyncIterable",
+          "ZodIterable",
+          "asyncIterable",
+          "iterable"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "z.searchParams(): decode URLSearchParams/FormData into an object schema",
+      "axis": "io-interaction",
+      "change_type": "new-feature",
+      "primary_module": "packages/zod/src/v4/classic/schemas.ts",
+      "other_modules": [
+        "packages/zod/src/v4/core/api.ts",
+        "packages/zod/src/v4/core/schemas.ts"
+      ],
+      "summary": "Add `z.searchParams(objectSchema)`, which accepts `URLSearchParams`, `FormData`, a query string, or a plain object of strings, turns it into a plain object using deterministic multi-value rules, and validates it with `objectSchema`. Multi-value decisions are driven by the target field's structural shape, not by user flags.",
+      "user_story": "Server frameworks hand handlers raw `URLSearchParams`/`FormData`; users repeatedly write `Object.fromEntries` and lose repeated keys (`?tag=a&tag=b`). A first-class decoder is a long-standing request.",
+      "public_api": [
+        "z.searchParams",
+        "ZodSearchParams"
+      ],
+      "behaviours": [
+        "`z.searchParams(z.object({ q: z.string() })).parse(new URLSearchParams(\"q=hi\"))` -> `{ q: \"hi\" }`; a string input `\"?q=hi\"` or `\"q=hi\"` gives the same result",
+        "A key appearing once maps to its string value; a key appearing more than once maps to an array of all values in order (`tag=a&tag=b` -> `{ tag: [\"a\",\"b\"] }`)",
+        "Keys ending in `[]` always map to an array with the suffix stripped (`ids[]=1` -> `{ ids: [\"1\"] }`)",
+        "If the target field schema accepts an array (determined by safe-parsing a probe is NOT used; instead by a structural `~arrayish` marker on array-like internals) a single value is wrapped in an array, so `z.object({ tag: z.array(z.string()) })` with `tag=a` gives `{ tag: [\"a\"] }`",
+        "`FormData` `File` entries are passed through unchanged as values",
+        "Validation issues come from the object schema with normal paths (e.g. `[\"tag\", 1]`); input of any other type (number, null, array) fails with `invalid_type` expected `object`",
+        "Absent keys are absent (not empty strings), so `.optional()` and `.default()` fields work"
+      ],
+      "interactions": "Requires a structural property on internals for array-acceptance (cannot branch on def.type), propagated through wrappers (optional/default/nullable/pipe) via their own declarations, plus delegation to the object schema's parse with issue passthrough and async support.",
+      "difficulty": "hard",
+      "cid": "c09",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "ZodSearchParams",
+          "searchParams"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "ParseContext.abortEarly: stop parsing at the first issue",
+      "axis": "behaviour-change",
+      "change_type": "behaviour-change",
+      "primary_module": "packages/zod/src/v4/core/schemas.ts",
+      "other_modules": [
+        "packages/zod/src/v4/core/parse.ts",
+        "packages/zod/src/v4/core/compile.ts"
+      ],
+      "summary": "Implement the long-commented `abortEarly` option on `ParseContext`: when true, parsing stops after the first issue is raised anywhere in the tree \u2014 remaining object keys, array elements, union options, checks and refinements are not executed \u2014 and the resulting error contains exactly that one issue. Default behaviour (collect all issues) is unchanged.",
+      "user_story": "High-throughput APIs that just need a pass/fail with one reason pay for exhaustive validation of huge payloads and for expensive refinements that run after the outcome is already known.",
+      "public_api": [
+        "ParseContext.abortEarly"
+      ],
+      "behaviours": [
+        "`z.object({a: z.string(), b: z.string()}).safeParse({a:1,b:2}, { abortEarly: true })` fails with exactly one issue at path `[\"a\"]`; without the option there are two",
+        "A `.refine` spy on key `b` (declared after a failing key `a`) is not called under abortEarly; it is called once without it",
+        "`z.array(z.number()).safeParse([1,\"x\",\"y\"], { abortEarly: true })` -> one issue at `[1]`; elements after index 1 are not parsed (a transform spy on the element sees only indices 0 and 1)",
+        "Checks: `z.string().min(5).max(1).safeParse(\"abc\", { abortEarly: true })` reports only `too_small`",
+        "Unions still try every option to find a match (option failures are internal); if all options fail the single reported issue is the `invalid_union` issue, whose `errors` contain at most one issue per option",
+        "Works identically for `parseAsync`/`safeParseAsync`, `encode`/`decode`, and when the schema has been AOT-compiled (`z.compile`) or uses the JIT object fast path",
+        "Valid input yields the same output with or without abortEarly"
+      ],
+      "interactions": "Cuts through the core parse loop: object/array/tuple/record/map/set iteration, check runners (`continue`/`abort`), refinements, async payload aggregation, union option handling, the JIT fast path and the compile module \u2014 each must honour the flag without branching on schema types in shared code.",
+      "difficulty": "hard",
+      "cid": "c10",
+      "novelty": {
+        "verdict": "exists-upstream",
+        "new_identifiers": [
+          "abortEarly"
+        ],
+        "already_in_base": {
+          "ParseContext": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/parse.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/classic/schemas.ts",
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/parse.ts"
+          ]
+        },
+        "found_upstream_head": {
+          "abortEarly": [
+            "d40c329910436e528d3c26cb1b9179e05abebf05:packages/zod/src/v4/core/schemas.ts"
+          ]
+        }
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "Array `{ onInvalid: \"drop\" }`: filter out invalid elements",
+      "axis": "behaviour-change",
+      "change_type": "behaviour-change",
+      "primary_module": "packages/zod/src/v4/core/schemas.ts",
+      "other_modules": [
+        "packages/zod/src/v4/classic/schemas.ts",
+        "packages/zod/src/v4/core/api.ts"
+      ],
+      "summary": "Add an opt-in `onInvalid: \"drop\"` parameter to `z.array(element, params)` (and `z.set`). Elements that fail validation are silently removed from the output instead of failing the parse; array-level checks (min/max/length) run against the filtered result. Default `\"fail\"` preserves current behaviour.",
+      "user_story": "Consumers of third-party feeds want to keep the valid records from a list and discard malformed ones; today they must parse with `z.unknown()` and filter with per-element safeParse manually.",
+      "public_api": [
+        "$ZodArrayParams.onInvalid",
+        "$ZodSetParams.onInvalid",
+        "onInvalid"
+      ],
+      "behaviours": [
+        "`z.array(z.number(), { onInvalid: \"drop\" }).parse([1,\"x\",3])` -> `[1,3]`",
+        "Indices are compacted in the output; transforms on surviving elements still apply (`z.array(z.string().transform(s=>s.length), {onInvalid:\"drop\"}).parse([\"ab\",1])` -> `[2]`)",
+        "Array checks see the filtered array: `z.array(z.number(), { onInvalid: \"drop\" }).min(2).safeParse([1,\"x\"])` fails with `too_small` (minimum 2) at root",
+        "Non-array input still fails with `invalid_type` (dropping applies only to elements)",
+        "Async element schemas: `parseAsync` drops elements whose async refinement fails and preserves order of survivors",
+        "Nested: an element that is an object with an invalid nested field is dropped as a whole",
+        "`z.set(z.string(), { onInvalid: \"drop\" })` drops invalid members; `onInvalid` with any other value throws `Error('Invalid onInvalid value')` at construction; `toJSONSchema` output is unchanged"
+      ],
+      "interactions": "Touches array/set parse loops (sync and async result aggregation), issue collection (element issues must be discarded, not leaked), check execution order, the JIT/compile paths (must fall back or implement drop semantics), and params normalization in api.ts.",
+      "difficulty": "medium",
+      "cid": "c11",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "onInvalid"
+        ],
+        "already_in_base": {
+          "ZodArrayParams": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/api.ts"
+          ],
+          "ZodSetParams": [
+            "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653:packages/zod/src/v4/core/api.ts"
+          ]
+        },
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "z.toTypeScript(): render a schema as a TypeScript type string",
+      "axis": "developer-tooling",
+      "change_type": "new-feature",
+      "primary_module": "packages/zod/src/v4/core/to-typescript.ts",
+      "other_modules": [
+        "packages/zod/src/v4/core/index.ts",
+        "packages/zod/src/v4/classic/external.ts"
+      ],
+      "summary": "Add `z.toTypeScript(schema, { io?: \"output\" | \"input\", indent?: number })` returning a deterministic TypeScript type expression string for a schema, used for codegen, docs and debugging. Supports primitives, literals, enums, objects (optional/readonly keys, catchall/loose), arrays, tuples with rest, records, maps, sets, unions, intersections, nullable/optional/default, pipes/transforms (by io), lazy and recursive schemas via named aliases.",
+      "user_story": "Developers generating client SDKs or debugging inferred types want to see the actual shape a runtime schema describes (especially input vs output for defaults/transforms) without spinning up the compiler.",
+      "public_api": [
+        "z.toTypeScript",
+        "ToTypeScriptParams"
+      ],
+      "behaviours": [
+        "`z.toTypeScript(z.object({ a: z.string(), b: z.number().optional() }))` -> `\"{\\n  a: string;\\n  b?: number | undefined;\\n}\"` (2-space indent default, `;` after each member)",
+        "Literals and enums render as quoted unions in declaration order: `z.enum([\"a\",\"b\"])` -> `\"a\" | \"b\"`; `z.literal(1n)` -> `1n`; `z.null()` -> `null`; `z.array(z.string().or(z.number()))` -> `(string | number)[]`",
+        "io matters: `z.string().default(\"x\")` -> `string` for output and `string | undefined` for input; in objects a defaulted key is required in output and optional (`?`) in input; `z.string().transform(Number)` renders `unknown` for output and `string` for input",
+        "Tuples: `z.tuple([z.string()], z.number())` -> `[string, ...number[]]`; records: `z.record(z.string(), z.number())` -> `Record<string, number>`; `.readonly()` arrays -> `readonly string[]`",
+        "Recursive schemas (via getters or `z.lazy`) render as `type T0 = \u2026` alias definitions preceding the expression, references printed as `T0`; an id from `.meta({ id: \"Node\" })` is used as the alias name when present",
+        "Unrepresentable schemas (`z.custom()`, `z.function()`) render `unknown`; `indent: 4` changes nesting indentation; keys that aren't valid identifiers are quoted (`\"a-b\": string;`)"
+      ],
+      "interactions": "Needs a processor-per-type walk similar to to-json-schema (respecting optin/optout for key optionality per io), cycle detection akin to the JSON Schema `seen` map, registry metadata lookup for ids, and export wiring in core and classic.",
+      "difficulty": "hard",
+      "cid": "c12",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "ToTypeScriptParams",
+          "toTypeScript"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "z.schemaAt(): resolve the sub-schema for a data path",
+      "axis": "developer-tooling",
+      "change_type": "new-feature",
+      "primary_module": "packages/zod/src/v4/core/schema-at.ts",
+      "other_modules": [
+        "packages/zod/src/v4/core/index.ts",
+        "packages/zod/src/v4/classic/external.ts"
+      ],
+      "summary": "Add `z.schemaAt(schema, path)` that returns the schema that validates the value at `path` (an array of keys/indices, same format as issue paths) within `schema`, or `undefined` if no such location exists. Looks through wrappers (optional, nullable, default, catch, readonly, lazy, pipe input side) and handles objects, catchall, arrays, tuples with rest, records, unions and discriminated unions.",
+      "user_story": "Form libraries and UIs need the field schema for an error path (to show `.meta()` labels, run field-level validation, or decide input widgets) and currently re-implement brittle shape-walking per project.",
+      "public_api": [
+        "z.schemaAt"
+      ],
+      "behaviours": [
+        "`z.schemaAt(z.object({ user: z.object({ name: z.string() }) }), [\"user\",\"name\"])` returns the exact `z.string()` instance (identity preserved); `[]` returns the root schema",
+        "Wrappers are transparent: a path through `z.object({ a: z.object({b: z.number()}).optional().default({b:1}) })` with `[\"a\",\"b\"]` returns the `z.number()`; the returned leaf itself is NOT unwrapped (`[\"a\"]` returns the ZodDefault)",
+        "Arrays accept any non-negative integer index (number or numeric string); tuples return the item at the index, the rest schema beyond fixed items, and `undefined` beyond the end without rest",
+        "Objects: unknown key returns the catchall schema if set, else `undefined`; records return the value schema for any key",
+        "Unions: the key is resolved in every option; if exactly one option yields a schema it is returned, if several yield distinct schemas a new `z.union` of them is returned in option order, if none `undefined`",
+        "Lazy/recursive schemas resolve arbitrarily deep paths without infinite loops; pipes resolve through `in` (the input side)",
+        "A non-array `path` throws `TypeError(\"path must be an array\")`"
+      ],
+      "interactions": "Requires knowledge of every container/wrapper def shape (shape/catchall/element/items/rest/valueType/options/innerType/in/getter) in the style of core/visit.ts, lazy getter resolution, and classic union construction for multi-match results.",
+      "difficulty": "medium",
+      "cid": "c13",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "schemaAt"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    }
+  ]
+}

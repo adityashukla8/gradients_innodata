@@ -1,0 +1,27 @@
+  5/5 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:22:17 0:00:00
+dataset • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      5 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     5 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 22m 28s
+Results written to 
+/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/har
+bor/oracle/2026-12-01__17-55-37/result.json
+Inspect results by running `harbor view 
+/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/har
+bor/oracle`
+Share results by running `harbor upload 
+/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/har
+bor/oracle/2026-12-01__17-55-37`
+
+

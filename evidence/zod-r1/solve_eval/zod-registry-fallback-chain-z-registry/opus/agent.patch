@@ -1,0 +1,294 @@
+diff --git a/packages/zod/src/v4/classic/external.ts b/packages/zod/src/v4/classic/external.ts
+index 95ee454a..36c09880 100644
+--- a/packages/zod/src/v4/classic/external.ts
++++ b/packages/zod/src/v4/classic/external.ts
+@@ -12,6 +12,7 @@ export {
+   globalRegistry,
+   type GlobalMeta,
+   registry,
++  type RegistryParams,
+   config,
+   memoizer,
+   $output,
+diff --git a/packages/zod/src/v4/classic/tests/registry-parent.test.ts b/packages/zod/src/v4/classic/tests/registry-parent.test.ts
+new file mode 100644
+index 00000000..916daedb
+--- /dev/null
++++ b/packages/zod/src/v4/classic/tests/registry-parent.test.ts
+@@ -0,0 +1,119 @@
++import { afterEach, expect, expectTypeOf, test } from "vitest";
++import * as z from "zod/v4";
++
++afterEach(() => {
++  z.globalRegistry.setParent(undefined);
++});
++
++test("merges parent metadata, local wins, undefined masks", () => {
++  const r = z.registry({ parent: z.globalRegistry });
++  expectTypeOf(r).toEqualTypeOf<z.core.$ZodRegistry<z.GlobalMeta, z.core.$ZodType>>();
++  const s = z.string().meta({ description: "name", title: "G" });
++  r.add(s, { title: "T" });
++  expect(r.get(s)).toEqual({ description: "name", title: "T" });
++  expect(r.getOwn(s)).toEqual({ title: "T" });
++  r.add(s, { description: undefined });
++  expect(r.get(s)).toEqual({ title: "G" });
++  expect(r.getOwn(s)).toEqual({ description: undefined });
++  r.remove(s);
++  expect(r.has(s)).toBe(true);
++  expect(r.getOwn(s)).toBeUndefined();
++});
++
++test("ids are not inherited; has follows the chain", () => {
++  const base = z.registry<{ id?: string; title?: string }>();
++  const mid = z.registry({ parent: base });
++  const child = z.registry({ parent: mid });
++  const n = z.number();
++  const m = z.number();
++  base.add(n, { id: "Base" });
++  expect(child.get(n)).toBeUndefined();
++  expect(child.has(n)).toBe(true);
++  base.add(n, { id: "Base", title: "T" });
++  mid.add(n, { title: "M" });
++  expect(child.get(n)).toEqual({ title: "M" });
++  expect(child.has(m)).toBe(false);
++  child.add(m, { id: "Base" });
++  expect(z.toJSONSchema(z.object({ a: n, b: m }), { metadata: child })).toMatchInlineSnapshot(`
++    {
++      "$defs": {
++        "Base": {
++          "type": "number",
++        },
++      },
++      "$schema": "https://json-schema.org/draft/2020-12/schema",
++      "additionalProperties": false,
++      "properties": {
++        "a": {
++          "title": "M",
++          "type": "number",
++        },
++        "b": {
++          "$ref": "#/$defs/Base",
++        },
++      },
++      "required": [
++        "a",
++        "b",
++      ],
++      "type": "object",
++    }
++  `);
++});
++
++test("clone-parent precedence", () => {
++  const base = z.registry<Record<string, unknown>>();
++  const r = z.registry({ parent: base });
++  const p = z.string();
++  const c = p.min(1);
++  base.add(p, { a: 1, b: 1, c: 1, d: 1 });
++  base.add(c, { a: 2, b: 2, e: undefined });
++  r.add(p, { a: 3, c: undefined });
++  expect(r.get(c)).toEqual({ a: 3, b: 2, d: 1 });
++});
++
++test("validation", () => {
++  const a = z.registry();
++  const b = z.registry({ parent: a });
++  expect(() => a.setParent(b)).toThrow(new Error("registry parent chain cannot contain a cycle"));
++  expect(() => a.setParent(a)).toThrow(Error);
++  for (const bad of [null, "x", 1, new Map(), {}, Object.assign(() => {}, { _idmap: new Map(), get() {}, has() {} })]) {
++    expect(() => b.setParent(bad as any)).toThrow(new TypeError("parent must be a $ZodRegistry"));
++    expect(() => z.registry({ parent: bad as any })).toThrow(TypeError);
++  }
++  expect(b.parent).toBe(a);
++  const foreign = { _idmap: new Map(), get: () => ({ title: "F" }), has: () => true, parent: b };
++  expect(() => a.setParent(foreign as any)).toThrow("cycle");
++  const c = z.registry();
++  expect(c.setParent(foreign as any)).toBe(c);
++  expect(c.get(z.string())).toEqual({ title: "F" });
++  expect(c.setParent(undefined).parent).toBeUndefined();
++});
++
++test("registry-mode toJSONSchema and global parent", () => {
++  const base = z.registry<{ id?: string; title?: string }>();
++  const r = z.registry({ parent: base });
++  const s = z.string();
++  const t = z.number();
++  base.add(s, { id: "S", title: "from base" });
++  r.add(t, { id: "T" });
++  const out = z.toJSONSchema(z.registry({ parent: r }).add(z.object({ s, t }), { id: "O" }));
++  expect(Object.keys(out.schemas)).toEqual(["O"]);
++  expect(out.schemas.O.properties!.s).toEqual({ type: "string", title: "from base" });
++
++  const g = z.registry<z.GlobalMeta>();
++  z.globalRegistry.setParent(g);
++  const x = z.boolean();
++  g.add(x, { description: "D" });
++  expect(x.description).toBe("D");
++  expect(x.meta()).toEqual({ description: "D" });
++  expect(z.toJSONSchema(x)).toMatchObject({ description: "D" });
++});
++
++test("types", () => {
++  const p = z.registry<{ title: string }, z.ZodString>();
++  const r = z.registry({ parent: p });
++  expectTypeOf(r).toEqualTypeOf<z.core.$ZodRegistry<{ title: string }, z.ZodString>>();
++  expectTypeOf(z.registry<{ x?: number }>({ parent: p })).toEqualTypeOf<z.core.$ZodRegistry<{ x?: number }>>();
++  expectTypeOf<z.RegistryParams>().toEqualTypeOf<z.core.RegistryParams>();
++});
+diff --git a/packages/zod/src/v4/core/api.ts b/packages/zod/src/v4/core/api.ts
+index 48c26d45..b6662e12 100644
+--- a/packages/zod/src/v4/core/api.ts
++++ b/packages/zod/src/v4/core/api.ts
+@@ -1730,7 +1730,7 @@ export function describe<T>(description: string): checks.$ZodCheck<T> {
+   const ch = new checks.$ZodCheck({ check: "describe" });
+   ch._zod.onattach = [
+     (inst) => {
+-      const existing = registries.globalRegistry.get(inst) ?? {};
++      const existing = registries.globalRegistry.getOwn(inst) ?? {};
+       registries.globalRegistry.add(inst, { ...existing, description });
+     },
+   ];
+@@ -1743,7 +1743,7 @@ export function meta<T>(metadata: registries.GlobalMeta): checks.$ZodCheck<T> {
+   const ch = new checks.$ZodCheck({ check: "meta" });
+   ch._zod.onattach = [
+     (inst) => {
+-      const existing = registries.globalRegistry.get(inst) ?? {};
++      const existing = registries.globalRegistry.getOwn(inst) ?? {};
+       registries.globalRegistry.add(inst, { ...existing, ...metadata });
+     },
+   ];
+diff --git a/packages/zod/src/v4/core/json-schema-processors.ts b/packages/zod/src/v4/core/json-schema-processors.ts
+index e69f9073..e7a73b61 100644
+--- a/packages/zod/src/v4/core/json-schema-processors.ts
++++ b/packages/zod/src/v4/core/json-schema-processors.ts
+@@ -786,7 +786,8 @@ export function toJSONSchema(
+   if ("_idmap" in input) {
+     // Registry case
+     const registry = input as $ZodRegistry<{ id?: string | undefined }>;
+-    const ctx = initializeContext({ ...params, processors: allProcessors });
++    const metadata = params?.metadata ?? (registry.parent ? (registry as any) : undefined);
++    const ctx = initializeContext({ ...params, metadata, processors: allProcessors });
+     const defs: any = {};
+ 
+     // First pass: process all schemas to build the seen map
+diff --git a/packages/zod/src/v4/core/registries.ts b/packages/zod/src/v4/core/registries.ts
+index cdd19e79..8d93a7a0 100644
+--- a/packages/zod/src/v4/core/registries.ts
++++ b/packages/zod/src/v4/core/registries.ts
+@@ -24,11 +24,54 @@ export type $replace<Meta, S extends $ZodType> = Meta extends $output
+           : Meta;
+ 
+ type MetadataType = object | undefined;
++
++export interface RegistryParams {
++  parent?: $ZodRegistry<any, any> | undefined;
++}
++
++function checkParent(reg: $ZodRegistry<any, any>, parent: any): void {
++  if (parent === undefined) return;
++  if (
++    !(parent instanceof $ZodRegistry) &&
++    !(
++      parent !== null &&
++      typeof parent === "object" &&
++      parent._idmap instanceof Map &&
++      typeof parent.get === "function" &&
++      typeof parent.has === "function"
++    )
++  ) {
++    throw new TypeError("parent must be a $ZodRegistry");
++  }
++  const seen = new Set<unknown>();
++  for (let p = parent; p != null && !seen.has(p); p = p.parent) {
++    if (p === reg) throw new Error("registry parent chain cannot contain a cycle");
++    seen.add(p);
++  }
++}
++
+ export class $ZodRegistry<Meta extends MetadataType = MetadataType, Schema extends $ZodType = $ZodType> {
+   _meta!: Meta;
+   _schema!: Schema;
+   _map: WeakMap<Schema, $replace<Meta, Schema>> = new WeakMap();
+   _idmap: Map<string, Schema> = new Map();
++  _parent: $ZodRegistry<any, any> | undefined;
++
++  constructor(params?: RegistryParams) {
++    const parent = params?.parent;
++    checkParent(this, parent);
++    this._parent = parent;
++  }
++
++  get parent(): $ZodRegistry<any, any> | undefined {
++    return this._parent;
++  }
++
++  setParent(parent: $ZodRegistry<any, any> | undefined): this {
++    checkParent(this, parent);
++    this._parent = parent;
++    return this;
++  }
+ 
+   add<S extends Schema>(
+     schema: S,
+@@ -58,12 +101,20 @@ export class $ZodRegistry<Meta extends MetadataType = MetadataType, Schema exten
+   }
+ 
+   get<S extends Schema>(schema: S): $replace<Meta, S> | undefined {
+-    // return this._map.get(schema) as any;
++    const own = this.getOwn(schema);
++    const parent = this._parent;
++    if (!parent) return own;
++    const f: any = { ...parent.get(schema), ...own };
++    if (!own || !("id" in own)) delete f.id; // ids are never inherited from the parent registry
++    for (const k in f) if (f[k] === undefined) delete f[k];
++    return Object.keys(f).length ? f : undefined;
++  }
+ 
+-    // inherit metadata
++  getOwn<S extends Schema>(schema: S): $replace<Meta, S> | undefined {
++    // inherit metadata from the clone parent
+     const p = schema._zod.parent as Schema;
+     if (p) {
+-      const pm: any = { ...(this.get(p) ?? {}) };
++      const pm: any = { ...(this.getOwn(p) ?? {}) };
+       delete pm.id; // do not inherit id
+       const f = { ...pm, ...this._map.get(schema) } as any;
+       return Object.keys(f).length ? f : undefined;
+@@ -72,7 +123,7 @@ export class $ZodRegistry<Meta extends MetadataType = MetadataType, Schema exten
+   }
+ 
+   has(schema: Schema): boolean {
+-    return this._map.has(schema);
++    return this._map.has(schema) || !!this._parent?.has(schema);
+   }
+ }
+ 
+@@ -87,8 +138,14 @@ export interface JSONSchemaMeta {
+ export interface GlobalMeta extends JSONSchemaMeta {}
+ 
+ // registries
+-export function registry<T extends MetadataType = MetadataType, S extends $ZodType = $ZodType>(): $ZodRegistry<T, S> {
+-  return new $ZodRegistry<T, S>();
++export function registry<P extends $ZodRegistry<any, any>>(params: {
++  parent: P;
++}): $ZodRegistry<P["_meta"], P["_schema"]>;
++export function registry<T extends MetadataType = MetadataType, S extends $ZodType = $ZodType>(
++  params?: RegistryParams
++): $ZodRegistry<T, S>;
++export function registry(params?: RegistryParams): $ZodRegistry<any, any> {
++  return new $ZodRegistry(params);
+ }
+ 
+ interface GlobalThisWithRegistry {
+diff --git a/packages/zod/src/v4/mini/external.ts b/packages/zod/src/v4/mini/external.ts
+index 8f41ffdd..72a60106 100644
+--- a/packages/zod/src/v4/mini/external.ts
++++ b/packages/zod/src/v4/mini/external.ts
+@@ -11,6 +11,7 @@ export type { CompileOptions } from "../core/index.js";
+ export {
+   globalRegistry,
+   registry,
++  type RegistryParams,
+   config,
+   memoizer,
+   $output,

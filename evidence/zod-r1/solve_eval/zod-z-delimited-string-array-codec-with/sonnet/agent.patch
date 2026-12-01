@@ -1,0 +1,249 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df6..683e3fbc 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -2826,6 +2826,41 @@ export const stringbool: (_params?: string | core.$ZodStringBoolParams) => ZodCo
+     ...args
+   ) as any;
+ 
++// delimited
++export interface ZodDelimited<T extends core.SomeType = core.$ZodType> extends ZodCodec<ZodString, ZodArray<T>> {
++  element: T;
++  min(minLength: number, params?: string | core.$ZodCheckMinLengthParams): this;
++  nonempty(params?: string | core.$ZodCheckMinLengthParams): this;
++  max(maxLength: number, params?: string | core.$ZodCheckMaxLengthParams): this;
++  length(len: number, params?: string | core.$ZodCheckLengthEqualsParams): this;
++}
++export const ZodDelimited: core.$constructor<ZodDelimited> = /*@__PURE__*/ core.$constructor(
++  "ZodDelimited",
++  (inst, def) => {
++    ZodCodec.init(inst, def);
++    inst.element = (def.out as any)._zod.def.element;
++    inst._zod.processJSONSchema = (ctx, json, params) => {
++      processors.pipeProcessor(inst as any, ctx, json, params);
++      if (ctx.io === "input") return;
++      const { minimum, maximum } = inst._zod.bag;
++      if (typeof minimum === "number") (json as any).minItems = minimum;
++      if (typeof maximum === "number") (json as any).maxItems = maximum;
++    };
++    inst.min = (n, params) => inst.check(core._minLength(n, params as any));
++    inst.nonempty = (params) => inst.check(core._minLength(1, params as any));
++    inst.max = (n, params) => inst.check(core._maxLength(n, params as any));
++    inst.length = (n, params) => inst.check(core._length(n, params as any));
++  }
++);
++
++export function delimited<T extends core.SomeType>(
++  element: T,
++  params?: string | core.$ZodDelimitedParams
++): ZodDelimited<T> {
++  const codec = core._delimited({ Codec: ZodCodec, Array: ZodArray, String: ZodString }, element, params);
++  return new ZodDelimited(codec._zod.def as any) as any;
++}
++
+ // json
+ type _ZodJSONSchema = ZodUnion<
+   [ZodString, ZodNumber, ZodBoolean, ZodNull, ZodArray<ZodJSONSchema>, ZodRecord<ZodString, ZodJSONSchema>]
+diff --git a/packages/zod/src/v4/classic/tests/delimited.test.ts b/packages/zod/src/v4/classic/tests/delimited.test.ts
+new file mode 100644
+index 00000000..ceacbed9
+--- /dev/null
++++ b/packages/zod/src/v4/classic/tests/delimited.test.ts
+@@ -0,0 +1,99 @@
++import { expect, expectTypeOf, test } from "vitest";
++import * as z from "zod/v4";
++import * as zm from "zod/v4-mini";
++
++test("decode", () => {
++  const s = z.delimited(z.string());
++  expect(s).toBeInstanceOf(z.ZodDelimited);
++  expectTypeOf<z.input<typeof s>>().toEqualTypeOf<string>();
++  expect(s.parse("a, b ,c")).toEqual(["a", "b", "c"]);
++  expect(s.parse("   ")).toEqual([]);
++  expect(z.delimited(z.string(), { trim: false }).parse("a, b ,c")).toEqual(["a", " b ", "c"]);
++  expect(z.delimited(z.string(), { trim: false }).parse(" ")).toEqual([" "]);
++  expect(z.delimited(z.coerce.number(), { separator: ";" }).parse("1;2")).toEqual([1, 2]);
++  expect(z.delimited(z.string(), { allowEmpty: true }).parse("a,,b")).toEqual(["a", "", "b"]);
++  expect(s.element).toBeInstanceOf(z.ZodString);
++  expect(() => z.delimited(z.string(), { separator: "" })).toThrow(
++    "z.delimited() separator must be a non-empty string"
++  );
++});
++
++test("errors", () => {
++  const s = z.delimited(z.string());
++  expect(s.safeParse(1).error!.issues).toMatchObject([{ code: "invalid_type", expected: "string", path: [] }]);
++  expect(s.safeParse("a,,b,").error!.issues).toMatchObject([
++    {
++      code: "too_small",
++      origin: "string",
++      minimum: 1,
++      inclusive: true,
++      path: [1],
++      message: "Too small: expected string to have >=1 characters",
++    },
++    { path: [3] },
++  ]);
++  const n = z.object({ tags: z.delimited(z.string().min(2)) });
++  expect(n.safeParse({ tags: "ab,c,d" }).error!.issues.map((i) => i.path)).toEqual([
++    ["tags", 1],
++    ["tags", 2],
++  ]);
++  expect(z.delimited(z.string(), "msg").safeParse("a,,b").error!.issues[0]!.message).toBe("msg");
++  expect(z.delimited(z.string(), { error: "msg" }).safeParse(1).error!.issues[0]!.message).toBe("msg");
++});
++
++test("encode", () => {
++  const s = z.delimited(z.string(), { separator: "; " });
++  expect(s.encode(["a", "b"])).toBe("a; b");
++  expect(s.encode([])).toBe("");
++  expect(s.safeEncode("x" as any).error!.issues[0]).toMatchObject({ code: "invalid_type", expected: "array" });
++  const c = z.delimited(z.stringbool());
++  expect(c.parse("true,no")).toEqual([true, false]);
++  expect(c.encode([true, false])).toBe("true,false");
++  expect(z.delimited(z.string().min(2)).safeEncode(["ab", "c"]).error!.issues[0]!.path).toEqual([1]);
++});
++
++test("length checks", () => {
++  const s = z.delimited(z.string()).max(2);
++  expect(s).toBeInstanceOf(z.ZodDelimited);
++  expect(s.safeParse("a,b,c").error!.issues[0]).toMatchObject({
++    code: "too_big",
++    origin: "array",
++    maximum: 2,
++    path: [],
++  });
++  expect(s.safeEncode(["a", "b", "c"]).error!.issues[0]).toMatchObject({ code: "too_big", origin: "array" });
++  expect(z.delimited(z.string()).nonempty().safeParse("").success).toBe(false);
++  expect(z.delimited(z.string()).min(1).max(3).length(2).parse("a,b")).toEqual(["a", "b"]);
++});
++
++test("async", async () => {
++  const s = z.delimited(z.string().refine(async () => true));
++  expect(() => s.parse("a")).toThrow(z.core.$ZodAsyncError);
++  expect(await s.parseAsync("a,b")).toEqual(["a", "b"]);
++  expect(await s.encodeAsync(["a", "b"])).toBe("a,b");
++});
++
++test("json schema", () => {
++  const s = z.delimited(z.number()).max(3).min(1);
++  expect(z.toJSONSchema(s, { io: "input" })).toEqual({
++    $schema: "https://json-schema.org/draft/2020-12/schema",
++    type: "string",
++  });
++  expect(s.toJSONSchema({ io: "input" })).toMatchObject({ type: "string" });
++  expect(z.toJSONSchema(s)).toEqual({
++    $schema: "https://json-schema.org/draft/2020-12/schema",
++    type: "array",
++    items: { type: "number" },
++    minItems: 1,
++    maxItems: 3,
++  });
++});
++
++test("mini", () => {
++  const s = zm.delimited(zm.string()).check(zm.maxLength(2));
++  expect(zm.delimited(zm.string())).toBeInstanceOf(zm.ZodMiniDelimited);
++  expect(s.parse("a,b")).toEqual(["a", "b"]);
++  expect(s.safeParse("a,b,c").error!.issues[0]).toMatchObject({ code: "too_big", origin: "array", maximum: 2 });
++  expect(zm.safeEncode(s, ["a", "b", "c"]).success).toBe(false);
++  expect(zm.encode(s, ["a", "b"])).toBe("a,b");
++});
+diff --git a/packages/zod/src/v4/core/api.ts b/packages/zod/src/v4/core/api.ts
+index 48c26d45..055cfc58 100644
+--- a/packages/zod/src/v4/core/api.ts
++++ b/packages/zod/src/v4/core/api.ts
+@@ -1835,6 +1835,63 @@ export function _stringbool(
+   return codec;
+ }
+ 
++// delimited
++export interface $ZodDelimitedParams extends TypeParams {
++  separator?: string | undefined;
++  trim?: boolean | undefined;
++  allowEmpty?: boolean | undefined;
++}
++
++// @__NO_SIDE_EFFECTS__
++export function _delimited(
++  Classes: {
++    Codec: typeof schemas.$ZodCodec;
++    Array: typeof schemas.$ZodArray;
++    String: typeof schemas.$ZodString;
++  },
++  element: schemas.SomeType,
++  _params?: string | $ZodDelimitedParams
++): schemas.$ZodCodec<schemas.$ZodString, schemas.$ZodArray> {
++  const params = util.normalizeParams(_params);
++  const separator = params.separator ?? ",";
++  if (separator === "") throw new Error("z.delimited() separator must be a non-empty string");
++  const trim = params.trim ?? true;
++  const allowEmpty = params.allowEmpty ?? false;
++
++  const codec = new Classes.Codec({
++    type: "pipe",
++    in: new Classes.String({ type: "string", error: params.error }) as any,
++    out: new Classes.Array({ type: "array", element: element as any }) as any,
++    transform: ((input: string, payload: schemas.ParsePayload<string>) => {
++      const str = trim ? input.trim() : input;
++      if (str === "") return [];
++      const parts = str.split(separator);
++      if (trim) for (let i = 0; i < parts.length; i++) parts[i] = parts[i]!.trim();
++      if (!allowEmpty) {
++        for (let i = 0; i < parts.length; i++) {
++          if (parts[i] === "") {
++            payload.issues.push({
++              code: "too_small",
++              origin: "string",
++              minimum: 1,
++              inclusive: true,
++              input: parts[i],
++              path: [i],
++              inst: codec,
++            });
++          }
++        }
++        if (payload.issues.length) return {} as never;
++      }
++      return parts;
++    }) as any,
++    reverseTransform: ((input: unknown[]) => input.join(separator)) as any,
++    error: params.error,
++  }) as any;
++
++  return codec;
++}
++
+ // @__NO_SIDE_EFFECTS__
+ export function _stringFormat<Format extends string>(
+   Class: typeof schemas.$ZodCustomStringFormat,
+diff --git a/packages/zod/src/v4/mini/schemas.ts b/packages/zod/src/v4/mini/schemas.ts
+index d4ca9c81..bb5be53d 100644
+--- a/packages/zod/src/v4/mini/schemas.ts
++++ b/packages/zod/src/v4/mini/schemas.ts
+@@ -1931,6 +1931,25 @@ export const stringbool: (_params?: string | core.$ZodStringBoolParams) => ZodMi
+       ...args
+     ) as any;
+ 
++// delimited
++export interface ZodMiniDelimited<T extends SomeType = core.$ZodType>
++  extends ZodMiniCodec<ZodMiniString<string>, ZodMiniArray<T>> {}
++export const ZodMiniDelimited: core.$constructor<ZodMiniDelimited> = /*@__PURE__*/ core.$constructor(
++  "ZodMiniDelimited",
++  (inst, def) => {
++    ZodMiniCodec.init(inst, def);
++  }
++);
++
++// @__NO_SIDE_EFFECTS__
++export function delimited<T extends SomeType>(
++  element: T,
++  params?: string | core.$ZodDelimitedParams
++): ZodMiniDelimited<T> {
++  const codec = core._delimited({ Codec: ZodMiniCodec, Array: ZodMiniArray, String: ZodMiniString }, element, params);
++  return new ZodMiniDelimited(codec._zod.def as any) as any;
++}
++
+ // json
+ 
+ // json

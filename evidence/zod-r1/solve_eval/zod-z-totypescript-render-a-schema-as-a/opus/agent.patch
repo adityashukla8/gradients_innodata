@@ -1,0 +1,642 @@
+diff --git a/packages/zod/src/v4/classic/external.ts b/packages/zod/src/v4/classic/external.ts
+index 95ee454a..4a849ac7 100644
+--- a/packages/zod/src/v4/classic/external.ts
++++ b/packages/zod/src/v4/classic/external.ts
+@@ -33,6 +33,7 @@ export {
+   getDiscriminatedOption,
+ } from "../core/index.js";
+ export { toJSONSchema } from "../core/json-schema-processors.js";
++export { toTypeScript, type ToTypeScriptParams } from "../core/to-typescript.js";
+ export { fromJSONSchema } from "./from-json-schema.js";
+ export { deepPartial } from "./deep-partial.js";
+ // Types and values both, from one module — re-exporting the types from core would collide.
+diff --git a/packages/zod/src/v4/classic/tests/to-typescript.test.ts b/packages/zod/src/v4/classic/tests/to-typescript.test.ts
+new file mode 100644
+index 00000000..2547a4bd
+--- /dev/null
++++ b/packages/zod/src/v4/classic/tests/to-typescript.test.ts
+@@ -0,0 +1,182 @@
++import { expect, test } from "vitest";
++import * as z from "zod/v4";
++import * as core from "zod/v4/core";
++import * as zm from "zod/v4/mini";
++
++const ts = z.toTypeScript;
++
++test("exports", () => {
++  expect(zm.toTypeScript(zm.string())).toBe("string");
++  expect(core.toTypeScript(z.string())).toBe("string");
++});
++
++test("params validation", () => {
++  for (const indent of [-1, 1.5, Number.NaN]) {
++    expect(() => ts(z.string(), { indent })).toThrow("Invalid indent: expected a non-negative integer");
++  }
++  expect(() => ts(z.string(), { io: "x" as any })).toThrow('Invalid io: expected "input" or "output"');
++  expect(() => ts(z.string(), { aliases: "x" as any })).toThrow('Invalid aliases: expected "recursive" or "named"');
++  expect(() => ts(z.string(), { unrepresentable: "x" as any })).toThrow(
++    'Invalid unrepresentable: expected "any" or "throw"'
++  );
++});
++
++test("leaves", () => {
++  expect(ts(z.email())).toBe("string");
++  expect(ts(z.int())).toBe("number");
++  expect(ts(z.nan())).toBe("number");
++  for (const k of ["boolean", "bigint", "symbol", "undefined", "null", "void", "never", "any", "unknown"] as const) {
++    expect(ts((z as any)[k]())).toBe(k);
++  }
++  expect(ts(z.date())).toBe("Date");
++  expect(ts(z.file())).toBe("File");
++  expect(ts(z.templateLiteral(["id-", z.number(), "`${x}"]))).toBe("`id-${number}\\`\\${x}`");
++  expect(ts(z.literal(['q"\n', 1n, 2, true, null, undefined]))).toBe('"q\\"\\n" | 1n | 2 | true | null | undefined');
++  expect(ts(z.enum(["a", "b"]))).toBe('"a" | "b"');
++  expect(ts(z.enum([]))).toBe("never");
++});
++
++test("unions and intersections", () => {
++  expect(ts(z.union([z.string(), z.union([z.number(), z.string()]), z.never()]))).toBe("string | number");
++  expect(ts(z.union([z.never()]))).toBe("never");
++  expect(ts(z.intersection(z.union([z.string(), z.number()]), z.string()))).toBe("(string | number) & string");
++  expect(ts(z.array(z.intersection(z.object({}), z.object({}))))).toBe("({} & {})[]");
++});
++
++test("objects", () => {
++  const s = z.object({
++    a: z.string().default("x"),
++    b: z.number().optional(),
++    "c-d": z.string().transform(Number),
++    e: z.string().catch("x"),
++    f: z.string().optional().exactOptional(),
++    g: z.object({ h: z.string() }),
++  });
++  expect(ts(s)).toBe(
++    '{\n  a: string;\n  b?: number | undefined;\n  "c-d": unknown;\n  e: string;\n  f?: string | undefined;\n  g: {\n    h: string;\n  };\n}'
++  );
++  expect(ts(s, { io: "input", indent: 0 })).toBe(
++    '{\na?: string | undefined;\nb?: number | undefined;\n"c-d": string;\ne: string;\nf?: string | undefined;\ng: {\nh: string;\n};\n}'
++  );
++  expect(ts(z.looseObject({}))).toBe("{\n  [key: string]: unknown;\n}");
++  expect(ts(z.strictObject({}))).toBe("{}");
++  expect(ts(z.object({ a: z.string() }).catchall(z.number()).readonly())).toBe(
++    "{\n  readonly a: string;\n  readonly [key: string]: number;\n}"
++  );
++});
++
++test("wrappers and io", () => {
++  expect(ts(z.string().nullish())).toBe("string | null | undefined");
++  expect(ts(z.string().optional().nonoptional())).toBe("string");
++  expect(ts(z.string().exactOptional())).toBe("string");
++  expect(ts(z.string().optional().default("x"))).toBe("string");
++  expect(ts(z.string().prefault("x"), { io: "input" })).toBe("string | undefined");
++  expect(ts(z.preprocess((v) => v, z.number()))).toBe("number");
++  expect(ts(z.preprocess((v) => v, z.number()), { io: "input" })).toBe("unknown");
++  expect(ts(z.codec(z.string(), z.number(), { decode: Number, encode: String }), { io: "input" })).toBe("string");
++  expect(ts(z.promise(z.string()))).toBe("Promise<string>");
++  expect(ts(z.promise(z.string()), { io: "input" })).toBe("string | Promise<string>");
++  expect(ts(z.success(z.string()))).toBe("boolean");
++  expect(ts(z.success(z.string()), { io: "input" })).toBe("string");
++  expect(ts(z.lazy(() => z.string()).meta({ id: "Lz" }))).toBe("string");
++});
++
++test("collections", () => {
++  expect(ts(z.array(z.union([z.string(), z.number()])))).toBe("(string | number)[]");
++  expect(ts(z.array(z.array(z.string()).readonly()))).toBe("(readonly string[])[]");
++  expect(ts(z.tuple([z.string(), z.number().optional()]))).toBe("[string, (number | undefined)?]");
++  expect(ts(z.tuple([z.string()], z.union([z.string(), z.number()])).readonly())).toBe(
++    "readonly [string, ...(string | number)[]]"
++  );
++  expect(ts(z.tuple([]))).toBe("[]");
++  expect(ts(z.tuple([z.string().default("x")]), { io: "input" })).toBe("[(string | undefined)?]");
++  expect(ts(z.record(z.string(), z.number()).readonly())).toBe("Readonly<Record<string, number>>");
++  expect(ts(z.partialRecord(z.enum(["a"]), z.number()))).toBe('Partial<Record<"a", number>>');
++  expect(ts(z.map(z.string(), z.number()).readonly().optional())).toBe("ReadonlyMap<string, number> | undefined");
++  expect(ts(z.set(z.string()).readonly())).toBe("ReadonlySet<string>");
++  expect(ts(z.string().readonly())).toBe("string");
++});
++
++test("unrepresentable", () => {
++  expect(ts(z.custom())).toBe("unknown");
++  expect(ts(z.instanceof(Date))).toBe("unknown");
++  expect(ts(z.transform((v) => v), { io: "input", unrepresentable: "throw" })).toBe("unknown");
++  const t = { unrepresentable: "throw" } as const;
++  expect(() => ts(z.custom(), t)).toThrow(new Error("Custom types cannot be represented in TypeScript"));
++  expect(() => ts(z.function(), t)).toThrow(new Error("Function types cannot be represented in TypeScript"));
++  expect(() => ts(z.object({ n: z.string().transform(Number) }), t)).toThrow(
++    new Error("Transforms cannot be represented in TypeScript (at n)")
++  );
++  expect(() => ts(z.object({ a: z.array(z.object({ "b-c": z.custom() })) }), t)).toThrow(
++    new Error("Custom types cannot be represented in TypeScript (at a[*][\"b-c\"])")
++  );
++  expect(() => ts(z.array(z.map(z.custom(), z.string())), t)).toThrow(
++    new Error("Custom types cannot be represented in TypeScript (at [*]<key>)")
++  );
++  expect(() => ts(z.object({ a: z.object({ b: z.tuple([z.string(), z.custom()]) }) }), t)).toThrow(
++    new Error("Custom types cannot be represented in TypeScript (at a.b[1])")
++  );
++});
++
++test("recursive aliases", () => {
++  const Tree = z.object({
++    value: z.number(),
++    get children(): z.ZodArray<typeof Tree> {
++      return z.array(Tree);
++    },
++  });
++  const out = ts(Tree);
++  expect(out).toBe("type T0 = {\n  value: number;\n  children: T0[];\n};\nT0");
++  expect(ts(Tree)).toBe(out);
++
++  const Node = z.object({
++    get next(): z.ZodOptional<typeof Node> {
++      return Node.optional();
++    },
++  });
++  z.globalRegistry.add(Node, { id: "Node" });
++  expect(ts(Node)).toBe("type Node = {\n  next?: Node | undefined;\n};\nNode");
++  z.globalRegistry.remove(Node);
++});
++
++test("named aliases", () => {
++  const reg = z.registry<{ id?: string; description?: string; deprecated?: boolean }>();
++  const Address = z.object({ city: z.string() });
++  reg.add(Address, { id: "Address", description: "an address" });
++  expect(ts(z.object({ home: Address, work: Address.readonly() }), { aliases: "named", metadata: reg })).toBe(
++    "type Address = {\n  city: string;\n};\n{\n  home: Address;\n  work: {\n    readonly city: string;\n  };\n}"
++  );
++  expect(ts(z.object({ home: Address }), { aliases: "named", metadata: reg, comments: true })).toBe(
++    "/** an address */\ntype Address = {\n  city: string;\n};\n{\n  home: Address;\n}"
++  );
++  const Tags = z.array(z.string()).meta({ id: "Tags" });
++  expect(ts(Tags, { aliases: "named" })).toBe("type Tags = string[];\nTags");
++  expect(ts(Tags.min(1), { aliases: "named" })).toBe("string[]");
++  expect(ts(Tags)).toBe("string[]");
++
++  const T0 = z.string().meta({ id: "T0" });
++  const L: z.ZodType = z.lazy(() => z.object({ a: T0, l: L.optional() }));
++  expect(ts(L, { aliases: "named" })).toBe("type T0 = string;\ntype T1 = {\n  a: T0;\n  l?: T1 | undefined;\n};\nT1");
++
++  const dupReg = z.registry<{ id: string }>();
++  const a = z.string();
++  const b = z.number();
++  dupReg.add(a, { id: "X" });
++  dupReg._map.set(b, { id: "X" });
++  expect(() => ts(z.tuple([a, b]), { aliases: "named", metadata: dupReg })).toThrow(
++    'Duplicate schema id "X" detected during TypeScript generation'
++  );
++  const bad = z.string().meta({ id: "a-b" });
++  expect(() => ts(bad, { aliases: "named" })).toThrow('Schema id "a-b" is not a valid TypeScript identifier');
++});
++
++test("comments", () => {
++  const s = z.object({
++    a: z.string().describe("x").min(1),
++    b: z.string().describe("x").optional(),
++    c: z.string().meta({ description: "one\n\nend */", deprecated: true }),
++  });
++  expect(ts(s, { comments: true })).toBe(
++    "{\n  /** x */\n  a: string;\n  b?: string | undefined;\n  /**\n   * one\n   *\n   * end *\\/\n   * @deprecated\n   */\n  c: string;\n}"
++  );
++});
+diff --git a/packages/zod/src/v4/core/index.ts b/packages/zod/src/v4/core/index.ts
+index f5bc49ef..d810f078 100644
+--- a/packages/zod/src/v4/core/index.ts
++++ b/packages/zod/src/v4/core/index.ts
+@@ -15,5 +15,6 @@ export * from "./compile.js";
+ export * from "./api.js";
+ export * from "./to-json-schema.js";
+ export { toJSONSchema } from "./json-schema-processors.js";
++export { toTypeScript, type ToTypeScriptParams } from "./to-typescript.js";
+ export { JSONSchemaGenerator } from "./json-schema-generator.js";
+ export * as JSONSchema from "./json-schema.js";
+diff --git a/packages/zod/src/v4/core/to-typescript.ts b/packages/zod/src/v4/core/to-typescript.ts
+new file mode 100644
+index 00000000..854334a6
+--- /dev/null
++++ b/packages/zod/src/v4/core/to-typescript.ts
+@@ -0,0 +1,413 @@
++import { type $ZodRegistry, globalRegistry } from "./registries.js";
++import type * as schemas from "./schemas.js";
++import { getEnumValues } from "./util.js";
++
++export interface ToTypeScriptParams {
++  /** Which side of the schema to render. @default "output" */
++  io?: "input" | "output";
++  /** Spaces per nesting level. @default 2 */
++  indent?: number;
++  /** `"named"` also hoists every schema with an `id` to a `type` alias. @default "recursive" */
++  aliases?: "recursive" | "named";
++  /** Registry for `id`, `description` and `deprecated`. @default globalRegistry */
++  metadata?: $ZodRegistry<Record<string, any>>;
++  /** Emit JSDoc comments from `description` and `deprecated`. @default false */
++  comments?: boolean;
++  /** How to handle schemas with no TypeScript form. @default "any" */
++  unrepresentable?: "any" | "throw";
++}
++
++type Schema = schemas.$ZodType;
++
++// p: 0 atom, 1 intersection, 2 readonly array or tuple
++interface Member {
++  t: string;
++  p: 0 | 1 | 2;
++}
++
++// an empty member list is `never`
++interface Rendered {
++  m: Member[];
++  alias?: boolean;
++}
++
++type Seg = string | number | "*" | { key: true };
++
++interface Alias {
++  name: string;
++  schema: Schema;
++  body?: string;
++}
++
++interface State {
++  active: Set<Schema>;
++  alias: Map<Schema, Alias>;
++  cache: Map<Schema, Rendered>;
++}
++
++const IDENT = /^[A-Za-z_$][\w$]*$/;
++const RESERVED = new Set(
++  "any bigint boolean never null number object string symbol undefined unknown void this typeof keyof infer readonly unique type".split(
++    " "
++  )
++);
++
++const atom = (t: string, p: 0 | 1 | 2 = 0): Rendered => ({ m: [{ t, p }] });
++
++function union(...parts: Member[][]): Member[] {
++  const out: Member[] = [];
++  const seen = new Set<string>();
++  for (const part of parts) {
++    for (const m of part) {
++      if (m.t === "never" || seen.has(m.t)) continue;
++      seen.add(m.t);
++      out.push(m);
++    }
++  }
++  return out;
++}
++
++const text = (m: Member[]): string => (m.length ? m.map((x) => x.t).join(" | ") : "never");
++
++// wraps a type for a postfix position like `T[]` or `T?`
++function postfix(m: Member[]): string {
++  const t = text(m);
++  return m.length > 1 || (m.length === 1 && m[0]!.p !== 0) ? `(${t})` : t;
++}
++
++const withoutUndefined = (m: Member[]): Member[] => m.filter((x) => x.t !== "undefined");
++
++const UNDEFINED: Member[] = [{ t: "undefined", p: 0 }];
++
++function literalText(v: unknown): string {
++  if (typeof v === "string") return JSON.stringify(v);
++  if (typeof v === "bigint") return `${v}n`;
++  return String(v);
++}
++
++function pathText(path: Seg[]): string {
++  let out = "";
++  for (const seg of path) {
++    if (seg === "*") out += "[*]";
++    else if (typeof seg === "number") out += `[${seg}]`;
++    else if (typeof seg === "object") out += "<key>";
++    else if (IDENT.test(seg)) out += out ? `.${seg}` : seg;
++    else out += `[${JSON.stringify(seg)}]`;
++  }
++  return out;
++}
++
++function jsdoc(meta: Record<string, any> | undefined): string[] {
++  if (!meta) return [];
++  const lines: string[] = [];
++  if (typeof meta.description === "string" && meta.description) lines.push(...meta.description.split(/\r?\n/));
++  if (meta.deprecated === true) lines.push("@deprecated");
++  if (!lines.length) return [];
++  const escaped = lines.map((l) => l.replace(/\*\//g, "*\\/"));
++  if (escaped.length === 1) return [`/** ${escaped[0]} */`];
++  return ["/**", ...escaped.map((l) => (l ? ` * ${l}` : " *")), " */"];
++}
++
++// transform and catch report a runtime `optin` so the parser can observe an absent key, but their declared input stays required
++function inputOptin(schema: Schema): "optional" | "defaulted" | undefined {
++  const def = schema._zod.def;
++  if (def.type === "pipe" && (def as schemas.$ZodPipeDef).in._zod.traits.has("$ZodTransform")) {
++    return inputOptin((def as schemas.$ZodPipeDef).out);
++  }
++  if (def.type === "catch") return inputOptin((def as schemas.$ZodCatchDef).innerType);
++  return schema._zod.optin;
++}
++
++export function toTypeScript(schema: Schema, params?: ToTypeScriptParams): string {
++  const io = params?.io ?? "output";
++  const indent = params?.indent ?? 2;
++  const aliasMode = params?.aliases ?? "recursive";
++  const registry = params?.metadata ?? globalRegistry;
++  const comments = params?.comments ?? false;
++  const unrepresentable = params?.unrepresentable ?? "any";
++
++  if (typeof indent !== "number" || !Number.isInteger(indent) || indent < 0) {
++    throw new Error("Invalid indent: expected a non-negative integer");
++  }
++  if (io !== "input" && io !== "output") throw new Error('Invalid io: expected "input" or "output"');
++  if (aliasMode !== "recursive" && aliasMode !== "named") {
++    throw new Error('Invalid aliases: expected "recursive" or "named"');
++  }
++  if (unrepresentable !== "any" && unrepresentable !== "throw") {
++    throw new Error('Invalid unrepresentable: expected "any" or "throw"');
++  }
++
++  const pad = " ".repeat(indent);
++  const isInput = io === "input";
++  const named = aliasMode === "named";
++  const taken = new Set<string>();
++  const aliases: Alias[] = [];
++  const states: [State, State] = [
++    { active: new Set(), alias: new Map(), cache: new Map() },
++    { active: new Set(), alias: new Map(), cache: new Map() },
++  ];
++  let autoIndex = 0;
++
++  const ownId = (s: Schema): unknown => (registry._map.get(s) as any)?.id;
++  const keyOptional = (s: Schema): boolean => (isInput ? inputOptin(s) !== undefined : s._zod.optout === "optional");
++
++  // children rendered for the current io, used to reserve named ids up front
++  function children(s: Schema): Schema[] {
++    const def = s._zod.def as any;
++    switch (def.type) {
++      case "array":
++        return [def.element];
++      case "object": {
++        const out = Object.values(def.shape as Record<string, Schema>);
++        if (def.catchall && def.catchall._zod.def.type !== "never") out.push(def.catchall);
++        return out;
++      }
++      case "union":
++        return def.options;
++      case "intersection":
++        return [def.left, def.right];
++      case "tuple":
++        return def.rest ? [...def.items, def.rest] : def.items;
++      case "record":
++      case "map":
++        return [def.keyType, def.valueType];
++      case "set":
++        return [def.valueType];
++      case "template_literal":
++        return def.parts.filter((p: unknown) => p && typeof p === "object" && "_zod" in (p as object));
++      case "pipe":
++        return [isInput ? def.in : def.out];
++      case "lazy":
++        return [(s as schemas.$ZodLazy)._zod.innerType];
++      case "optional":
++      case "nullable":
++      case "nonoptional":
++      case "catch":
++      case "default":
++      case "prefault":
++      case "readonly":
++      case "promise":
++      case "success":
++        return [def.innerType];
++      default:
++        return [];
++    }
++  }
++
++  if (named) {
++    const byId = new Map<string, Schema>();
++    const visited = new Set<Schema>();
++    const stack: Schema[] = [schema];
++    while (stack.length) {
++      const s = stack.pop()!;
++      if (visited.has(s)) continue;
++      visited.add(s);
++      const id = ownId(s);
++      if (id !== undefined) {
++        if (typeof id !== "string" || !IDENT.test(id) || RESERVED.has(id)) {
++          throw new Error(`Schema id ${JSON.stringify(id)} is not a valid TypeScript identifier`);
++        }
++        const prev = byId.get(id);
++        if (prev && prev !== s) throw new Error(`Duplicate schema id "${id}" detected during TypeScript generation`);
++        byId.set(id, s);
++        taken.add(id);
++      }
++      const kids = children(s);
++      for (let i = kids.length - 1; i >= 0; i--) stack.push(kids[i]!);
++    }
++  }
++
++  function createAlias(s: Schema, st: State, name: string): Alias {
++    taken.add(name);
++    const alias: Alias = { name, schema: s };
++    aliases.push(alias);
++    st.alias.set(s, alias);
++    return alias;
++  }
++
++  function autoName(s: Schema): string {
++    const id = registry.get(s)?.id;
++    if (typeof id === "string" && IDENT.test(id) && !RESERVED.has(id) && !taken.has(id)) return id;
++    while (taken.has(`T${autoIndex}`)) autoIndex++;
++    return `T${autoIndex++}`;
++  }
++
++  function fail(message: string, path: Seg[]): Rendered {
++    if (unrepresentable === "throw") {
++      const at = pathText(path);
++      throw new Error(at ? `${message} (at ${at})` : message);
++    }
++    return atom("unknown");
++  }
++
++  function render(s: Schema, ro: boolean, path: Seg[]): Rendered {
++    const st = states[ro ? 1 : 0];
++    const existing = st.alias.get(s);
++    if (existing) return { m: [{ t: existing.name, p: 0 }], alias: true };
++    const cached = st.cache.get(s);
++    if (cached) return cached;
++    if (st.active.has(s)) {
++      const alias = createAlias(s, st, autoName(s));
++      return { m: [{ t: alias.name, p: 0 }], alias: true };
++    }
++    if (named && !ro) {
++      const id = ownId(s);
++      if (typeof id === "string") createAlias(s, st, id);
++    }
++    st.active.add(s);
++    const result = renderInner(s, ro, path);
++    st.active.delete(s);
++    const alias = st.alias.get(s);
++    if (alias) {
++      alias.body = text(result.m);
++      return { m: [{ t: alias.name, p: 0 }], alias: true };
++    }
++    st.cache.set(s, result);
++    return result;
++  }
++
++  const sub = (s: Schema, path: Seg[], seg?: Seg): Member[] =>
++    render(s, false, seg === undefined ? path : [...path, seg]).m;
++
++  function indentRest(t: string): string {
++    return t.replace(/\n/g, `\n${pad}`);
++  }
++
++  function renderInner(s: Schema, ro: boolean, path: Seg[]): Rendered {
++    const def = s._zod.def as any;
++    switch (def.type) {
++      case "string":
++        return atom("string");
++      case "number":
++      case "nan":
++        return atom("number");
++      case "boolean":
++      case "bigint":
++      case "symbol":
++      case "undefined":
++      case "null":
++      case "void":
++      case "never":
++      case "any":
++      case "unknown":
++        return def.type === "never" ? { m: [] } : atom(def.type);
++      case "date":
++        return atom("Date");
++      case "file":
++        return atom("File");
++      case "template_literal": {
++        let out = "";
++        for (const part of def.parts as unknown[]) {
++          if (part && typeof part === "object" && "_zod" in (part as object)) {
++            out += `\${${text(sub(part as Schema, path))}}`;
++          } else {
++            out += `${part}`.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
++          }
++        }
++        return atom(`\`${out}\``);
++      }
++      case "literal":
++        return { m: union((def.values as unknown[]).map((v) => ({ t: literalText(v), p: 0 as const }))) };
++      case "enum":
++        return { m: union(getEnumValues(def.entries).map((v) => ({ t: literalText(v), p: 0 as const }))) };
++      case "union":
++        return { m: union(...(def.options as Schema[]).map((o) => render(o, ro, path).m)) };
++      case "intersection": {
++        const side = (m: Member[]) => (m.length > 1 ? `(${text(m)})` : text(m));
++        return atom(`${side(sub(def.left, path))} & ${side(sub(def.right, path))}`, 1);
++      }
++      case "object": {
++        const prefix = ro ? "readonly " : "";
++        const lines: string[] = [];
++        const shape = def.shape as Record<string, Schema>;
++        for (const key of Object.keys(shape)) {
++          const field = shape[key]!;
++          const r = render(field, false, [...path, key]);
++          if (comments && !r.alias) lines.push(...jsdoc(registry.get(field)));
++          const k = IDENT.test(key) ? key : JSON.stringify(key);
++          lines.push(`${prefix}${k}${keyOptional(field) ? "?" : ""}: ${indentRest(text(r.m))};`);
++        }
++        if (def.catchall && def.catchall._zod.def.type !== "never") {
++          lines.push(`${prefix}[key: string]: ${indentRest(text(sub(def.catchall, path, "*")))};`);
++        }
++        if (!lines.length) return atom("{}");
++        return atom(`{\n${lines.map((l) => pad + l).join("\n")}\n}`);
++      }
++      case "array": {
++        const el = postfix(sub(def.element, path, "*"));
++        return ro ? atom(`readonly ${el}[]`, 2) : atom(`${el}[]`);
++      }
++      case "tuple": {
++        const items = def.items as Schema[];
++        let optStart = items.length;
++        while (optStart > 0 && keyOptional(items[optStart - 1]!)) optStart--;
++        const parts = items.map((item, i) => {
++          const m = sub(item, path, i);
++          return i >= optStart ? `${postfix(m)}?` : text(m);
++        });
++        if (def.rest) parts.push(`...${postfix(sub(def.rest, path, "*"))}[]`);
++        const t = `[${parts.join(", ")}]`;
++        return ro ? atom(`readonly ${t}`, 2) : atom(t);
++      }
++      case "record": {
++        const k = text(sub(def.keyType, path, { key: true }));
++        const v = text(sub(def.valueType, path, "*"));
++        let t = `Record<${k}, ${v}>`;
++        if (def.partial) t = `Partial<${t}>`;
++        return atom(ro ? `Readonly<${t}>` : t);
++      }
++      case "map": {
++        const k = text(sub(def.keyType, path, { key: true }));
++        const v = text(sub(def.valueType, path, "*"));
++        return atom(`${ro ? "ReadonlyMap" : "Map"}<${k}, ${v}>`);
++      }
++      case "set":
++        return atom(`${ro ? "ReadonlySet" : "Set"}<${text(sub(def.valueType, path, "*"))}>`);
++      case "optional": {
++        const inner = render(def.innerType, ro, path).m;
++        return { m: s._zod.traits.has("$ZodExactOptional") ? inner : union(inner, UNDEFINED) };
++      }
++      case "nullable":
++        return { m: union(render(def.innerType, ro, path).m, [{ t: "null", p: 0 }]) };
++      case "nonoptional":
++        return { m: withoutUndefined(render(def.innerType, ro, path).m) };
++      case "catch":
++      case "lazy":
++      case "readonly": {
++        const inner = def.type === "lazy" ? (s as schemas.$ZodLazy)._zod.innerType : def.innerType;
++        return { m: render(inner, ro || def.type === "readonly", path).m };
++      }
++      case "default":
++      case "prefault": {
++        const inner = render(def.innerType, ro, path).m;
++        return { m: isInput ? union(inner, UNDEFINED) : withoutUndefined(inner) };
++      }
++      case "pipe":
++        return { m: render(isInput ? def.in : def.out, ro, path).m };
++      case "promise": {
++        const inner = sub(def.innerType, path);
++        const p: Member = { t: `Promise<${text(inner)}>`, p: 0 };
++        return { m: isInput ? union(inner, [p]) : [p] };
++      }
++      case "success":
++        return isInput ? { m: sub(def.innerType, path) } : atom("boolean");
++      case "transform":
++        return isInput ? atom("unknown") : fail("Transforms cannot be represented in TypeScript", path);
++      case "function":
++        return fail("Function types cannot be represented in TypeScript", path);
++      case "custom":
++        return fail("Custom types cannot be represented in TypeScript", path);
++      default:
++        return atom("unknown");
++    }
++  }
++
++  const root = text(render(schema, false, []).m);
++  const out: string[] = [];
++  for (const alias of aliases) {
++    if (comments) out.push(...jsdoc(registry.get(alias.schema)));
++    out.push(`type ${alias.name} = ${alias.body};`);
++  }
++  out.push(root);
++  return out.join("\n");
++}
+diff --git a/packages/zod/src/v4/mini/external.ts b/packages/zod/src/v4/mini/external.ts
+index 8f41ffdd..2fb89b62 100644
+--- a/packages/zod/src/v4/mini/external.ts
++++ b/packages/zod/src/v4/mini/external.ts
+@@ -32,6 +32,7 @@ export {
+   getDiscriminatedOption,
+ } from "../core/index.js";
+ export { toJSONSchema } from "../core/json-schema-processors.js";
++export { toTypeScript, type ToTypeScriptParams } from "../core/to-typescript.js";
+ 
+ export * as locales from "../locales/index.js";
+ /** A special constant with type `never` */

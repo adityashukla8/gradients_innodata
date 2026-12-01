@@ -1,0 +1,287 @@
+diff --git a/packages/zod/src/v4/classic/external.ts b/packages/zod/src/v4/classic/external.ts
+index 95ee454a..34d32e70 100644
+--- a/packages/zod/src/v4/classic/external.ts
++++ b/packages/zod/src/v4/classic/external.ts
+@@ -34,6 +34,7 @@ export {
+ } from "../core/index.js";
+ export { toJSONSchema } from "../core/json-schema-processors.js";
+ export { fromJSONSchema } from "./from-json-schema.js";
++export type { FromJSONSchemaParams, FormatHandler, KeywordHandler } from "./from-json-schema.js";
+ export { deepPartial } from "./deep-partial.js";
+ // Types and values both, from one module — re-exporting the types from core would collide.
+ export { input, output } from "./in-out.js";
+diff --git a/packages/zod/src/v4/classic/from-json-schema.ts b/packages/zod/src/v4/classic/from-json-schema.ts
+index 97dda8da..1b42ab68 100644
+--- a/packages/zod/src/v4/classic/from-json-schema.ts
++++ b/packages/zod/src/v4/classic/from-json-schema.ts
+@@ -15,9 +15,15 @@ const z = {
+ 
+ type JSONSchemaVersion = "draft-2020-12" | "draft-7" | "draft-4" | "openapi-3.0";
+ 
+-interface FromJSONSchemaParams {
++export type FormatHandler = (jsonSchema: JSONSchema.JSONSchema) => ZodType;
++
++export type KeywordHandler = (zodSchema: ZodType, value: unknown, jsonSchema: JSONSchema.JSONSchema) => ZodType;
++
++export interface FromJSONSchemaParams {
+   defaultTarget?: JSONSchemaVersion;
+   registry?: $ZodRegistry<any>;
++  formats?: Record<string, FormatHandler>;
++  keywords?: Record<string, KeywordHandler>;
+ }
+ 
+ interface ConversionContext {
+@@ -27,6 +33,22 @@ interface ConversionContext {
+   processing: Set<string>;
+   rootSchema: JSONSchema.JSONSchema;
+   registry: $ZodRegistry<any>;
++  formats: Record<string, FormatHandler> | undefined;
++  keywords: Record<string, KeywordHandler> | undefined;
++}
++
++// own-property lookup so inherited names like `toString` never act as handlers
++function getHandler<T>(handlers: Record<string, T> | undefined, key: unknown): T | undefined {
++  return handlers && typeof key === "string" && Object.prototype.hasOwnProperty.call(handlers, key)
++    ? handlers[key]
++    : undefined;
++}
++
++function checkHandlerResult(result: unknown, kind: string, name: string): ZodType {
++  if (!(result instanceof z.ZodType)) {
++    throw new TypeError(`${kind} handler for "${name}" must return a Zod schema`);
++  }
++  return result;
+ }
+ 
+ // Keys that are recognized and handled by the conversion logic
+@@ -196,7 +218,12 @@ function getTupleRest(restSchema: JSONSchema._JSONSchema | undefined, ctx: Conve
+ // the RFC 3339 full-time keyword, narrower than `z.iso.time()`; local because sharing it via `timeSource` pins that builder into every bundle (+139 B gzipped on a mini `z.boolean()`)
+ const fullTime = /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
+ 
+-function convertBaseSchema(schema: JSONSchema.JSONSchema, ctx: ConversionContext): ZodType {
++function convertBaseSchema(
++  schema: JSONSchema.JSONSchema,
++  ctx: ConversionContext,
++  // the sub-schema as written, before a `type` array is split per branch
++  source: JSONSchema.JSONSchema = schema
++): ZodType {
+   // Handle unsupported features
+   if (schema.not !== undefined) {
+     // Special case: { not: {} } represents never
+@@ -291,7 +318,7 @@ function convertBaseSchema(schema: JSONSchema.JSONSchema, ctx: ConversionContext
+     // Expand type array into anyOf union
+     const typeSchemas = type.map((t) => {
+       const typeSchema: JSONSchema.JSONSchema = { ...schema, type: t };
+-      return convertBaseSchema(typeSchema, ctx);
++      return convertBaseSchema(typeSchema, ctx, source);
+     });
+     if (typeSchemas.length === 0) {
+       return z.never();
+@@ -311,6 +338,22 @@ function convertBaseSchema(schema: JSONSchema.JSONSchema, ctx: ConversionContext
+ 
+   switch (type) {
+     case "string": {
++      const formatHandler = getHandler(ctx.formats, schema.format);
++      if (formatHandler) {
++        let customSchema = checkHandlerResult(formatHandler(source), "format", schema.format!);
++        if (typeof schema.minLength === "number") {
++          customSchema = customSchema.check(z.minLength(schema.minLength));
++        }
++        if (typeof schema.maxLength === "number") {
++          customSchema = customSchema.check(z.maxLength(schema.maxLength));
++        }
++        if (schema.pattern) {
++          customSchema = customSchema.check(z.regex(new RegExp(schema.pattern)));
++        }
++        zodSchema = customSchema;
++        break;
++      }
++
+       let stringSchema: ZodString = z.string();
+ 
+       // Apply format using .check() with Zod format functions
+@@ -652,27 +695,34 @@ function convertSchema(schema: JSONSchema.JSONSchema | boolean, ctx: ConversionC
+   // Collect non-description annotation metadata into the user-supplied registry. Description is handled separately below via `.describe()` to preserve the contract that `schema.description` reads from globalRegistry.
+   const extraMeta: Record<string, unknown> = {};
+ 
++  const keywords = ctx.keywords;
++
+   const coreMetadataKeys = ["$id", "id", "$comment", "$anchor", "$vocabulary", "$dynamicRef", "$dynamicAnchor"];
+   for (const key of coreMetadataKeys) {
+-    if (key in schema) {
++    if (key in schema && !getHandler(keywords, key)) {
+       extraMeta[key] = schema[key];
+     }
+   }
+ 
+   const contentMetadataKeys = ["contentEncoding", "contentMediaType", "contentSchema"];
+   for (const key of contentMetadataKeys) {
+-    if (key in schema) {
++    if (key in schema && !getHandler(keywords, key)) {
+       extraMeta[key] = schema[key];
+     }
+   }
+ 
+   // `propertyNames` is enforced by a key guard, which `toJSONSchema` cannot infer, so the original keyword is carried as metadata to keep the round-trip lossless. Only where it was actually applied: on any other type it is inert, and on a `$ref` the metadata would land on the target every reference shares.
+-  if (schema.propertyNames !== undefined && schema.type === "object" && schema.$ref === undefined) {
++  if (
++    schema.propertyNames !== undefined &&
++    schema.type === "object" &&
++    schema.$ref === undefined &&
++    !getHandler(keywords, "propertyNames")
++  ) {
+     extraMeta.propertyNames = schema.propertyNames;
+   }
+ 
+   for (const key of Object.keys(schema)) {
+-    if (!RECOGNIZED_KEYS.has(key)) {
++    if (!RECOGNIZED_KEYS.has(key) && !getHandler(keywords, key)) {
+       assignProp(extraMeta, key, schema[key]);
+     }
+   }
+@@ -686,6 +736,13 @@ function convertSchema(schema: JSONSchema.JSONSchema | boolean, ctx: ConversionC
+     baseSchema = baseSchema.describe(schema.description);
+   }
+ 
++  if (keywords) {
++    for (const key of Object.keys(schema)) {
++      const handler = getHandler(keywords, key);
++      if (handler) baseSchema = checkHandlerResult(handler(baseSchema, schema[key], schema), "keyword", key);
++    }
++  }
++
+   return baseSchema;
+ }
+ 
+@@ -715,6 +772,8 @@ export function fromJSONSchema(schema: JSONSchema.JSONSchema | boolean, params?:
+     processing: new Set(),
+     rootSchema: normalized,
+     registry: params?.registry ?? globalRegistry,
++    formats: params?.formats,
++    keywords: params?.keywords,
+   };
+ 
+   return convertSchema(normalized, ctx);
+diff --git a/packages/zod/src/v4/classic/tests/from-json-schema.test.ts b/packages/zod/src/v4/classic/tests/from-json-schema.test.ts
+index 2cadcc94..4c48dd09 100644
+--- a/packages/zod/src/v4/classic/tests/from-json-schema.test.ts
++++ b/packages/zod/src/v4/classic/tests/from-json-schema.test.ts
+@@ -1308,3 +1308,118 @@ test("__proto__ annotation key reaches the registry", () => {
+   expect(Object.prototype.hasOwnProperty.call(meta, "__proto__")).toBe(true);
+   expect(meta.__proto__).toEqual({ custom: 1 });
+ });
++
++test("format handlers replace the base string schema and keep length/pattern", () => {
++  const calls: unknown[] = [];
++  const formats: Record<string, z.FormatHandler> = {
++    lower: (js) => {
++      calls.push(js);
++      return z.string().lowercase();
++    },
++    email: () => z.string(),
++  };
++  const s = z.fromJSONSchema({ type: "string", format: "lower", minLength: 2, maxLength: 4, pattern: "b" }, { formats });
++  expect(calls).toEqual([{ type: "string", format: "lower", minLength: 2, maxLength: 4, pattern: "b" }]);
++  expect(s.safeParse("abc").success).toBe(true);
++  expect(s.safeParse("ABC").success).toBe(false);
++  expect(s.safeParse("b").success).toBe(false);
++  expect(s.safeParse("abcbb").success).toBe(false);
++  expect(s.safeParse("acc").success).toBe(false);
++  expect(z.fromJSONSchema({ type: "string", format: "email" }, { formats }).safeParse("nope").success).toBe(true);
++
++  const nullable = z.fromJSONSchema({ type: ["string", "null"], format: "lower" }, { formats });
++  expect(nullable.safeParse(null).success).toBe(true);
++  expect(nullable.safeParse("A").success).toBe(false);
++
++  calls.length = 0;
++  expect(z.fromJSONSchema({ type: "number", format: "lower" }, { formats }).safeParse(1).success).toBe(true);
++  expect(calls).toEqual([]);
++  expect(z.fromJSONSchema({ type: "string", format: "toString" }, { formats }).safeParse("x").success).toBe(true);
++  expect(z.fromJSONSchema({ type: "string", format: "email" }, { formats: {} }).safeParse("nope").success).toBe(false);
++});
++
++test("keyword handlers run in key order at every level and skip metadata", () => {
++  const order: string[] = [];
++  const reg = z.registry<Record<string, unknown>>();
++  const keywords: Record<string, z.KeywordHandler> = {
++    uniqueItems: (s, v) => (v === true ? s.refine((a: any) => new Set(a).size === a.length) : s),
++    "x-a": (s, v, js) => {
++      order.push(`a:${v}:${js.type}`);
++      return s;
++    },
++    "x-b": (s) => {
++      order.push("b");
++      return s.optional();
++    },
++  };
++  const arr = z.fromJSONSchema({ type: "array", items: { type: "number" }, uniqueItems: true }, { keywords });
++  expect(arr.safeParse([1, 2]).success).toBe(true);
++  expect(arr.safeParse([1, 1]).success).toBe(false);
++
++  const obj = z.fromJSONSchema(
++    {
++      type: "object",
++      properties: { p: { $ref: "#/$defs/d" }, q: { "x-a": 2 } },
++      required: ["p"],
++      $defs: { d: { type: "string", "x-b": 1, "x-a": 1, "x-kept": 3 } },
++    },
++    { keywords, registry: reg }
++  );
++  expect(order).toEqual(["b", "a:1:string", "a:2:undefined"]);
++  const p = (obj as any).shape.p;
++  expect(p.safeParse(undefined).success).toBe(true);
++  expect(reg.get(p.unwrap())).toEqual({ "x-kept": 3 });
++  expect(z.fromJSONSchema({ type: "string", toString: 1 }, { keywords, registry: reg }).safeParse("a").success).toBe(
++    true
++  );
++});
++
++test("keyword handlers on $ref defs run once and recursive refs see the result", () => {
++  let count = 0;
++  const s = z.fromJSONSchema(
++    {
++      $ref: "#/$defs/node",
++      $defs: {
++        node: {
++          type: "object",
++          properties: { next: { $ref: "#/$defs/node" }, other: { $ref: "#/$defs/node" } },
++          "x-tag": true,
++        },
++      },
++    },
++    {
++      keywords: {
++        "x-tag": (s) => {
++          count++;
++          return s.refine((v: any) => !v.bad);
++        },
++      },
++    }
++  );
++  expect(count).toBe(1);
++  expect(s.safeParse({ next: {} }).success).toBe(true);
++  expect(s.safeParse({ next: { next: { bad: 1 } } }).success).toBe(false);
++});
++
++test("handler errors", () => {
++  for (const bad of [undefined, null, "x", {}, { _zod: {} }]) {
++    expect(() => z.fromJSONSchema({ type: "string", "x-foo": 1 }, { keywords: { "x-foo": () => bad as any } })).toThrow(
++      new TypeError('keyword handler for "x-foo" must return a Zod schema')
++    );
++    expect(() => z.fromJSONSchema({ type: "string", format: "f" }, { formats: { f: () => bad as any } })).toThrow(
++      new TypeError('format handler for "f" must return a Zod schema')
++    );
++  }
++  const err = new Error("boom");
++  const fail = (): never => {
++    throw err;
++  };
++  let caught: unknown;
++  try {
++    z.fromJSONSchema({ type: "string", format: "f" }, { formats: { f: fail } });
++  } catch (e) {
++    caught = e;
++  }
++  expect(caught).toBe(err);
++  expect(() => z.fromJSONSchema({ type: "string", "x-f": 1 }, { keywords: { "x-f": fail } })).toThrow(err);
++});

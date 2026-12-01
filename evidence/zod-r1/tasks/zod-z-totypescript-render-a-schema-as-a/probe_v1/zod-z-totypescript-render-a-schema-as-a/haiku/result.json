@@ -1,0 +1,14 @@
+{
+  "task": "zod-z-totypescript-render-a-schema-as-a",
+  "model": "haiku",
+  "reward": 0.988095,
+  "f2p_passed": 83,
+  "f2p_total": 84,
+  "p2p_failed": 0,
+  "missed_tests": [
+    "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::transforms only throw on the side of the pipe that is rendered"
+  ],
+  "cost_usd": 0.806,
+  "turns": 97,
+  "patch_lines": 815
+}

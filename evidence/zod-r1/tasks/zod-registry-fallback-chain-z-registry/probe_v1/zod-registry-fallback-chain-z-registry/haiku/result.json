@@ -1,0 +1,12 @@
+{
+  "task": "zod-registry-fallback-chain-z-registry",
+  "model": "haiku",
+  "reward": 1.0,
+  "f2p_passed": 62,
+  "f2p_total": 62,
+  "p2p_failed": 0,
+  "missed_tests": [],
+  "cost_usd": 0.052,
+  "turns": 44,
+  "patch_lines": 301
+}

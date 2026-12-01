@@ -1,0 +1,161 @@
+{
+  "dataset": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/dataset",
+  "attempts": 1,
+  "rows": [
+    {
+      "task": "taskforge/zod-fromjsonschema-extension-hooks-for",
+      "nop_rewards": [
+        0.0
+      ],
+      "oracle_rewards": [
+        1.0
+      ],
+      "pass": true
+    },
+    {
+      "task": "taskforge/zod-prettifyerror-options-grouping-union",
+      "nop_rewards": [
+        0.0
+      ],
+      "oracle_rewards": [
+        1.0
+      ],
+      "pass": true
+    },
+    {
+      "task": "taskforge/zod-registry-fallback-chain-z-registry",
+      "nop_rewards": [
+        0.0
+      ],
+      "oracle_rewards": [
+        1.0
+      ],
+      "pass": true
+    },
+    {
+      "task": "taskforge/zod-z-delimited-string-array-codec-with",
+      "nop_rewards": [
+        0.0
+      ],
+      "oracle_rewards": [
+        1.0
+      ],
+      "pass": true
+    },
+    {
+      "task": "taskforge/zod-z-totypescript-render-a-schema-as-a",
+      "nop_rewards": [
+        0.0
+      ],
+      "oracle_rewards": [
+        1.0
+      ],
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "nop": {
+    "agent": "nop",
+    "job_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/harbor/nop/2026-12-01__17-21-29",
+    "exit_code": 0,
+    "trials": [
+      {
+        "task": "taskforge/zod-fromjsonschema-extension-hooks-for",
+        "trial": "zod-fromjsonschema-extension-hoo__wQ83oib",
+        "reward": 0.0,
+        "exception": null,
+        "fail_to_pass": "0/38",
+        "pass_to_pass_failed": 0,
+        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/harbor/nop/2026-12-01__17-21-29/zod-fromjsonschema-extension-hoo__wQ83oib"
+      },
+      {
+        "task": "taskforge/zod-prettifyerror-options-grouping-union",
+        "trial": "zod-prettifyerror-options-groupi__RgoKdbv",
+        "reward": 0.0,
+        "exception": null,
+        "fail_to_pass": "0/51",
+        "pass_to_pass_failed": 1,
+        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/harbor/nop/2026-12-01__17-21-29/zod-prettifyerror-options-groupi__RgoKdbv"
+      },
+      {
+        "task": "taskforge/zod-registry-fallback-chain-z-registry",
+        "trial": "zod-registry-fallback-chain-z-re__prajCD9",
+        "reward": 0.0,
+        "exception": null,
+        "fail_to_pass": "0/62",
+        "pass_to_pass_failed": 1,
+        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/harbor/nop/2026-12-01__17-21-29/zod-registry-fallback-chain-z-re__prajCD9"
+      },
+      {
+        "task": "taskforge/zod-z-delimited-string-array-codec-with",
+        "trial": "zod-z-delimited-string-array-cod__pY27p2A",
+        "reward": 0.0,
+        "exception": null,
+        "fail_to_pass": "0/41",
+        "pass_to_pass_failed": 0,
+        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/harbor/nop/2026-12-01__17-21-29/zod-z-delimited-string-array-cod__pY27p2A"
+      },
+      {
+        "task": "taskforge/zod-z-totypescript-render-a-schema-as-a",
+        "trial": "zod-z-totypescript-render-a-sche__WW7nGku",
+        "reward": 0.0,
+        "exception": null,
+        "fail_to_pass": "0/84",
+        "pass_to_pass_failed": 1,
+        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/harbor/nop/2026-12-01__17-21-29/zod-z-totypescript-render-a-sche__WW7nGku"
+      }
+    ]
+  },
+  "oracle": {
+    "agent": "oracle",
+    "job_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/harbor/oracle/2026-12-01__17-55-37",
+    "exit_code": 0,
+    "trials": [
+      {
+        "task": "taskforge/zod-fromjsonschema-extension-hooks-for",
+        "trial": "zod-fromjsonschema-extension-hoo__CFUzYSf",
+        "reward": 1.0,
+        "exception": null,
+        "fail_to_pass": "38/38",
+        "pass_to_pass_failed": 0,
+        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/harbor/oracle/2026-12-01__17-55-37/zod-fromjsonschema-extension-hoo__CFUzYSf"
+      },
+      {
+        "task": "taskforge/zod-prettifyerror-options-grouping-union",
+        "trial": "zod-prettifyerror-options-groupi__cKJuUVu",
+        "reward": 1.0,
+        "exception": null,
+        "fail_to_pass": "51/51",
+        "pass_to_pass_failed": 0,
+        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/harbor/oracle/2026-12-01__17-55-37/zod-prettifyerror-options-groupi__cKJuUVu"
+      },
+      {
+        "task": "taskforge/zod-registry-fallback-chain-z-registry",
+        "trial": "zod-registry-fallback-chain-z-re__cCrkVt7",
+        "reward": 1.0,
+        "exception": null,
+        "fail_to_pass": "62/62",
+        "pass_to_pass_failed": 0,
+        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/harbor/oracle/2026-12-01__17-55-37/zod-registry-fallback-chain-z-re__cCrkVt7"
+      },
+      {
+        "task": "taskforge/zod-z-delimited-string-array-codec-with",
+        "trial": "zod-z-delimited-string-array-cod__opJgnfG",
+        "reward": 1.0,
+        "exception": null,
+        "fail_to_pass": "41/41",
+        "pass_to_pass_failed": 0,
+        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/harbor/oracle/2026-12-01__17-55-37/zod-z-delimited-string-array-cod__opJgnfG"
+      },
+      {
+        "task": "taskforge/zod-z-totypescript-render-a-schema-as-a",
+        "trial": "zod-z-totypescript-render-a-sche__M2cPTQJ",
+        "reward": 1.0,
+        "exception": null,
+        "fail_to_pass": "84/84",
+        "pass_to_pass_failed": 0,
+        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/harbor/oracle/2026-12-01__17-55-37/zod-z-totypescript-render-a-sche__M2cPTQJ"
+      }
+    ]
+  }
+}

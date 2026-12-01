@@ -1,0 +1,27 @@
+  5/5 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:33:57 0:00:00
+dataset • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      5 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     5 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 33m 57s
+Results written to 
+/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/har
+bor/nop/2026-12-01__17-21-29/result.json
+Inspect results by running `harbor view 
+/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/har
+bor/nop`
+Share results by running `harbor upload 
+/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/har
+bor/nop/2026-12-01__17-21-29`
+
+

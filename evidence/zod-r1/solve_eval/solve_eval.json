@@ -1,0 +1,209 @@
+{
+  "dataset": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/dataset",
+  "models": [
+    "haiku",
+    "sonnet",
+    "opus"
+  ],
+  "by_model": {
+    "haiku": {
+      "mean_reward": 1.0,
+      "solved": 5,
+      "tasks": 5
+    },
+    "sonnet": {
+      "mean_reward": 0.998,
+      "solved": 4,
+      "tasks": 5
+    },
+    "opus": {
+      "mean_reward": 1.0,
+      "solved": 5,
+      "tasks": 5
+    }
+  },
+  "results": [
+    {
+      "task": "zod-fromjsonschema-extension-hooks-for",
+      "model": "haiku",
+      "reward": 1.0,
+      "f2p_passed": 38,
+      "f2p_total": 38,
+      "p2p_failed": 0,
+      "missed_tests": [],
+      "cost_usd": 0.124,
+      "turns": 62,
+      "patch_lines": 350
+    },
+    {
+      "task": "zod-fromjsonschema-extension-hooks-for",
+      "model": "sonnet",
+      "reward": 1.0,
+      "f2p_passed": 38,
+      "f2p_total": 38,
+      "p2p_failed": 0,
+      "missed_tests": [],
+      "cost_usd": 0.355,
+      "turns": 23,
+      "patch_lines": 172
+    },
+    {
+      "task": "zod-fromjsonschema-extension-hooks-for",
+      "model": "opus",
+      "reward": 1.0,
+      "f2p_passed": 38,
+      "f2p_total": 38,
+      "p2p_failed": 0,
+      "missed_tests": [],
+      "cost_usd": 1.138,
+      "turns": 46,
+      "patch_lines": 287
+    },
+    {
+      "task": "zod-prettifyerror-options-grouping-union",
+      "model": "haiku",
+      "reward": 1.0,
+      "f2p_passed": 51,
+      "f2p_total": 51,
+      "p2p_failed": 0,
+      "missed_tests": [],
+      "cost_usd": 0.043,
+      "turns": 23,
+      "patch_lines": 242
+    },
+    {
+      "task": "zod-prettifyerror-options-grouping-union",
+      "model": "sonnet",
+      "reward": 1.0,
+      "f2p_passed": 51,
+      "f2p_total": 51,
+      "p2p_failed": 0,
+      "missed_tests": [],
+      "cost_usd": 0.375,
+      "turns": 27,
+      "patch_lines": 148
+    },
+    {
+      "task": "zod-prettifyerror-options-grouping-union",
+      "model": "opus",
+      "reward": 1.0,
+      "f2p_passed": 51,
+      "f2p_total": 51,
+      "p2p_failed": 0,
+      "missed_tests": [],
+      "cost_usd": 0.866,
+      "turns": 33,
+      "patch_lines": 251
+    },
+    {
+      "task": "zod-registry-fallback-chain-z-registry",
+      "model": "haiku",
+      "reward": 1.0,
+      "f2p_passed": 62,
+      "f2p_total": 62,
+      "p2p_failed": 0,
+      "missed_tests": [],
+      "cost_usd": 0.084,
+      "turns": 58,
+      "patch_lines": 310
+    },
+    {
+      "task": "zod-registry-fallback-chain-z-registry",
+      "model": "sonnet",
+      "reward": 1.0,
+      "f2p_passed": 62,
+      "f2p_total": 62,
+      "p2p_failed": 0,
+      "missed_tests": [],
+      "cost_usd": 0.303,
+      "turns": 19,
+      "patch_lines": 148
+    },
+    {
+      "task": "zod-registry-fallback-chain-z-registry",
+      "model": "opus",
+      "reward": 1.0,
+      "f2p_passed": 62,
+      "f2p_total": 62,
+      "p2p_failed": 0,
+      "missed_tests": [],
+      "cost_usd": 0.969,
+      "turns": 39,
+      "patch_lines": 294
+    },
+    {
+      "task": "zod-z-delimited-string-array-codec-with",
+      "model": "haiku",
+      "reward": 1.0,
+      "f2p_passed": 41,
+      "f2p_total": 41,
+      "p2p_failed": 0,
+      "missed_tests": [],
+      "cost_usd": 0.275,
+      "turns": 71,
+      "patch_lines": 313
+    },
+    {
+      "task": "zod-z-delimited-string-array-codec-with",
+      "model": "sonnet",
+      "reward": 1.0,
+      "f2p_passed": 41,
+      "f2p_total": 41,
+      "p2p_failed": 0,
+      "missed_tests": [],
+      "cost_usd": 0.695,
+      "turns": 46,
+      "patch_lines": 249
+    },
+    {
+      "task": "zod-z-delimited-string-array-codec-with",
+      "model": "opus",
+      "reward": 1.0,
+      "f2p_passed": 41,
+      "f2p_total": 41,
+      "p2p_failed": 0,
+      "missed_tests": [],
+      "cost_usd": 1.822,
+      "turns": 67,
+      "patch_lines": 338
+    },
+    {
+      "task": "zod-z-totypescript-render-a-schema-as-a",
+      "model": "haiku",
+      "reward": 1.0,
+      "f2p_passed": 84,
+      "f2p_total": 84,
+      "p2p_failed": 0,
+      "missed_tests": [],
+      "cost_usd": 0.814,
+      "turns": 66,
+      "patch_lines": 843
+    },
+    {
+      "task": "zod-z-totypescript-render-a-schema-as-a",
+      "model": "sonnet",
+      "reward": 0.988095,
+      "f2p_passed": 83,
+      "f2p_total": 84,
+      "p2p_failed": 0,
+      "missed_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::strict, loose and catchall objects"
+      ],
+      "cost_usd": 0.804,
+      "turns": 41,
+      "patch_lines": 442
+    },
+    {
+      "task": "zod-z-totypescript-render-a-schema-as-a",
+      "model": "opus",
+      "reward": 1.0,
+      "f2p_passed": 84,
+      "f2p_total": 84,
+      "p2p_failed": 0,
+      "missed_tests": [],
+      "cost_usd": 1.748,
+      "turns": 42,
+      "patch_lines": 642
+    }
+  ]
+}

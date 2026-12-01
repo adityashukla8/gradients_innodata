@@ -1,0 +1,259 @@
+{
+  "total": 13,
+  "killed": 13,
+  "score": 1.0,
+  "mutants": [
+    {
+      "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "line": 48,
+      "operator": "dropped `!`",
+      "original_line": "if (!(result instanceof z.ZodType)) {",
+      "mutated_line": "if ((result instanceof z.ZodType)) {",
+      "id": "m00",
+      "reward": 0.5,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::custom format handler builds the string schema",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler applies to the string branch of a type array",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler receives the JSON sub-schema and only runs for string types",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler returning a non-Zod value throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handled keywords are not copied into metadata while unhandled unknown keys still are",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handler for a built-in format replaces the built-in mapping",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler can implement a recognized-but-unsupported keyword",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler receives converted schema, value and JSON sub-schema and its result replaces the schema",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler result is used for recursive $ref definitions",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler returning \"str\" throws TypeError"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "line": 44,
+      "operator": "`&&` -> `||`",
+      "original_line": "return handlers && Object.prototype.hasOwnProperty.call(handlers, key) ? handlers[key] : undefined;",
+      "mutated_line": "return handlers || Object.prototype.hasOwnProperty.call(handlers, key) ? handlers[key] : undefined;",
+      "id": "m01",
+      "reward": 0.973684,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handled keywords are not copied into metadata while unhandled unknown keys still are"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "line": 337,
+      "operator": "`===` -> `!==`",
+      "original_line": "const formatHandler = typeof schema.format === \"string\" ? getHandler(ctx.formats, schema.format) : undefined;",
+      "mutated_line": "const formatHandler = typeof schema.format !== \"string\" ? getHandler(ctx.formats, schema.format) : undefined;",
+      "id": "m02",
+      "reward": 0.789474,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::custom format handler builds the string schema",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::errors thrown by handlers propagate unchanged",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler applies to the string branch of a type array",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler receives the JSON sub-schema and only runs for string types",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler returning a non-Zod value throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handler for a built-in format replaces the built-in mapping",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::minLength, maxLength and pattern apply on top of the format handler",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::public types are exported and the result is a ZodType"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "line": 339,
+      "operator": "negated `if` condition",
+      "original_line": "if (formatHandler) {",
+      "mutated_line": "if (!(formatHandler)) {",
+      "id": "m03",
+      "reward": 0.526316,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::custom format handler builds the string schema",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::errors thrown by handlers propagate unchanged",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler applies to the string branch of a type array",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler receives the JSON sub-schema and only runs for string types",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler returning a non-Zod value throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handled keywords are not copied into metadata while unhandled unknown keys still are",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handler for a built-in format replaces the built-in mapping",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler receives converted schema, value and JSON sub-schema and its result replaces the schema",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler returning \"str\" throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler returning null throws TypeError"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "line": 51,
+      "operator": "`return X` -> `return undefined`",
+      "original_line": "return result;",
+      "mutated_line": "return undefined;",
+      "id": "m04",
+      "reward": 0.657895,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::custom format handler builds the string schema",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler applies to the string branch of a type array",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler receives the JSON sub-schema and only runs for string types",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handled keywords are not copied into metadata while unhandled unknown keys still are",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handler for a built-in format replaces the built-in mapping",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler can implement a recognized-but-unsupported keyword",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler receives converted schema, value and JSON sub-schema and its result replaces the schema",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler result is used for recursive $ref definitions",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handlers apply in nested properties, items and $ref targets",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handlers run after description, default and meta are applied"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "line": 49,
+      "operator": "statement deleted",
+      "original_line": "throw new TypeError(`${kind} handler for \"${name}\" must return a Zod schema`);",
+      "mutated_line": ";",
+      "id": "m05",
+      "reward": 0.842105,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler returning a non-Zod value throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler returning \"str\" throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler returning null throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler returning undefined throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler returning {\"_zod\":{}} throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler returning {} throws TypeError"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "line": 713,
+      "operator": "negated `if` condition",
+      "original_line": "if (ctx.keywords) {",
+      "mutated_line": "if (!(ctx.keywords)) {",
+      "id": "m06",
+      "reward": 0.657895,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::errors thrown by handlers propagate unchanged",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler can implement a recognized-but-unsupported keyword",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler receives converted schema, value and JSON sub-schema and its result replaces the schema",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler result is used for recursive $ref definitions",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler returning \"str\" throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler returning null throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler returning undefined throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler returning {\"_zod\":{}} throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler returning {} throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handlers apply in nested properties, items and $ref targets"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "line": 699,
+      "operator": "negated `if` condition",
+      "original_line": "if (!RECOGNIZED_KEYS.has(key) && !getHandler(ctx.keywords, key)) {",
+      "mutated_line": "if (!(!RECOGNIZED_KEYS.has(key) && !getHandler(ctx.keywords, key))) {",
+      "id": "m07",
+      "reward": 0.947368,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handled keywords are not copied into metadata while unhandled unknown keys still are",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handlers run after description, default and meta are applied"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "line": 48,
+      "operator": "negated `if` condition",
+      "original_line": "if (!(result instanceof z.ZodType)) {",
+      "mutated_line": "if (!(!(result instanceof z.ZodType))) {",
+      "id": "m08",
+      "reward": 0.5,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::custom format handler builds the string schema",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler applies to the string branch of a type array",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler receives the JSON sub-schema and only runs for string types",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler returning a non-Zod value throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handled keywords are not copied into metadata while unhandled unknown keys still are",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handler for a built-in format replaces the built-in mapping",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler can implement a recognized-but-unsupported keyword",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler receives converted schema, value and JSON sub-schema and its result replaces the schema",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler result is used for recursive $ref definitions",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler returning \"str\" throws TypeError"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "line": 44,
+      "operator": "`return X` -> `return undefined`",
+      "original_line": "return handlers && Object.prototype.hasOwnProperty.call(handlers, key) ? handlers[key] : undefined;",
+      "mutated_line": "return undefined;",
+      "id": "m09",
+      "reward": 0.473684,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::custom format handler builds the string schema",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::errors thrown by handlers propagate unchanged",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler applies to the string branch of a type array",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler receives the JSON sub-schema and only runs for string types",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::format handler returning a non-Zod value throws TypeError",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handled keywords are not copied into metadata while unhandled unknown keys still are",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handler for a built-in format replaces the built-in mapping",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler can implement a recognized-but-unsupported keyword",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler receives converted schema, value and JSON sub-schema and its result replaces the schema",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handler result is used for recursive $ref definitions"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "line": 699,
+      "operator": "dropped `!`",
+      "original_line": "if (!RECOGNIZED_KEYS.has(key) && !getHandler(ctx.keywords, key)) {",
+      "mutated_line": "if (!RECOGNIZED_KEYS.has(key) && getHandler(ctx.keywords, key)) {",
+      "id": "m10",
+      "reward": 0.947368,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handled keywords are not copied into metadata while unhandled unknown keys still are",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handlers run after description, default and meta are applied"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "line": 699,
+      "operator": "dropped `!`",
+      "original_line": "if (!RECOGNIZED_KEYS.has(key) && !getHandler(ctx.keywords, key)) {",
+      "mutated_line": "if (RECOGNIZED_KEYS.has(key) && !getHandler(ctx.keywords, key)) {",
+      "id": "m11",
+      "reward": 0.947368,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handled keywords are not copied into metadata while unhandled unknown keys still are",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handlers run after description, default and meta are applied"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/classic/from-json-schema.ts",
+      "line": 699,
+      "operator": "`&&` -> `||`",
+      "original_line": "if (!RECOGNIZED_KEYS.has(key) && !getHandler(ctx.keywords, key)) {",
+      "mutated_line": "if (!RECOGNIZED_KEYS.has(key) || !getHandler(ctx.keywords, key)) {",
+      "id": "m12",
+      "reward": 0.947368,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::handled keywords are not copied into metadata while unhandled unknown keys still are",
+        "packages/zod/src/v4/classic/tests/fromjsonschema-extension-hooks.test.ts::keyword handlers run after description, default and meta are applied"
+      ]
+    }
+  ]
+}

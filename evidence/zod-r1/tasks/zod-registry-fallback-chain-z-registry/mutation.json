@@ -1,0 +1,471 @@
+{
+  "total": 24,
+  "killed": 23,
+  "score": 0.958,
+  "mutants": [
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 131,
+      "operator": "`===` -> `!==`",
+      "original_line": "typeof value.has === \"function\"",
+      "mutated_line": "typeof value.has !== \"function\"",
+      "id": "m00",
+      "reward": 0.951613,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::cycle detection walks through registries from another zod copy",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::non-registry parent (object missing has) throws TypeError",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::registry from another zod copy (not instanceof) is accepted as parent"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/json-schema-processors.ts",
+      "line": 792,
+      "operator": "`&&` -> `||`",
+      "original_line": "...(!params?.metadata && registry.parent && { metadata: registry as $ZodRegistry<any> }),",
+      "mutated_line": "...(!params?.metadata || registry.parent && { metadata: registry as $ZodRegistry<any> }),",
+      "id": "m01",
+      "reward": 0.967742,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::toJSONSchema(registry) emits only local ids and inlines schemas whose id comes from the parent",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::toJSONSchema(registry) uses a parented registry as its metadata source"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 130,
+      "operator": "`===` -> `!==`",
+      "original_line": "typeof value.get === \"function\" &&",
+      "mutated_line": "typeof value.get !== \"function\" &&",
+      "id": "m02",
+      "reward": 0.951613,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::cycle detection walks through registries from another zod copy",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::non-registry parent (object missing get) throws TypeError",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::registry from another zod copy (not instanceof) is accepted as parent"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 128,
+      "operator": "`===` -> `!==`",
+      "original_line": "typeof value === \"object\" &&",
+      "mutated_line": "typeof value !== \"object\" &&",
+      "id": "m03",
+      "reward": 0.951613,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::cycle detection walks through registries from another zod copy",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::non-registry parent (function with registry members) throws TypeError",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::registry from another zod copy (not instanceof) is accepted as parent"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 55,
+      "operator": "`return X` -> `return undefined`",
+      "original_line": "return this;",
+      "mutated_line": "return undefined;",
+      "id": "m04",
+      "reward": 0.983871,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::setParent attaches, replaces and detaches the parent"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 52,
+      "operator": "`===` -> `!==`",
+      "original_line": "if (p === this) throw new Error(\"registry parent chain cannot contain a cycle\");",
+      "mutated_line": "if (p !== this) throw new Error(\"registry parent chain cannot contain a cycle\");",
+      "id": "m05",
+      "reward": 0.612903,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a local undefined masks the inherited value and is omitted",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a masking undefined on the clone parent hides the parent registry's value for the clone",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::chains of more than two registries resolve nearest first",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::clear() and remove() only affect local entries",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::describe() clones inherit through the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::falls back to parent registry for unregistered schemas",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::getOwn returns only local metadata",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::has consults the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::local entries merge over parent entries, local wins on conflicts",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::lookup order: local(child) > local(clone parent) > parentRegistry(child) > parentRegistry(clone parent)"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 88,
+      "operator": "dropped `!`",
+      "original_line": "if (!parent) return own;",
+      "mutated_line": "if (parent) return own;",
+      "id": "m06",
+      "reward": 0.709677,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a local undefined masks the inherited value and is omitted",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a masking undefined on the clone parent hides the parent registry's value for the clone",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::chains of more than two registries resolve nearest first",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::clear() and remove() only affect local entries",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::describe() clones inherit through the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::falls back to parent registry for unregistered schemas",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::local entries merge over parent entries, local wins on conflicts",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::lookup order: local(child) > local(clone parent) > parentRegistry(child) > parentRegistry(clone parent)",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::merge is shallow",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::parent mutations after creation are reflected"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 94,
+      "operator": "`return X` -> `return undefined`",
+      "original_line": "return Object.keys(f).length ? f : undefined;",
+      "mutated_line": "return undefined;",
+      "id": "m07",
+      "reward": 0.709677,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a local undefined masks the inherited value and is omitted",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a masking undefined on the clone parent hides the parent registry's value for the clone",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::chains of more than two registries resolve nearest first",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::clear() and remove() only affect local entries",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::describe() clones inherit through the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::falls back to parent registry for unregistered schemas",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::local entries merge over parent entries, local wins on conflicts",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::lookup order: local(child) > local(clone parent) > parentRegistry(child) > parentRegistry(clone parent)",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::merge is shallow",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::parent mutations after creation are reflected"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 41,
+      "operator": "statement deleted",
+      "original_line": "this.parent = undefined;",
+      "mutated_line": ";",
+      "id": "m08",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 143,
+      "operator": "`return X` -> `return undefined`",
+      "original_line": "return new $ZodRegistry(params);",
+      "mutated_line": "return undefined;",
+      "id": "m09",
+      "reward": 0.451613,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a local undefined masks the inherited value and is omitted",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a masking undefined on the clone parent hides the parent registry's value for the clone",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::chains of more than two registries resolve nearest first",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::clear() and remove() only affect local entries",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::cycle detection walks through registries from another zod copy",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::describe() clones inherit through the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::falls back to parent registry for unregistered schemas",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::getOwn returns only local metadata",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::has consults the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::local entries merge over parent entries, local wins on conflicts"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 49,
+      "operator": "statement deleted",
+      "original_line": "throw new TypeError(\"parent must be a $ZodRegistry\");",
+      "mutated_line": ";",
+      "id": "m10",
+      "reward": 0.83871,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::non-registry parent (Map) throws TypeError",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::non-registry parent (function with registry members) throws TypeError",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::non-registry parent (null) throws TypeError",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::non-registry parent (number) throws TypeError",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::non-registry parent (object missing get) throws TypeError",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::non-registry parent (object missing has) throws TypeError",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::non-registry parent (object without _idmap Map) throws TypeError",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::non-registry parent (plain object) throws TypeError",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::non-registry parent (string) throws TypeError",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::setParent rejects non-registries and keeps the previous parent"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 42,
+      "operator": "statement deleted",
+      "original_line": "this.setParent(params?.parent);",
+      "mutated_line": ";",
+      "id": "m11",
+      "reward": 0.516129,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a local undefined masks the inherited value and is omitted",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a masking undefined on the clone parent hides the parent registry's value for the clone",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::chains of more than two registries resolve nearest first",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::clear() and remove() only affect local entries",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::describe() clones inherit through the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::falls back to parent registry for unregistered schemas",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::has consults the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::local entries merge over parent entries, local wins on conflicts",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::lookup order: local(child) > local(clone parent) > parentRegistry(child) > parentRegistry(clone parent)",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::merge is shallow"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 91,
+      "operator": "statement deleted",
+      "original_line": "Object.assign(f, own);",
+      "mutated_line": ";",
+      "id": "m12",
+      "reward": 0.790323,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a local undefined masks the inherited value and is omitted",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a masking undefined on the clone parent hides the parent registry's value for the clone",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::chains of more than two registries resolve nearest first",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::describe() clones inherit through the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::local entries merge over parent entries, local wins on conflicts",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::lookup order: local(child) > local(clone parent) > parentRegistry(child) > parentRegistry(clone parent)",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::merge is shallow",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::parent registry id is not inherited",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::toJSONSchema does not extract parent registry ids as $defs",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::toJSONSchema metadata option emits merged metadata"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 48,
+      "operator": "negated `if` condition",
+      "original_line": "if (parent !== undefined && !(parent instanceof $ZodRegistry || isRegistryLike(parent))) {",
+      "mutated_line": "if (!(parent !== undefined && !(parent instanceof $ZodRegistry || isRegistryLike(parent)))) {",
+      "id": "m13",
+      "reward": 0.451613,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a local undefined masks the inherited value and is omitted",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a masking undefined on the clone parent hides the parent registry's value for the clone",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::chains of more than two registries resolve nearest first",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::clear() and remove() only affect local entries",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::cycle detection walks through registries from another zod copy",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::describe() clones inherit through the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::falls back to parent registry for unregistered schemas",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::getOwn returns only local metadata",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::has consults the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::local entries merge over parent entries, local wins on conflicts"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 93,
+      "operator": "`===` -> `!==`",
+      "original_line": "for (const k in f) if (f[k] === undefined) delete f[k];",
+      "mutated_line": "for (const k in f) if (f[k] !== undefined) delete f[k];",
+      "id": "m14",
+      "reward": 0.709677,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a local undefined masks the inherited value and is omitted",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a masking undefined on the clone parent hides the parent registry's value for the clone",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::chains of more than two registries resolve nearest first",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::clear() and remove() only affect local entries",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::describe() clones inherit through the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::falls back to parent registry for unregistered schemas",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::local entries merge over parent entries, local wins on conflicts",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::lookup order: local(child) > local(clone parent) > parentRegistry(child) > parentRegistry(clone parent)",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::merge is shallow",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::parent mutations after creation are reflected"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 111,
+      "operator": "`!==` -> `===`",
+      "original_line": "return this._map.has(schema) || (this.parent !== undefined && this.parent.has(schema));",
+      "mutated_line": "return this._map.has(schema) || (this.parent === undefined && this.parent.has(schema));",
+      "id": "m15",
+      "reward": 0.919355,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::clear() and remove() only affect local entries",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::has consults the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::parent registry id is not inherited",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::registry from another zod copy (not instanceof) is accepted as parent",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::setParent attaches, replaces and detaches the parent"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/json-schema-processors.ts",
+      "line": 792,
+      "operator": "dropped `!`",
+      "original_line": "...(!params?.metadata && registry.parent && { metadata: registry as $ZodRegistry<any> }),",
+      "mutated_line": "...(params?.metadata && registry.parent && { metadata: registry as $ZodRegistry<any> }),",
+      "id": "m16",
+      "reward": 0.967742,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::toJSONSchema(registry) emits only local ids and inlines schemas whose id comes from the parent",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::toJSONSchema(registry) uses a parented registry as its metadata source"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 48,
+      "operator": "`&&` -> `||`",
+      "original_line": "if (parent !== undefined && !(parent instanceof $ZodRegistry || isRegistryLike(parent))) {",
+      "mutated_line": "if (parent !== undefined || !(parent instanceof $ZodRegistry || isRegistryLike(parent))) {",
+      "id": "m17",
+      "reward": 0.451613,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a local undefined masks the inherited value and is omitted",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a masking undefined on the clone parent hides the parent registry's value for the clone",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::chains of more than two registries resolve nearest first",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::clear() and remove() only affect local entries",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::cycle detection walks through registries from another zod copy",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::describe() clones inherit through the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::falls back to parent registry for unregistered schemas",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::getOwn returns only local metadata",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::has consults the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::local entries merge over parent entries, local wins on conflicts"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 111,
+      "operator": "`||` -> `&&`",
+      "original_line": "return this._map.has(schema) || (this.parent !== undefined && this.parent.has(schema));",
+      "mutated_line": "return this._map.has(schema) && (this.parent !== undefined && this.parent.has(schema));",
+      "id": "m18",
+      "reward": 0.903226,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a local undefined masks the inherited value and is omitted",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::chains of more than two registries resolve nearest first",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::clear() and remove() only affect local entries",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::has consults the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::parent registry id is not inherited",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::registry from another zod copy (not instanceof) is accepted as parent"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/json-schema-processors.ts",
+      "line": 792,
+      "operator": "`&&` -> `||`",
+      "original_line": "...(!params?.metadata && registry.parent && { metadata: registry as $ZodRegistry<any> }),",
+      "mutated_line": "...(!params?.metadata && registry.parent || { metadata: registry as $ZodRegistry<any> }),",
+      "id": "m19",
+      "reward": 0.967742,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::toJSONSchema(registry) emits only local ids and inlines schemas whose id comes from the parent",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::toJSONSchema(registry) uses a parented registry as its metadata source"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 48,
+      "operator": "dropped `!`",
+      "original_line": "if (parent !== undefined && !(parent instanceof $ZodRegistry || isRegistryLike(parent))) {",
+      "mutated_line": "if (parent !== undefined && (parent instanceof $ZodRegistry || isRegistryLike(parent))) {",
+      "id": "m20",
+      "reward": 0.451613,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a local undefined masks the inherited value and is omitted",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a masking undefined on the clone parent hides the parent registry's value for the clone",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::chains of more than two registries resolve nearest first",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::clear() and remove() only affect local entries",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::cycle detection walks through registries from another zod copy",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::describe() clones inherit through the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::falls back to parent registry for unregistered schemas",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::getOwn returns only local metadata",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::has consults the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::local entries merge over parent entries, local wins on conflicts"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 111,
+      "operator": "`&&` -> `||`",
+      "original_line": "return this._map.has(schema) || (this.parent !== undefined && this.parent.has(schema));",
+      "mutated_line": "return this._map.has(schema) || (this.parent !== undefined || this.parent.has(schema));",
+      "id": "m21",
+      "reward": 0.919355,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::has consults the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::parent mutations after creation are reflected",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::registry from another zod copy (not instanceof) is accepted as parent",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::setParent attaches, replaces and detaches the parent",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::setParent rejects cycles anywhere in the chain"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 48,
+      "operator": "`||` -> `&&`",
+      "original_line": "if (parent !== undefined && !(parent instanceof $ZodRegistry || isRegistryLike(parent))) {",
+      "mutated_line": "if (parent !== undefined && !(parent instanceof $ZodRegistry && isRegistryLike(parent))) {",
+      "id": "m22",
+      "reward": 0.967742,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::cycle detection walks through registries from another zod copy",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::registry from another zod copy (not instanceof) is accepted as parent"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/registries.ts",
+      "line": 111,
+      "operator": "`return X` -> `return undefined`",
+      "original_line": "return this._map.has(schema) || (this.parent !== undefined && this.parent.has(schema));",
+      "mutated_line": "return undefined;",
+      "id": "m23",
+      "reward": 0.854839,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::a local undefined masks the inherited value and is omitted",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::chains of more than two registries resolve nearest first",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::clear() and remove() only affect local entries",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::has consults the chain",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::parent mutations after creation are reflected",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::parent registry id is not inherited",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::registry from another zod copy (not instanceof) is accepted as parent",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::setParent attaches, replaces and detaches the parent",
+        "packages/zod/src/v4/classic/tests/registry-fallback-chain-z.test.ts::setParent rejects cycles anywhere in the chain"
+      ]
+    }
+  ]
+}

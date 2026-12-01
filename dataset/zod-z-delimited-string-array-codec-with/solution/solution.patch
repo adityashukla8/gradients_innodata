@@ -1,0 +1,247 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df6..1ded1c95 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -2553,6 +2553,54 @@ export function invertCodec<A extends core.SomeType, B extends core.SomeType>(co
+   }) as any;
+ }
+ 
++// ZodDelimited
++export interface ZodDelimited<T extends core.SomeType = core.$ZodType>
++  extends ZodCodec<ZodString, ZodArray<T>>,
++    core.$ZodDelimited<T, ZodString, ZodArray<T>> {
++  "~standard": ZodStandardSchemaWithJSON<this>;
++  _zod: core.$ZodDelimitedInternals<T, ZodString, ZodArray<T>>;
++  def: core.$ZodDelimitedDef<T, ZodString, ZodArray<T>>;
++  element: T;
++  min(minLength: number, params?: string | core.$ZodCheckMinLengthParams): this;
++  nonempty(params?: string | core.$ZodCheckMinLengthParams): this;
++  max(maxLength: number, params?: string | core.$ZodCheckMaxLengthParams): this;
++  length(len: number, params?: string | core.$ZodCheckLengthEqualsParams): this;
++}
++export const ZodDelimited: core.$constructor<ZodDelimited> = /*@__PURE__*/ core.$constructor<ZodDelimited>(
++  "ZodDelimited",
++  (inst, def) => {
++    ZodCodec.init(inst as any, def as any);
++    core.$ZodDelimited.init(inst, def);
++    inst._zod.processJSONSchema = (ctx, json, params) => processors.delimitedProcessor(inst, ctx, json, params);
++    inst.element = def.out._zod.def.element;
++  },
++  {
++    min(n, params) {
++      return this.check(checks.minLength(n, params));
++    },
++    nonempty(params) {
++      return this.check(checks.minLength(1, params));
++    },
++    max(n, params) {
++      return this.check(checks.maxLength(n, params));
++    },
++    length(n, params) {
++      return this.check(checks.length(n, params));
++    },
++  }
++);
++
++export function delimited<T extends core.SomeType>(
++  element: T,
++  params?: string | core.$ZodDelimitedParams
++): ZodDelimited<T> {
++  return core._delimited(
++    { Delimited: ZodDelimited as any, String: ZodString, Array: ZodArray },
++    element as any,
++    params
++  ) as any;
++}
++
+ // ZodPreprocess
+ export interface ZodPreprocess<B extends core.SomeType = core.$ZodType, I = unknown>
+   extends ZodPipe<core.$ZodTransform<unknown, I>, B>,
+diff --git a/packages/zod/src/v4/core/api.ts b/packages/zod/src/v4/core/api.ts
+index 48c26d45..e4cd3cbc 100644
+--- a/packages/zod/src/v4/core/api.ts
++++ b/packages/zod/src/v4/core/api.ts
+@@ -1835,6 +1835,73 @@ export function _stringbool(
+   return codec;
+ }
+ 
++/////////    DELIMITED   /////////
++
++export interface $ZodDelimitedParams extends TypeParams {
++  /** @default `","` */
++  separator?: string | undefined;
++  /** Trim whitespace around each piece. @default `true` */
++  trim?: boolean | undefined;
++  /** Pass empty pieces to the item schema instead of reporting `too_small`. @default `false` */
++  allowEmpty?: boolean | undefined;
++}
++
++// @__NO_SIDE_EFFECTS__
++export function _delimited<T extends schemas.$ZodType>(
++  Classes: {
++    Delimited?: typeof schemas.$ZodDelimited;
++    String?: typeof schemas.$ZodString;
++    Array?: typeof schemas.$ZodArray;
++  },
++  element: T,
++  _params?: string | $ZodDelimitedParams
++): schemas.$ZodDelimited<T> {
++  const params = util.normalizeParams(_params);
++  const separator = params.separator ?? ",";
++  if (typeof separator !== "string" || separator === "") {
++    throw new Error("z.delimited() separator must be a non-empty string");
++  }
++  const trim = params.trim ?? true;
++  const allowEmpty = params.allowEmpty ?? false;
++
++  const _Delimited = Classes.Delimited ?? schemas.$ZodDelimited;
++  const _String = Classes.String ?? schemas.$ZodString;
++  const _Array = Classes.Array ?? schemas.$ZodArray;
++
++  const schema: schemas.$ZodDelimited<T> = new _Delimited({
++    type: "pipe",
++    in: new _String({ type: "string", error: params.error }) as any,
++    out: new _Array({ type: "array", element, error: params.error }) as any,
++    separator,
++    trim,
++    allowEmpty,
++    transform: ((input: string, payload: schemas.ParsePayload<string>) => {
++      if ((trim ? input.trim() : input) === "") return [];
++      const pieces = input.split(separator);
++      for (let i = 0; i < pieces.length; i++) {
++        const piece = trim ? pieces[i]!.trim() : pieces[i]!;
++        pieces[i] = piece;
++        if (piece === "" && !allowEmpty) {
++          payload.issues.push({
++            code: "too_small",
++            origin: "string",
++            minimum: 1,
++            inclusive: true,
++            input: piece,
++            path: [i],
++            inst: schema,
++          });
++        }
++      }
++      return pieces;
++    }) as any,
++    reverseTransform: ((input: unknown[]) => input.join(separator)) as any,
++    error: params.error,
++  }) as any;
++
++  return schema;
++}
++
+ // @__NO_SIDE_EFFECTS__
+ export function _stringFormat<Format extends string>(
+   Class: typeof schemas.$ZodCustomStringFormat,
+diff --git a/packages/zod/src/v4/core/json-schema-processors.ts b/packages/zod/src/v4/core/json-schema-processors.ts
+index e69f9073..9c9000bc 100644
+--- a/packages/zod/src/v4/core/json-schema-processors.ts
++++ b/packages/zod/src/v4/core/json-schema-processors.ts
+@@ -696,6 +696,16 @@ export const pipeProcessor: Processor<schemas.$ZodPipe> = (schema, ctx, _json, p
+   seen.ref = innerType;
+ };
+ 
++export const delimitedProcessor: Processor<schemas.$ZodDelimited> = (schema, ctx, _json, params) => {
++  pipeProcessor(schema as any, ctx, _json, params);
++  if (ctx.io === "input") return;
++  // array checks live on the delimited schema itself
++  const json = _json as JSONSchema.ArraySchema;
++  const { minimum, maximum } = schema._zod.bag as { minimum?: number; maximum?: number };
++  if (typeof minimum === "number") json.minItems = minimum;
++  if (typeof maximum === "number") json.maxItems = maximum;
++};
++
+ export const readonlyProcessor: Processor<schemas.$ZodReadonly> = (schema, ctx, json, params) => {
+   const def = schema._zod.def as schemas.$ZodReadonlyDef;
+   process(def.innerType, ctx as any, params);
+diff --git a/packages/zod/src/v4/core/schemas.ts b/packages/zod/src/v4/core/schemas.ts
+index 893ff942..fff3b8fe 100644
+--- a/packages/zod/src/v4/core/schemas.ts
++++ b/packages/zod/src/v4/core/schemas.ts
+@@ -4414,6 +4414,46 @@ function handleCodecTxResult(left: ParsePayload, value: any, nextSchema: SomeTyp
+   return nextSchema._zod.run({ value, issues: left.issues }, ctx);
+ }
+ 
++////////////////////////////////////////////
++////////////////////////////////////////////
++//////////                        //////////
++//////////      $ZodDelimited     //////////
++//////////                        //////////
++////////////////////////////////////////////
++////////////////////////////////////////////
++export interface $ZodDelimitedDef<
++  T extends SomeType = $ZodType,
++  A extends SomeType = $ZodString<string>,
++  B extends SomeType = $ZodArray<T>,
++> extends $ZodCodecDef<A, B> {
++  separator: string;
++  trim: boolean;
++  allowEmpty: boolean;
++}
++
++export interface $ZodDelimitedInternals<
++  T extends SomeType = $ZodType,
++  A extends SomeType = $ZodString<string>,
++  B extends SomeType = $ZodArray<T>,
++> extends $ZodCodecInternals<A, B> {
++  def: $ZodDelimitedDef<T, A, B>;
++}
++
++export interface $ZodDelimited<
++  T extends SomeType = $ZodType,
++  A extends SomeType = $ZodString<string>,
++  B extends SomeType = $ZodArray<T>,
++> extends $ZodType {
++  _zod: $ZodDelimitedInternals<T, A, B>;
++}
++
++export const $ZodDelimited: core.$constructor<$ZodDelimited> = /*@__PURE__*/ core.$constructor(
++  "$ZodDelimited",
++  (inst, def) => {
++    $ZodCodec.init(inst as any, def as any);
++  }
++);
++
+ /////////////////////////////////////////////////
+ /////////////////////////////////////////////////
+ //////////                             //////////
+diff --git a/packages/zod/src/v4/mini/schemas.ts b/packages/zod/src/v4/mini/schemas.ts
+index d4ca9c81..e1250b79 100644
+--- a/packages/zod/src/v4/mini/schemas.ts
++++ b/packages/zod/src/v4/mini/schemas.ts
+@@ -1747,6 +1747,33 @@ export function invertCodec<A extends SomeType, B extends SomeType>(codec: ZodMi
+   }) as any;
+ }
+ 
++// ZodMiniDelimited
++export interface ZodMiniDelimited<T extends SomeType = core.$ZodType>
++  extends ZodMiniCodec<ZodMiniString<string>, ZodMiniArray<T>>,
++    core.$ZodDelimited<T, ZodMiniString<string>, ZodMiniArray<T>> {
++  _zod: core.$ZodDelimitedInternals<T, ZodMiniString<string>, ZodMiniArray<T>>;
++  def: core.$ZodDelimitedDef<T, ZodMiniString<string>, ZodMiniArray<T>>;
++}
++export const ZodMiniDelimited: core.$constructor<ZodMiniDelimited> = /*@__PURE__*/ core.$constructor(
++  "ZodMiniDelimited",
++  (inst, def) => {
++    ZodMiniCodec.init(inst as any, def as any);
++    core.$ZodDelimited.init(inst as any, def as any);
++  }
++);
++
++// @__NO_SIDE_EFFECTS__
++export function delimited<T extends SomeType>(
++  element: T,
++  params?: string | core.$ZodDelimitedParams
++): ZodMiniDelimited<T> {
++  return core._delimited(
++    { Delimited: ZodMiniDelimited as any, String: ZodMiniString, Array: ZodMiniArray },
++    element as any,
++    params
++  ) as any;
++}
++
+ // ZodMiniReadonly
+ export interface ZodMiniReadonly<T extends SomeType = core.$ZodType>
+   extends _ZodMiniType<core.$ZodReadonlyInternals<T>> {

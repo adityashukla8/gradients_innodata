@@ -1,0 +1,430 @@
+{
+  "total": 24,
+  "killed": 20,
+  "score": 0.833,
+  "mutants": [
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 133,
+      "operator": "statement deleted",
+      "original_line": "slots.set(schema, slot);",
+      "mutated_line": ";",
+      "id": "m00",
+      "reward": 0.880952,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments move to the alias declaration instead of repeating on members",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::meta id names the alias and z.lazy recursion is supported",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::metadata option replaces the global registry for ids and comments",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::mutually recursive schemas alias only the schema the cycle re-enters",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases claim their ids before auto names are assigned",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases hoist id-carrying schemas in first-encounter order",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases reject duplicate and invalid ids",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::recursion respects io",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::recursive getter schema gets an auto-named alias",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::user ids take precedence and auto names skip taken ones"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 269,
+      "operator": "`return X` -> `return undefined`",
+      "original_line": "return atom(ro ? `Readonly<${t}>` : t);",
+      "mutated_line": "return undefined;",
+      "id": "m01",
+      "reward": 0.97619,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::readonly",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::records, maps and sets"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 261,
+      "operator": "`true` flipped",
+      "original_line": "return ro ? [{ t: `readonly ${t}`, c: true }] : atom(t);",
+      "mutated_line": "return ro ? [{ t: `readonly ${t}`, c: false }] : atom(t);",
+      "id": "m02",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 323,
+      "operator": "`!==` -> `===`",
+      "original_line": "if (io !== \"input\" && io !== \"output\") throw new Error(`Invalid io: expected \"input\" or \"output\"`);",
+      "mutated_line": "if (io === \"input\" && io !== \"output\") throw new Error(`Invalid io: expected \"input\" or \"output\"`);",
+      "id": "m03",
+      "reward": 0.892857,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::custom, function and bare transform render unknown in both io modes",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::default is required in output and optional in input",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::exactOptional keys and tuple items omit undefined in both io modes",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::invalid params throw",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::other wrappers: nullable, nonoptional, catch, promise, success",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::recursion respects io",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::transforms and pipes follow io",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::transforms only throw on the side of the pipe that is rendered",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::tuples with optional items and rest"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 266,
+      "operator": "`false` flipped",
+      "original_line": "const k = join(render(def.keyType, ctx, false, `${path}<key>`));",
+      "mutated_line": "const k = join(render(def.keyType, ctx, true, `${path}<key>`));",
+      "id": "m04",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 299,
+      "operator": "`true` flipped",
+      "original_line": "readonly: (schema: schemas.$ZodReadonly, ctx, _ro, path) => render(schema._zod.def.innerType, ctx, true, path),",
+      "mutated_line": "readonly: (schema: schemas.$ZodReadonly, ctx, _ro, path) => render(schema._zod.def.innerType, ctx, false, path),",
+      "id": "m05",
+      "reward": 0.952381,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::arrays parenthesize compound elements",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments render member JSDoc following metadata inheritance",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases: ids are not inherited by clones and readonly uses inline",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::readonly"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 243,
+      "operator": "`return X` -> `return undefined`",
+      "original_line": "return atom(indentBlock(ctx, lines));",
+      "mutated_line": "return undefined;",
+      "id": "m06",
+      "reward": 0.714286,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::arrays parenthesize compound elements",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments move to the alias declaration instead of repeating on members",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments render member JSDoc following metadata inheritance",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::default is required in output and optional in input",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::exactOptional keys and tuple items omit undefined in both io modes",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::meta id names the alias and z.lazy recursion is supported",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::metadata option replaces the global registry for ids and comments",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::mutually recursive schemas alias only the schema the cycle re-enters",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases claim their ids before auto names are assigned",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases hoist id-carrying schemas in first-encounter order"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 101,
+      "operator": "dropped `!`",
+      "original_line": "if (typeof v === \"number\" && !Number.isFinite(v)) return \"number\";",
+      "mutated_line": "if (typeof v === \"number\" && Number.isFinite(v)) return \"number\";",
+      "id": "m07",
+      "reward": 0.988095,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::literals and enums"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 120,
+      "operator": "statement deleted",
+      "original_line": "ctx.aliases.push(alias);",
+      "mutated_line": ";",
+      "id": "m08",
+      "reward": 0.869048,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments move to the alias declaration instead of repeating on members",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::meta id names the alias and z.lazy recursion is supported",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::metadata option replaces the global registry for ids and comments",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::mutually recursive schemas alias only the schema the cycle re-enters",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases claim their ids before auto names are assigned",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases hoist id-carrying schemas in first-encounter order",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases reject duplicate and invalid ids",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases: ids are not inherited by clones and readonly uses inline",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::recursion respects io",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::recursive getter schema gets an auto-named alias"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 106,
+      "operator": "dropped `!`",
+      "original_line": "if (!ctx.comments) return undefined;",
+      "mutated_line": "if (ctx.comments) return undefined;",
+      "id": "m09",
+      "reward": 0.952381,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments move to the alias declaration instead of repeating on members",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments render member JSDoc following metadata inheritance",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::metadata option replaces the global registry for ids and comments",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases: ids are not inherited by clones and readonly uses inline"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 344,
+      "operator": "`false` flipped",
+      "original_line": "const expr = join(render(schema, ctx, false, \"\"));",
+      "mutated_line": "const expr = join(render(schema, ctx, true, \"\"));",
+      "id": "m10",
+      "reward": 0.702381,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::arrays parenthesize compound elements",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments move to the alias declaration instead of repeating on members",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments render member JSDoc following metadata inheritance",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::default is required in output and optional in input",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::exactOptional keys and tuple items omit undefined in both io modes",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::meta id names the alias and z.lazy recursion is supported",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::metadata option replaces the global registry for ids and comments",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::mutually recursive schemas alias only the schema the cycle re-enters",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases claim their ids before auto names are assigned",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases hoist id-carrying schemas in first-encounter order"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 241,
+      "operator": "`!==` -> `===`",
+      "original_line": "if (rest !== \"never\") lines.push(`${prefix}[key: string]: ${rest};`);",
+      "mutated_line": "if (rest === \"never\") lines.push(`${prefix}[key: string]: ${rest};`);",
+      "id": "m11",
+      "reward": 0.988095,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::strict, loose and catchall objects"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 62,
+      "operator": "`&&` -> `||`",
+      "original_line": "const isAliasName = (id: unknown): id is string => typeof id === \"string\" && IDENT.test(id) && !RESERVED.has(id);",
+      "mutated_line": "const isAliasName = (id: unknown): id is string => typeof id === \"string\" && IDENT.test(id) || !RESERVED.has(id);",
+      "id": "m12",
+      "reward": 0.97619,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::meta id names the alias and z.lazy recursion is supported",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases reject duplicate and invalid ids"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 274,
+      "operator": "`false` flipped",
+      "original_line": "const k = join(render(def.keyType, ctx, false, `${path}<key>`));",
+      "mutated_line": "const k = join(render(def.keyType, ctx, true, `${path}<key>`));",
+      "id": "m13",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 153,
+      "operator": "dropped `!`",
+      "original_line": "if (!slot.alias) return out;",
+      "mutated_line": "if (slot.alias) return out;",
+      "id": "m14",
+      "reward": 0.428571,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::arrays parenthesize compound elements",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments move to the alias declaration instead of repeating on members",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments render member JSDoc following metadata inheritance",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::custom, function and bare transform render unknown in both io modes",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::default is required in output and optional in input",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::exactOptional keys and tuple items omit undefined in both io modes",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::exported from classic, mini and core with typed params",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::leaf any",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::leaf bigint",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::leaf boolean"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 309,
+      "operator": "`===` -> `!==`",
+      "original_line": "return ctx.io === \"input\" ? union(inner, promise) : promise;",
+      "mutated_line": "return ctx.io !== \"input\" ? union(inner, promise) : promise;",
+      "id": "m15",
+      "reward": 0.988095,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::other wrappers: nullable, nonoptional, catch, promise, success"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 232,
+      "operator": "`false` flipped",
+      "original_line": "const value = join(render(field, ctx, false, keyPath(path, key)));",
+      "mutated_line": "const value = join(render(field, ctx, true, keyPath(path, key)));",
+      "id": "m16",
+      "reward": 0.857143,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments move to the alias declaration instead of repeating on members",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::meta id names the alias and z.lazy recursion is supported",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::metadata option replaces the global registry for ids and comments",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::mutually recursive schemas alias only the schema the cycle re-enters",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases claim their ids before auto names are assigned",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases hoist id-carrying schemas in first-encounter order",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases reject duplicate and invalid ids",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases: ids are not inherited by clones and readonly uses inline",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::nested objects and indent option",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::readonly"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 144,
+      "operator": "statement deleted",
+      "original_line": "ctx.owners.set(id, schema);",
+      "mutated_line": ";",
+      "id": "m17",
+      "reward": 0.988095,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases reject duplicate and invalid ids"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 324,
+      "operator": "constant 2 -> 3",
+      "original_line": "const indent = params?.indent ?? 2;",
+      "mutated_line": "const indent = params?.indent ?? 3;",
+      "id": "m18",
+      "reward": 0.738095,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments move to the alias declaration instead of repeating on members",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments render member JSDoc following metadata inheritance",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::default is required in output and optional in input",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::exactOptional keys and tuple items omit undefined in both io modes",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::meta id names the alias and z.lazy recursion is supported",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::metadata option replaces the global registry for ids and comments",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::mutually recursive schemas alias only the schema the cycle re-enters",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases claim their ids before auto names are assigned",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases hoist id-carrying schemas in first-encounter order",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases reject duplicate and invalid ids"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 292,
+      "operator": "`return X` -> `return undefined`",
+      "original_line": "return schema._zod.traits.has(\"$ZodExactOptional\") ? inner : union(inner, atom(\"undefined\"));",
+      "mutated_line": "return undefined;",
+      "id": "m19",
+      "reward": 0.821429,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments move to the alias declaration instead of repeating on members",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments render member JSDoc following metadata inheritance",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::default is required in output and optional in input",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::exactOptional keys and tuple items omit undefined in both io modes",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::exported from classic, mini and core with typed params",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::mutually recursive schemas alias only the schema the cycle re-enters",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases claim their ids before auto names are assigned",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases hoist id-carrying schemas in first-encounter order",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases: ids are not inherited by clones and readonly uses inline",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::object with default 2-space indent and optional key"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 140,
+      "operator": "`!==` -> `===`",
+      "original_line": "if (id !== undefined) {",
+      "mutated_line": "if (id === undefined) {",
+      "id": "m20",
+      "reward": 0.928571,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::comments move to the alias declaration instead of repeating on members",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::metadata option replaces the global registry for ids and comments",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases claim their ids before auto names are assigned",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases hoist id-carrying schemas in first-encounter order",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases reject duplicate and invalid ids",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::named aliases: ids are not inherited by clones and readonly uses inline"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 248,
+      "operator": "`true` flipped",
+      "original_line": "return ro ? [{ t: `readonly ${t}`, c: true }] : atom(t);",
+      "mutated_line": "return ro ? [{ t: `readonly ${t}`, c: false }] : atom(t);",
+      "id": "m21",
+      "reward": 0.988095,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::arrays parenthesize compound elements"
+      ]
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 24,
+      "operator": "`true` flipped",
+      "original_line": "c?: true;",
+      "mutated_line": "c?: false;",
+      "id": "m22",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "packages/zod/src/v4/core/to-typescript.ts",
+      "line": 81,
+      "operator": "`!==` -> `===`",
+      "original_line": "const without = (r: Rendered, t: string): Rendered => r.filter((m) => m.t !== t);",
+      "mutated_line": "const without = (r: Rendered, t: string): Rendered => r.filter((m) => m.t === t);",
+      "id": "m23",
+      "reward": 0.964286,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::default is required in output and optional in input",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::other wrappers: nullable, nonoptional, catch, promise, success",
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::tuples with optional items and rest"
+      ]
+    }
+  ]
+}

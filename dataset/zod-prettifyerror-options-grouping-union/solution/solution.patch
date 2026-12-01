@@ -1,0 +1,186 @@
+diff --git a/packages/zod/src/v4/classic/external.ts b/packages/zod/src/v4/classic/external.ts
+index 95ee454a..53308376 100644
+--- a/packages/zod/src/v4/classic/external.ts
++++ b/packages/zod/src/v4/classic/external.ts
+@@ -7,7 +7,7 @@ export * from "./compat.js";
+ 
+ export type { infer } from "../core/index.js";
+ export type { JSONType } from "../core/util.js";
+-export type { CompileOptions } from "../core/index.js";
++export type { CompileOptions, PrettifyErrorOptions } from "../core/index.js";
+ export {
+   globalRegistry,
+   type GlobalMeta,
+diff --git a/packages/zod/src/v4/core/errors.ts b/packages/zod/src/v4/core/errors.ts
+index 862d0e4d..7d7526a7 100644
+--- a/packages/zod/src/v4/core/errors.ts
++++ b/packages/zod/src/v4/core/errors.ts
+@@ -530,17 +530,146 @@ export function toDotPath(_path: readonly (string | number | symbol | StandardSc
+   return segs.join("");
+ }
+ 
+-export function prettifyError(error: StandardSchemaV1.FailureResult): string {
+-  const lines: string[] = [];
+-  // sort by path length
+-  const issues = [...error.issues].sort((a, b) => (a.path ?? []).length - (b.path ?? []).length);
++export interface PrettifyErrorOptions {
++  /** Emit one `→ at <path>` header per distinct path with its messages beneath. */
++  groupByPath?: boolean;
++  /** How `invalid_union` issues show their branch errors: hidden, every branch, or only the closest branch. */
++  unionErrors?: "collapse" | "expand" | "best";
++  /** Render the nested `issues` of `invalid_key` and `invalid_element` issues beneath them. */
++  nestedIssues?: boolean;
++  /** Maximum number of top-level issues to print; must be a positive integer or `Infinity`. */
++  maxIssues?: number;
++  /** Produces the text printed for each rendered issue in place of `issue.message`. */
++  mapper?: (issue: StandardSchemaV1.Issue) => string;
++}
++
++type PrettifyPath = readonly (PropertyKey | StandardSchemaV1.PathSegment)[];
++
++interface PrettifyContext {
++  mode: "collapse" | "expand" | "best";
++  nested: boolean;
++  mapper: ((issue: StandardSchemaV1.Issue) => string) | undefined;
++}
++
++const sortByPathLength = <T extends StandardSchemaV1.Issue>(issues: readonly T[]): T[] =>
++  [...issues].sort((a, b) => (a.path ?? []).length - (b.path ?? []).length);
++
++// deepest relative path wins, then fewest issues, then lowest index
++function closestBranch(branches: readonly (readonly StandardSchemaV1.Issue[])[]): number {
++  let best = -1;
++  let bestDepth = -1;
++  let bestCount = 0;
++  for (let i = 0; i < branches.length; i++) {
++    const branch = branches[i];
++    if (!branch?.length) continue;
++    let depth = 0;
++    for (const iss of branch) depth = Math.max(depth, iss.path?.length ?? 0);
++    if (depth > bestDepth || (depth === bestDepth && branch.length < bestCount)) {
++      best = i;
++      bestDepth = depth;
++      bestCount = branch.length;
++    }
++  }
++  return best;
++}
++
++function prettifyIssues(
++  lines: string[],
++  issues: readonly StandardSchemaV1.Issue[],
++  path: PrettifyPath,
++  pad: string,
++  ctx: PrettifyContext
++): void {
++  for (const nested of sortByPathLength(issues)) {
++    prettifyIssue(lines, nested, [...path, ...(nested.path ?? [])], pad, ctx, true);
++  }
++}
+ 
+-  // Process each issue
+-  for (const issue of issues) {
+-    lines.push(`✖ ${issue.message}`);
+-    if (issue.path?.length) lines.push(`  → at ${toDotPath(issue.path)}`);
++function prettifyIssue(
++  lines: string[],
++  issue: StandardSchemaV1.Issue,
++  path: PrettifyPath,
++  pad: string,
++  ctx: PrettifyContext,
++  showPath: boolean
++): void {
++  lines.push(`${pad}✖ ${ctx.mapper ? ctx.mapper(issue) : issue.message}`);
++  if (showPath && path.length) lines.push(`${pad}  → at ${toDotPath(path)}`);
++  const iss = issue as any;
++  const inner = `${pad}    `;
++  if (iss.code === "invalid_union" && ctx.mode !== "collapse") {
++    if (iss.inclusive === false && Array.isArray(iss.matches) && iss.matches.length) {
++      lines.push(`${pad}  matched options: ${iss.matches.map((i: number) => i + 1).join(", ")}`);
++    }
++    const branches = iss.errors;
++    if (!Array.isArray(branches)) return;
++    if (ctx.mode === "best") {
++      const best = closestBranch(branches);
++      if (best === -1) return;
++      lines.push(`${pad}  closest option ${best + 1} of ${branches.length}:`);
++      prettifyIssues(lines, branches[best], path, inner, ctx);
++      return;
++    }
++    // branches rendering to identical text share one header
++    const blocks: { indices: number[]; text: string; lines: string[] }[] = [];
++    for (let i = 0; i < branches.length; i++) {
++      if (!branches[i]?.length) continue;
++      const block: string[] = [];
++      prettifyIssues(block, branches[i], path, inner, ctx);
++      const text = block.join("\n");
++      const same = blocks.find((b) => b.text === text);
++      if (same) same.indices.push(i + 1);
++      else blocks.push({ indices: [i + 1], text, lines: block });
++    }
++    for (const block of blocks) {
++      lines.push(`${pad}  ${block.indices.length > 1 ? "options" : "option"} ${block.indices.join(", ")}:`);
++      for (const line of block.lines) lines.push(line);
++    }
++  } else if (ctx.nested && (iss.code === "invalid_key" || iss.code === "invalid_element") && iss.issues?.length) {
++    lines.push(`${pad}  ${iss.code === "invalid_key" ? "key" : "value"} issues:`);
++    prettifyIssues(lines, iss.issues, path, inner, ctx);
++  }
++}
++
++export function prettifyError(error: StandardSchemaV1.FailureResult, options: PrettifyErrorOptions = {}): string {
++  const {
++    groupByPath = false,
++    unionErrors = "collapse",
++    nestedIssues = false,
++    maxIssues = Number.POSITIVE_INFINITY,
++    mapper,
++  } = options;
++  if (!(maxIssues >= 1) || (!Number.isInteger(maxIssues) && maxIssues !== Number.POSITIVE_INFINITY)) {
++    throw new RangeError(`maxIssues must be a positive integer, received ${maxIssues}`);
++  }
++  if (unionErrors !== "collapse" && unionErrors !== "expand" && unionErrors !== "best") {
++    throw new TypeError(`unionErrors must be "collapse", "expand" or "best", received ${String(unionErrors)}`);
++  }
++  const ctx: PrettifyContext = { mode: unionErrors, nested: nestedIssues, mapper };
++  const lines: string[] = [];
++  const sorted = sortByPathLength(error.issues);
++  const issues = sorted.slice(0, maxIssues);
++
++  if (groupByPath) {
++    const groups = new Map<string, { path: PrettifyPath; issues: StandardSchemaV1.Issue[] }>();
++    for (const issue of issues) {
++      const path = issue.path ?? [];
++      // root issues get a key no dot path can produce
++      const key = path.length ? `.${toDotPath(path)}` : "";
++      let group = groups.get(key);
++      if (!group) groups.set(key, (group = { path, issues: [] }));
++      group.issues.push(issue);
++    }
++    for (const [key, group] of groups) {
++      const pad = key === "" ? "" : "  ";
++      if (key !== "") lines.push(`→ at ${toDotPath(group.path)}`);
++      for (const issue of group.issues) prettifyIssue(lines, issue, group.path, pad, ctx, false);
++    }
++  } else {
++    for (const issue of issues) prettifyIssue(lines, issue, issue.path ?? [], "", ctx, true);
+   }
+ 
+-  // Convert Map to formatted string
++  const omitted = sorted.length - issues.length;
++  if (omitted > 0) lines.push(`… and ${omitted} more issue${omitted === 1 ? "" : "s"}`);
+   return lines.join("\n");
+ }
+diff --git a/packages/zod/src/v4/mini/external.ts b/packages/zod/src/v4/mini/external.ts
+index 8f41ffdd..3a843d30 100644
+--- a/packages/zod/src/v4/mini/external.ts
++++ b/packages/zod/src/v4/mini/external.ts
+@@ -7,7 +7,7 @@ export { input, output } from "./in-out.js";
+ 
+ export type { infer } from "../core/index.js";
+ export type { JSONType } from "../core/util.js";
+-export type { CompileOptions } from "../core/index.js";
++export type { CompileOptions, PrettifyErrorOptions } from "../core/index.js";
+ export {
+   globalRegistry,
+   registry,

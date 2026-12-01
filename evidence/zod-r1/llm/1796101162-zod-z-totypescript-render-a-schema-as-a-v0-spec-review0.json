@@ -1,0 +1,245 @@
+{
+  "tag": "zod-z-totypescript-render-a-schema-as-a-v0-spec-review0",
+  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/tasks/zod-z-totypescript-render-a-schema-as-a/repo",
+  "cmd": [
+    "claude",
+    "-p",
+    "--output-format",
+    "..."
+  ],
+  "prompt": "You are a strict reviewer of a coding-task package built from **zod**.\nAn engineer receives only `instruction.md` and the repository at the base commit;\nhidden tests check their implementation. Files in the current directory:\n- requirement document: `.taskforge/instruction.md`\n- reference implementation (hidden): `.taskforge/solution.patch`\n- hidden tests: `packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts`\n- tests that must pass (fail_to_pass): `.taskforge/fail_to_pass.json`\n\nReview the package against each criterion and return the JSON schema given:\n\n1. `traceability`: for EVERY test in fail_to_pass.json, cite the requirement\n   number(s) that make its expected outcome derivable. Mark `covered: false` if\n   a competent engineer following the document could reasonably implement\n   something different that fails this test (unspecified name, default, error\n   type, message text, ordering, formatting detail, edge case...).\n2. `behavior_in_tests`: important required behaviour described in the document\n   but not tested.\n3. `solution_leak`: does the document give away the implementation (code bodies,\n   private helper names, step-by-step algorithm beyond observable behaviour)?\n4. `typos`: typos in names, paths, commands or identifiers.\n5. `structured_data_schema`: if structured output is expected, is the exact\n   format normative?\n6. `realism`: is this a realistic feature request for this project?\n7. `test_quality`: are tests well structured, deterministic, testing public\n   behaviour only (no private internals that would reject a valid alternative\n   implementation)?\n\nSet `pass` true only if every fail_to_pass test is covered and there is no\nsolution leak, no typo, and no test that would reject a valid implementation.\nFor each problem give a concrete, actionable fix (document wording, or a test\nthat over-constrains the implementation).\n",
+  "result": "{\"pass\":true,\"traceability\":[{\"test\":\"leaf %s (string, number, int, nan, boolean, bigint, symbol, undefined, null, void, never, any, unknown, date, file, string format)\",\"requirements\":[4],\"covered\":true},{\"test\":\"leaf template literal\",\"requirements\":[6],\"covered\":true},{\"test\":\"custom, function and bare transform render unknown in both io modes\",\"requirements\":[4],\"covered\":true},{\"test\":\"literals and enums\",\"requirements\":[5,7],\"covered\":true},{\"test\":\"object with default 2-space indent and optional key\",\"requirements\":[9,10,11],\"covered\":true},{\"test\":\"non-identifier keys are quoted\",\"requirements\":[9],\"covered\":true},{\"test\":\"nested objects and indent option\",\"requirements\":[2,9,12],\"covered\":true},{\"test\":\"strict, loose and catchall objects\",\"requirements\":[9],\"covered\":true},{\"test\":\"default is required in output and optional in input\",\"requirements\":[10,11],\"covered\":true},{\"test\":\"transforms and pipes follow io\",\"requirements\":[4,10,11],\"covered\":true},{\"test\":\"other wrappers: nullable, nonoptional, catch, promise, success\",\"requirements\":[7,11],\"covered\":true},{\"test\":\"arrays parenthesize compound elements\",\"requirements\":[8,12,15],\"covered\":true},{\"test\":\"tuples with optional items and rest\",\"requirements\":[10,11,12,13],\"covered\":true},{\"test\":\"records, maps and sets\",\"requirements\":[5,14],\"covered\":true},{\"test\":\"readonly\",\"requirements\":[15],\"covered\":true},{\"test\":\"unions flatten and intersections parenthesize unions\",\"requirements\":[7,8,9],\"covered\":true},{\"test\":\"recursive getter schema gets an auto-named alias\",\"requirements\":[16,9,10],\"covered\":true},{\"test\":\"meta id names the alias and z.lazy recursion is supported\",\"requirements\":[16,11],\"covered\":true},{\"test\":\"mutually recursive schemas alias only the schema the cycle re-enters\",\"requirements\":[16,13],\"covered\":true},{\"test\":\"user ids take precedence and auto names skip taken ones\",\"requirements\":[16],\"covered\":true},{\"test\":\"recursion respects io\",\"requirements\":[16,10,11],\"covered\":true},{\"test\":\"output is deterministic across calls\",\"requirements\":[3],\"covered\":true},{\"test\":\"invalid params throw\",\"requirements\":[2],\"covered\":true},{\"test\":\"exported from classic, mini and core with typed params\",\"requirements\":[1],\"covered\":true}],\"untested_requirements\":[\"Req 7: a union where every member is `never` renders `never` (only a single dropped `never` member is tested)\",\"Req 8: parentheses around a multi-member union on the right side of an intersection (only the left side is tested)\",\"Req 15: readonly passing through union/intersection/nullable wrappers (only optional is tested), and readonly on a catchall index signature\",\"Req 10: input-mode `?` for prefaulted object fields\",\"Req 13: rest elements that need parentheses because they are intersections or readonly arrays\"],\"solution_leak\":{\"leak\":false,\"details\":\"The document only describes observable output (format, parenthesization, alias naming). It points to toJSONSchema's input `required` logic as the behavior to match but doesn't name the private `inputOptin` helper or describe the slot/alias algorithm.\"},\"typos\":[],\"realism\":{\"score\":4,\"comment\":\"Users often ask for a schema-to-TypeScript-string renderer (zod-to-ts exists as a third-party package). It fits naturally next to toJSONSchema. The spec is very detailed, which is acceptable for a deterministic code generator.\"},\"structured_data_schema\":{\"applicable\":true,\"ok\":true,\"details\":\"The output string format is fully normative: newline and indent rules, `key?: T;` members, ` | ` joins, parenthesization, alias lines `type Name = body;` joined with `\\\\n`, and the exact error messages.\"},\"test_quality\":{\"ok\":true,\"comment\":\"Tests are deterministic and only use the public `z.toTypeScript` API and its exports. Each expected string follows from the stated rules. Minor points: the test name 'user ids take precedence' suggests user ids are reserved up front, but the assertion only needs first-come allocation, which matches Req 16, so it doesn't over-constrain. fail_to_pass.json lists every test twice (once bare and once with the path prefix, plus a 'leaf %s' template entry), which looks like a harness artifact rather than a problem with the tests. I couldn't run the suite here because command approval was denied, so this verdict comes from static comparison of the tests against solution.patch.\",\"overconstraining_tests\":[]},\"fixes\":[\"Optional: rename the test 'user ids take precedence and auto names skip taken ones' to 'aliases take valid unused ids first-come and auto names skip taken ones' so the name matches Req 16's first-come rule\",\"Optional: add assertions for an all-`never` union (`z.union([z.never(), z.never()])` \u2192 `never`) and for a right-hand union in an intersection (`z.intersection(z.string(), z.string().or(z.number()))` \u2192 `string & (string | number)`) to cover those parts of Req 7 and 8\",\"Optional: deduplicate the fail_to_pass.json entries so each test appears once\"]}",
+  "structured": {
+    "pass": true,
+    "traceability": [
+      {
+        "test": "leaf %s (string, number, int, nan, boolean, bigint, symbol, undefined, null, void, never, any, unknown, date, file, string format)",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "leaf template literal",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "custom, function and bare transform render unknown in both io modes",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "literals and enums",
+        "requirements": [
+          5,
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "object with default 2-space indent and optional key",
+        "requirements": [
+          9,
+          10,
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "non-identifier keys are quoted",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "nested objects and indent option",
+        "requirements": [
+          2,
+          9,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "strict, loose and catchall objects",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "default is required in output and optional in input",
+        "requirements": [
+          10,
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "transforms and pipes follow io",
+        "requirements": [
+          4,
+          10,
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "other wrappers: nullable, nonoptional, catch, promise, success",
+        "requirements": [
+          7,
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "arrays parenthesize compound elements",
+        "requirements": [
+          8,
+          12,
+          15
+        ],
+        "covered": true
+      },
+      {
+        "test": "tuples with optional items and rest",
+        "requirements": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "records, maps and sets",
+        "requirements": [
+          5,
+          14
+        ],
+        "covered": true
+      },
+      {
+        "test": "readonly",
+        "requirements": [
+          15
+        ],
+        "covered": true
+      },
+      {
+        "test": "unions flatten and intersections parenthesize unions",
+        "requirements": [
+          7,
+          8,
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "recursive getter schema gets an auto-named alias",
+        "requirements": [
+          16,
+          9,
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "meta id names the alias and z.lazy recursion is supported",
+        "requirements": [
+          16,
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "mutually recursive schemas alias only the schema the cycle re-enters",
+        "requirements": [
+          16,
+          13
+        ],
+        "covered": true
+      },
+      {
+        "test": "user ids take precedence and auto names skip taken ones",
+        "requirements": [
+          16
+        ],
+        "covered": true
+      },
+      {
+        "test": "recursion respects io",
+        "requirements": [
+          16,
+          10,
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "output is deterministic across calls",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "invalid params throw",
+        "requirements": [
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "exported from classic, mini and core with typed params",
+        "requirements": [
+          1
+        ],
+        "covered": true
+      }
+    ],
+    "untested_requirements": [
+      "Req 7: a union where every member is `never` renders `never` (only a single dropped `never` member is tested)",
+      "Req 8: parentheses around a multi-member union on the right side of an intersection (only the left side is tested)",
+      "Req 15: readonly passing through union/intersection/nullable wrappers (only optional is tested), and readonly on a catchall index signature",
+      "Req 10: input-mode `?` for prefaulted object fields",
+      "Req 13: rest elements that need parentheses because they are intersections or readonly arrays"
+    ],
+    "solution_leak": {
+      "leak": false,
+      "details": "The document only describes observable output (format, parenthesization, alias naming). It points to toJSONSchema's input `required` logic as the behavior to match but doesn't name the private `inputOptin` helper or describe the slot/alias algorithm."
+    },
+    "typos": [],
+    "realism": {
+      "score": 4,
+      "comment": "Users often ask for a schema-to-TypeScript-string renderer (zod-to-ts exists as a third-party package). It fits naturally next to toJSONSchema. The spec is very detailed, which is acceptable for a deterministic code generator."
+    },
+    "structured_data_schema": {
+      "applicable": true,
+      "ok": true,
+      "details": "The output string format is fully normative: newline and indent rules, `key?: T;` members, ` | ` joins, parenthesization, alias lines `type Name = body;` joined with `\\n`, and the exact error messages."
+    },
+    "test_quality": {
+      "ok": true,
+      "comment": "Tests are deterministic and only use the public `z.toTypeScript` API and its exports. Each expected string follows from the stated rules. Minor points: the test name 'user ids take precedence' suggests user ids are reserved up front, but the assertion only needs first-come allocation, which matches Req 16, so it doesn't over-constrain. fail_to_pass.json lists every test twice (once bare and once with the path prefix, plus a 'leaf %s' template entry), which looks like a harness artifact rather than a problem with the tests. I couldn't run the suite here because command approval was denied, so this verdict comes from static comparison of the tests against solution.patch.",
+      "overconstraining_tests": []
+    },
+    "fixes": [
+      "Optional: rename the test 'user ids take precedence and auto names skip taken ones' to 'aliases take valid unused ids first-come and auto names skip taken ones' so the name matches Req 16's first-come rule",
+      "Optional: add assertions for an all-`never` union (`z.union([z.never(), z.never()])` \u2192 `never`) and for a right-hand union in an intersection (`z.intersection(z.string(), z.string().or(z.number()))` \u2192 `string & (string | number)`) to cover those parts of Req 7 and 8",
+      "Optional: deduplicate the fail_to_pass.json entries so each test appears once"
+    ]
+  },
+  "session_id": "debd4ed4-325d-4450-8232-d7acf47bda51",
+  "cost_usd": 0.4947277,
+  "model": "claude-opus-5-5",
+  "turns": 8,
+  "seconds": 75.9,
+  "ok": true
+}

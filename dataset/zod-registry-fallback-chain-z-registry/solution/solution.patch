@@ -1,0 +1,147 @@
+diff --git a/packages/zod/src/v4/classic/external.ts b/packages/zod/src/v4/classic/external.ts
+index 95ee454a..36c09880 100644
+--- a/packages/zod/src/v4/classic/external.ts
++++ b/packages/zod/src/v4/classic/external.ts
+@@ -12,6 +12,7 @@ export {
+   globalRegistry,
+   type GlobalMeta,
+   registry,
++  type RegistryParams,
+   config,
+   memoizer,
+   $output,
+diff --git a/packages/zod/src/v4/core/json-schema-processors.ts b/packages/zod/src/v4/core/json-schema-processors.ts
+index e69f9073..f2039678 100644
+--- a/packages/zod/src/v4/core/json-schema-processors.ts
++++ b/packages/zod/src/v4/core/json-schema-processors.ts
+@@ -786,7 +786,12 @@ export function toJSONSchema(
+   if ("_idmap" in input) {
+     // Registry case
+     const registry = input as $ZodRegistry<{ id?: string | undefined }>;
+-    const ctx = initializeContext({ ...params, processors: allProcessors });
++    // a registry with a parent is its own metadata view
++    const ctx = initializeContext({
++      ...params,
++      ...(!params?.metadata && registry.parent && { metadata: registry as $ZodRegistry<any> }),
++      processors: allProcessors,
++    });
+     const defs: any = {};
+ 
+     // First pass: process all schemas to build the seen map
+diff --git a/packages/zod/src/v4/core/registries.ts b/packages/zod/src/v4/core/registries.ts
+index cdd19e79..17ca92b1 100644
+--- a/packages/zod/src/v4/core/registries.ts
++++ b/packages/zod/src/v4/core/registries.ts
+@@ -24,11 +24,36 @@ export type $replace<Meta, S extends $ZodType> = Meta extends $output
+           : Meta;
+ 
+ type MetadataType = object | undefined;
++
++export interface RegistryParams {
++  /** Registry consulted for metadata this registry doesn't hold; local entries win and `id` is never inherited. */
++  parent?: $ZodRegistry<any, any> | undefined;
++}
++
+ export class $ZodRegistry<Meta extends MetadataType = MetadataType, Schema extends $ZodType = $ZodType> {
+   _meta!: Meta;
+   _schema!: Schema;
+   _map: WeakMap<Schema, $replace<Meta, Schema>> = new WeakMap();
+   _idmap: Map<string, Schema> = new Map();
++  readonly parent: $ZodRegistry<any, any> | undefined;
++
++  constructor(params?: RegistryParams) {
++    this.parent = undefined;
++    this.setParent(params?.parent);
++  }
++
++  /** Replaces the fallback registry; `undefined` detaches it. */
++  setParent(parent: $ZodRegistry<any, any> | undefined): this {
++    // duck-typed so a registry from another zod copy still qualifies
++    if (parent !== undefined && !(parent instanceof $ZodRegistry || isRegistryLike(parent))) {
++      throw new TypeError("parent must be a $ZodRegistry");
++    }
++    for (let p: any = parent; p; p = p.parent) {
++      if (p === this) throw new Error("registry parent chain cannot contain a cycle");
++    }
++    (this as { parent: $ZodRegistry<any, any> | undefined }).parent = parent;
++    return this;
++  }
+ 
+   add<S extends Schema>(
+     schema: S,
+@@ -58,12 +83,23 @@ export class $ZodRegistry<Meta extends MetadataType = MetadataType, Schema exten
+   }
+ 
+   get<S extends Schema>(schema: S): $replace<Meta, S> | undefined {
+-    // return this._map.get(schema) as any;
++    const own = this.getOwn(schema);
++    const parent = this.parent;
++    if (!parent) return own;
++    const f: any = { ...parent.get(schema) };
++    delete f.id; // do not inherit id from the parent registry
++    Object.assign(f, own);
++    // a local `undefined` masks the inherited value
++    for (const k in f) if (f[k] === undefined) delete f[k];
++    return Object.keys(f).length ? f : undefined;
++  }
+ 
+-    // inherit metadata
++  /** Returns metadata held by this registry alone, ignoring `parent`. */
++  getOwn<S extends Schema>(schema: S): $replace<Meta, S> | undefined {
++    // inherit metadata from the clone parent
+     const p = schema._zod.parent as Schema;
+     if (p) {
+-      const pm: any = { ...(this.get(p) ?? {}) };
++      const pm: any = { ...(this.getOwn(p) ?? {}) };
+       delete pm.id; // do not inherit id
+       const f = { ...pm, ...this._map.get(schema) } as any;
+       return Object.keys(f).length ? f : undefined;
+@@ -72,7 +108,7 @@ export class $ZodRegistry<Meta extends MetadataType = MetadataType, Schema exten
+   }
+ 
+   has(schema: Schema): boolean {
+-    return this._map.has(schema);
++    return this._map.has(schema) || (this.parent !== undefined && this.parent.has(schema));
+   }
+ }
+ 
+@@ -86,9 +122,25 @@ export interface JSONSchemaMeta {
+ 
+ export interface GlobalMeta extends JSONSchemaMeta {}
+ 
++function isRegistryLike(value: any): boolean {
++  return (
++    !!value &&
++    typeof value === "object" &&
++    value._idmap instanceof Map &&
++    typeof value.get === "function" &&
++    typeof value.has === "function"
++  );
++}
++
+ // registries
+-export function registry<T extends MetadataType = MetadataType, S extends $ZodType = $ZodType>(): $ZodRegistry<T, S> {
+-  return new $ZodRegistry<T, S>();
++export function registry<P extends $ZodRegistry<any, any>>(params: {
++  parent: P;
++}): $ZodRegistry<P["_meta"], P["_schema"]>;
++export function registry<T extends MetadataType = MetadataType, S extends $ZodType = $ZodType>(
++  params?: RegistryParams
++): $ZodRegistry<T, S>;
++export function registry(params?: RegistryParams): $ZodRegistry<any, any> {
++  return new $ZodRegistry(params);
+ }
+ 
+ interface GlobalThisWithRegistry {
+diff --git a/packages/zod/src/v4/mini/external.ts b/packages/zod/src/v4/mini/external.ts
+index 8f41ffdd..72a60106 100644
+--- a/packages/zod/src/v4/mini/external.ts
++++ b/packages/zod/src/v4/mini/external.ts
+@@ -11,6 +11,7 @@ export type { CompileOptions } from "../core/index.js";
+ export {
+   globalRegistry,
+   registry,
++  type RegistryParams,
+   config,
+   memoizer,
+   $output,

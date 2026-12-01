@@ -1,0 +1,46 @@
+{
+  "history": [
+    {
+      "stage": "v0-probe",
+      "haiku": {
+        "reward": 1.0,
+        "f2p": "62/62"
+      },
+      "opus": {
+        "reward": 0.983871,
+        "f2p": "61/62"
+      }
+    },
+    {
+      "stage": "v0-triage",
+      "verdict": "solver_error",
+      "missed": [
+        "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::mutually recursive schemas alias only the schema the cycle re-enters"
+      ],
+      "per_test": [
+        {
+          "test": "packages/zod/src/v4/classic/tests/z-totypescript-render-a-schema.test.ts::mutually recursive schemas alias only the schema the cycle re-enters",
+          "cause": "solver_error",
+          "explanation": "The solver finds aliases in a separate discovery pass. That pass treats every schema that ever gets re-entered as an alias, and it does not account for aliases already found. For `z.tuple([A, B])` the pass re-enters A while walking A's body, so A becomes an alias. Then, walking the second element B, it renders A's full body again instead of the alias name. That re-enters B, so B also becomes an alias and the output has `type T1 = ...` for B. Requirement 16 rules this out explicitly. 'only that schema becomes a named alias', 'every occurrence of it, inside or outside the cycle, renders as the alias name' and 'other schemas on the cycle are inlined' together mean that once A is an alias, rendering B reaches A only as `T0`. So B is never re-entered, and B is on A's cycle, so it must be inlined. The expected output follows from the spec as written. The second assertion, `toTypeScript(B)`, is the plain single-alias case. The engineer misapplied a stated rule; the spec has no gap here."
+        }
+      ]
+    },
+    {
+      "stage": "v1-probe",
+      "haiku": {
+        "reward": 0.988095,
+        "f2p": "83/84"
+      },
+      "opus": {
+        "reward": 1.0,
+        "f2p": "84/84"
+      }
+    }
+  ],
+  "probe_weak_model": "haiku",
+  "probe_weak_reward": 0.988095,
+  "probe_strong_model": "opus",
+  "probe_strong_reward": 1.0,
+  "difficulty": "medium",
+  "spec_sufficiency": "sufficient"
+}

@@ -1,0 +1,405 @@
+diff --git a/packages/zod/src/v4/classic/external.ts b/packages/zod/src/v4/classic/external.ts
+index 95ee454a..52d9bed6 100644
+--- a/packages/zod/src/v4/classic/external.ts
++++ b/packages/zod/src/v4/classic/external.ts
+@@ -34,6 +34,7 @@ export {
+ } from "../core/index.js";
+ export { toJSONSchema } from "../core/json-schema-processors.js";
+ export { fromJSONSchema } from "./from-json-schema.js";
++export { toTypeScript, type ToTypeScriptParams } from "../core/to-typescript.js";
+ export { deepPartial } from "./deep-partial.js";
+ // Types and values both, from one module — re-exporting the types from core would collide.
+ export { input, output } from "./in-out.js";
+diff --git a/packages/zod/src/v4/core/index.ts b/packages/zod/src/v4/core/index.ts
+index f5bc49ef..542ce48c 100644
+--- a/packages/zod/src/v4/core/index.ts
++++ b/packages/zod/src/v4/core/index.ts
+@@ -17,3 +17,4 @@ export * from "./to-json-schema.js";
+ export { toJSONSchema } from "./json-schema-processors.js";
+ export { JSONSchemaGenerator } from "./json-schema-generator.js";
+ export * as JSONSchema from "./json-schema.js";
++export { toTypeScript, type ToTypeScriptParams } from "./to-typescript.js";
+diff --git a/packages/zod/src/v4/core/json-schema-processors.ts b/packages/zod/src/v4/core/json-schema-processors.ts
+index e69f9073..123c64d6 100644
+--- a/packages/zod/src/v4/core/json-schema-processors.ts
++++ b/packages/zod/src/v4/core/json-schema-processors.ts
+@@ -296,7 +296,8 @@ export const arrayProcessor: Processor<schemas.$ZodArray> = (schema, ctx, _json,
+ // declared type, so resolve past them to the schema that actually carries the optionality.
+ // Used by both `objectProcessor` (for `required`) and `tupleProcessor` (for `minItems`); see
+ // wiki/optionality.md, "The JSON Schema emitter reads the *static* value".
+-function inputOptin(schema: schemas.$ZodType): "optional" | "defaulted" | undefined {
++/** @internal */
++export function inputOptin(schema: schemas.$ZodType): "optional" | "defaulted" | undefined {
+   const def = schema._zod.def;
+   if (def.type === "pipe" && (def as schemas.$ZodPipeDef).in._zod.traits.has("$ZodTransform")) {
+     return inputOptin((def as schemas.$ZodPipeDef).out);
+diff --git a/packages/zod/src/v4/core/to-typescript.ts b/packages/zod/src/v4/core/to-typescript.ts
+new file mode 100644
+index 00000000..ca504ce0
+--- /dev/null
++++ b/packages/zod/src/v4/core/to-typescript.ts
+@@ -0,0 +1,352 @@
++import { inputOptin } from "./json-schema-processors.js";
++import { type $ZodRegistry, globalRegistry } from "./registries.js";
++import type * as schemas from "./schemas.js";
++import { getEnumValues } from "./util.js";
++
++export interface ToTypeScriptParams {
++  /** Whether to render the output type (after defaults and transforms) or the input type. Defaults to `"output"`. */
++  io?: "input" | "output";
++  /** Spaces per nesting level in object literals. Defaults to `2`. */
++  indent?: number;
++  /** `"recursive"` hoists only recursive schemas into `type` aliases; `"named"` also hoists every schema with an `id`. Defaults to `"recursive"`. */
++  aliases?: "recursive" | "named";
++  /** Registry read for `id`, `description` and `deprecated`. Defaults to `globalRegistry`. */
++  metadata?: $ZodRegistry<Record<string, any>>;
++  /** Emits JSDoc from `description` and `deprecated` above object members and alias declarations. Defaults to `false`. */
++  comments?: boolean;
++  /** `"any"` renders unrepresentable schemas as `unknown`; `"throw"` throws instead. Defaults to `"any"`. */
++  unrepresentable?: "any" | "throw";
++}
++
++// `c` marks a compound member (intersection or `readonly` operator) that needs parentheses before `[]`
++interface Member {
++  t: string;
++  c?: true;
++}
++type Rendered = Member[];
++
++interface Alias {
++  schema: schemas.$ZodType;
++  token: string;
++  // an id hoisted by `aliases: "named"`, already checked unique and valid
++  claimed?: string | undefined;
++  name?: string;
++  body?: string;
++}
++
++interface Slot {
++  active: boolean;
++  alias?: Alias;
++}
++
++interface Ctx {
++  io: "input" | "output";
++  pad: string;
++  named: boolean;
++  comments: boolean;
++  throws: boolean;
++  registry: $ZodRegistry<Record<string, any>>;
++  slots: [Map<schemas.$ZodType, Slot>, Map<schemas.$ZodType, Slot>];
++  aliases: Alias[];
++  owners: Map<string, schemas.$ZodType>;
++}
++
++type Processor = (schema: any, ctx: Ctx, ro: boolean, path: string) => Rendered;
++
++const IDENT = /^[A-Za-z_$][\w$]*$/;
++const RESERVED = new Set(
++  "any bigint boolean never null number object string symbol undefined unknown void this typeof keyof infer readonly unique type".split(
++    " "
++  )
++);
++const isAliasName = (id: unknown): id is string => typeof id === "string" && IDENT.test(id) && !RESERVED.has(id);
++
++const TOKEN = /\0(\d+)\0/g;
++
++const atom = (t: string): Rendered => [{ t }];
++
++function union(...groups: Rendered[]): Rendered {
++  const seen = new Set<string>();
++  const out: Rendered = [];
++  for (const group of groups) {
++    for (const m of group) {
++      if (m.t === "never" || seen.has(m.t)) continue;
++      seen.add(m.t);
++      out.push(m);
++    }
++  }
++  return out;
++}
++
++const without = (r: Rendered, t: string): Rendered => r.filter((m) => m.t !== t);
++
++const join = (r: Rendered): string => (r.length ? r.map((m) => m.t).join(" | ") : "never");
++
++// operand of a postfix `[]`, `?` or `...`
++const wrapPostfix = (r: Rendered): string => (r.length === 1 && !r[0]!.c ? r[0]!.t : `(${join(r)})`);
++
++const wrapUnion = (r: Rendered): string => (r.length > 1 ? `(${join(r)})` : join(r));
++
++const indentBlock = (ctx: Ctx, lines: string[]): string =>
++  lines.length ? `{\n${lines.map((l) => ctx.pad + l.replace(/\n/g, `\n${ctx.pad}`)).join("\n")}\n}` : "{}";
++
++const quoteKey = (key: string): string => (IDENT.test(key) ? key : JSON.stringify(key));
++
++const keyPath = (path: string, key: string): string =>
++  IDENT.test(key) ? (path ? `${path}.${key}` : key) : `${path}[${JSON.stringify(key)}]`;
++
++function literalValue(v: unknown): string {
++  if (typeof v === "string") return JSON.stringify(v);
++  if (typeof v === "bigint") return `${v}n`;
++  if (typeof v === "number" && !Number.isFinite(v)) return "number";
++  return String(v);
++}
++
++function jsdoc(schema: schemas.$ZodType, ctx: Ctx): string | undefined {
++  if (!ctx.comments) return undefined;
++  const meta = ctx.registry.get(schema);
++  const lines: string[] = [];
++  if (typeof meta?.description === "string" && meta.description) {
++    lines.push(...meta.description.replace(/\*\//g, "*\\/").replace(/\0/g, "\\0").split(/\r?\n/));
++  }
++  if (meta?.deprecated === true) lines.push("@deprecated");
++  if (!lines.length) return undefined;
++  if (lines.length === 1) return `/** ${lines[0]} */`;
++  return `/**\n${lines.map((l) => (l ? ` * ${l}` : " *")).join("\n")}\n */`;
++}
++
++function newAlias(schema: schemas.$ZodType, ctx: Ctx, slot: Slot, claimed?: string): Rendered {
++  const alias: Alias = { schema, token: `\0${ctx.aliases.length}\0`, claimed };
++  ctx.aliases.push(alias);
++  slot.alias = alias;
++  return atom(alias.token);
++}
++
++function render(schema: schemas.$ZodType, ctx: Ctx, ro: boolean, path: string): Rendered {
++  const slots = ctx.slots[ro ? 1 : 0];
++  let slot = slots.get(schema);
++  if (slot) {
++    if (slot.alias) return atom(slot.alias.token);
++    if (slot.active) return newAlias(schema, ctx, slot);
++  } else {
++    slot = { active: false };
++    slots.set(schema, slot);
++  }
++
++  let ref: Rendered | undefined;
++  if (ctx.named && !ro) {
++    // `registry.get` does not inherit `id`, so a clone made after `.meta({ id })` is not hoisted
++    const id = ctx.registry.get(schema)?.id;
++    if (id !== undefined) {
++      if (!isAliasName(id)) throw new Error(`Schema id ${JSON.stringify(id)} is not a valid TypeScript identifier`);
++      const owner = ctx.owners.get(id);
++      if (owner && owner !== schema) throw new Error(`Duplicate schema id "${id}" detected during TypeScript generation`);
++      ctx.owners.set(id, schema);
++      ref = newAlias(schema, ctx, slot, id);
++    }
++  }
++
++  slot.active = true;
++  const proc = processors[schema._zod.def.type];
++  const out = proc ? proc(schema, ctx, ro, path) : atom("unknown");
++  slot.active = false;
++  if (!slot.alias) return out;
++  slot.alias.body = join(out);
++  return ref ?? atom(slot.alias.token);
++}
++
++function nameAliases(ctx: Ctx): void {
++  const used = new Set<string>();
++  for (const a of ctx.aliases) {
++    if (a.claimed) used.add((a.name = a.claimed));
++  }
++  for (const a of ctx.aliases) {
++    if (a.name) continue;
++    const id = ctx.registry.get(a.schema)?.id;
++    if (isAliasName(id) && !used.has(id)) used.add((a.name = id));
++  }
++  let n = 0;
++  for (const a of ctx.aliases) {
++    if (a.name) continue;
++    while (used.has(`T${n}`)) n++;
++    used.add((a.name = `T${n}`));
++  }
++}
++
++const leaf =
++  (t: string): Processor =>
++  () =>
++    atom(t);
++
++const unrepresentable =
++  (message: string): Processor =>
++  (_schema, ctx, _ro, path) => {
++    if (ctx.throws) throw new Error(path ? `${message} (at ${path})` : message);
++    return atom("unknown");
++  };
++
++const optionalKey = (field: schemas.$ZodType, ctx: Ctx): boolean =>
++  ctx.io === "input" ? inputOptin(field) !== undefined : field._zod.optout === "optional";
++
++const transformOutput = unrepresentable("Transforms cannot be represented in TypeScript");
++
++const processors: Record<string, Processor> = {
++  string: leaf("string"),
++  number: leaf("number"),
++  int: leaf("number"),
++  nan: leaf("number"),
++  boolean: leaf("boolean"),
++  bigint: leaf("bigint"),
++  symbol: leaf("symbol"),
++  undefined: leaf("undefined"),
++  null: leaf("null"),
++  void: leaf("void"),
++  never: leaf("never"),
++  any: leaf("any"),
++  unknown: leaf("unknown"),
++  date: leaf("Date"),
++  file: leaf("File"),
++  custom: unrepresentable("Custom types cannot be represented in TypeScript"),
++  function: unrepresentable("Function types cannot be represented in TypeScript"),
++  // a transform declares no input type, so `unknown` is exact on the input side
++  transform: (schema, ctx, ro, path) => (ctx.io === "input" ? atom("unknown") : transformOutput(schema, ctx, ro, path)),
++
++  literal: (schema: schemas.$ZodLiteral) => union(...schema._zod.def.values.map((v) => atom(literalValue(v)))),
++  enum: (schema: schemas.$ZodEnum) => union(...getEnumValues(schema._zod.def.entries).map((v) => atom(literalValue(v)))),
++
++  template_literal: (schema: schemas.$ZodTemplateLiteral, ctx, _ro, path) => {
++    let out = "";
++    for (const part of schema._zod.def.parts) {
++      if (part && typeof part === "object") out += `\${${join(render(part as schemas.$ZodType, ctx, false, path))}}`;
++      else out += String(part ?? "").replace(/[\\`\0]|\$\{/g, (s) => (s === "\0" ? "\\u0000" : `\\${s}`));
++    }
++    return atom(`\`${out}\``);
++  },
++
++  object: (schema: schemas.$ZodObject, ctx, ro, path) => {
++    const { shape, catchall } = schema._zod.def;
++    const prefix = ro ? "readonly " : "";
++    const lines: string[] = [];
++    for (const key of Object.keys(shape)) {
++      const field = shape[key]!;
++      const value = join(render(field, ctx, false, keyPath(path, key)));
++      const member = `${prefix}${quoteKey(key)}${optionalKey(field, ctx) ? "?" : ""}: ${value};`;
++      // an aliased field already carries its JSDoc on the `type` declaration
++      const doc = ctx.slots[0].get(field)?.alias ? undefined : jsdoc(field, ctx);
++      lines.push(doc ? `${doc}\n${member}` : member);
++    }
++    if (catchall) {
++      const rest = join(render(catchall, ctx, false, `${path}[*]`));
++      // a strict object's `never` catchall admits no extra keys
++      if (rest !== "never") lines.push(`${prefix}[key: string]: ${rest};`);
++    }
++    return atom(indentBlock(ctx, lines));
++  },
++
++  array: (schema: schemas.$ZodArray, ctx, ro, path) => {
++    const t = `${wrapPostfix(render(schema._zod.def.element, ctx, false, `${path}[*]`))}[]`;
++    return ro ? [{ t: `readonly ${t}`, c: true }] : atom(t);
++  },
++
++  tuple: (schema: schemas.$ZodTuple, ctx, ro, path) => {
++    const { items, rest } = schema._zod.def;
++    let required = items.length;
++    while (required > 0 && optionalKey(items[required - 1]!, ctx)) required--;
++    const parts = items.map((item, i) => {
++      const r = render(item, ctx, false, `${path}[${i}]`);
++      return i < required ? join(r) : `${wrapPostfix(r)}?`;
++    });
++    if (rest) parts.push(`...${wrapPostfix(render(rest, ctx, false, `${path}[*]`))}[]`);
++    const t = `[${parts.join(", ")}]`;
++    return ro ? [{ t: `readonly ${t}`, c: true }] : atom(t);
++  },
++
++  record: (schema: schemas.$ZodRecord, ctx, ro, path) => {
++    const def = schema._zod.def;
++    const k = join(render(def.keyType, ctx, false, `${path}<key>`));
++    let t = `Record<${k}, ${join(render(def.valueType, ctx, false, `${path}[*]`))}>`;
++    if ((def as { partial?: boolean }).partial) t = `Partial<${t}>`;
++    return atom(ro ? `Readonly<${t}>` : t);
++  },
++
++  map: (schema: schemas.$ZodMap, ctx, ro, path) => {
++    const def = schema._zod.def;
++    const k = join(render(def.keyType, ctx, false, `${path}<key>`));
++    return atom(`${ro ? "ReadonlyMap" : "Map"}<${k}, ${join(render(def.valueType, ctx, false, `${path}[*]`))}>`);
++  },
++
++  set: (schema: schemas.$ZodSet, ctx, ro, path) =>
++    atom(`${ro ? "ReadonlySet" : "Set"}<${join(render(schema._zod.def.valueType, ctx, false, `${path}[*]`))}>`),
++
++  union: (schema: schemas.$ZodUnion, ctx, ro, path) =>
++    union(...schema._zod.def.options.map((o) => render(o, ctx, ro, path))),
++
++  intersection: (schema: schemas.$ZodIntersection, ctx, ro, path) => {
++    const { left, right } = schema._zod.def;
++    return [{ t: `${wrapUnion(render(left, ctx, ro, path))} & ${wrapUnion(render(right, ctx, ro, path))}`, c: true }];
++  },
++
++  optional: (schema: schemas.$ZodOptional, ctx, ro, path) => {
++    const inner = render(schema._zod.def.innerType, ctx, ro, path);
++    // `exactOptional()` makes the key omittable without admitting an explicit `undefined`
++    return schema._zod.traits.has("$ZodExactOptional") ? inner : union(inner, atom("undefined"));
++  },
++  nullable: (schema: schemas.$ZodNullable, ctx, ro, path) =>
++    union(render(schema._zod.def.innerType, ctx, ro, path), atom("null")),
++  nonoptional: (schema: schemas.$ZodNonOptional, ctx, ro, path) =>
++    without(render(schema._zod.def.innerType, ctx, ro, path), "undefined"),
++  catch: (schema: schemas.$ZodCatch, ctx, ro, path) => render(schema._zod.def.innerType, ctx, ro, path),
++  readonly: (schema: schemas.$ZodReadonly, ctx, _ro, path) => render(schema._zod.def.innerType, ctx, true, path),
++  lazy: (schema: schemas.$ZodLazy, ctx, ro, path) => render(schema._zod.innerType, ctx, ro, path),
++  pipe: (schema: schemas.$ZodPipe, ctx, ro, path) =>
++    render(ctx.io === "input" ? schema._zod.def.in : schema._zod.def.out, ctx, ro, path),
++  success: (schema: schemas.$ZodSuccess, ctx, _ro, path) =>
++    ctx.io === "input" ? render(schema._zod.def.innerType, ctx, false, path) : atom("boolean"),
++
++  promise: (schema: schemas.$ZodPromise, ctx, _ro, path) => {
++    const inner = render(schema._zod.def.innerType, ctx, false, path);
++    const promise = atom(`Promise<${join(inner)}>`);
++    return ctx.io === "input" ? union(inner, promise) : promise;
++  },
++};
++
++const defaulted: Processor = (schema: schemas.$ZodDefault | schemas.$ZodPrefault, ctx, ro, path) => {
++  const inner = render(schema._zod.def.innerType, ctx, ro, path);
++  return ctx.io === "input" ? union(inner, atom("undefined")) : without(inner, "undefined");
++};
++processors.default = defaulted;
++processors.prefault = defaulted;
++
++/** Renders the static type a schema describes as a TypeScript type expression, preceded by any `type` alias declarations it references. */
++export function toTypeScript(schema: schemas.$ZodType, params?: ToTypeScriptParams): string {
++  const io = params?.io ?? "output";
++  if (io !== "input" && io !== "output") throw new Error(`Invalid io: expected "input" or "output"`);
++  const indent = params?.indent ?? 2;
++  if (!Number.isInteger(indent) || indent < 0) throw new Error("Invalid indent: expected a non-negative integer");
++  const aliases = params?.aliases ?? "recursive";
++  if (aliases !== "recursive" && aliases !== "named") {
++    throw new Error(`Invalid aliases: expected "recursive" or "named"`);
++  }
++  const unrep = params?.unrepresentable ?? "any";
++  if (unrep !== "any" && unrep !== "throw") throw new Error(`Invalid unrepresentable: expected "any" or "throw"`);
++
++  const ctx: Ctx = {
++    io,
++    pad: " ".repeat(indent),
++    named: aliases === "named",
++    comments: params?.comments === true,
++    throws: unrep === "throw",
++    registry: params?.metadata ?? globalRegistry,
++    slots: [new Map(), new Map()],
++    aliases: [],
++    owners: new Map(),
++  };
++  const expr = join(render(schema, ctx, false, ""));
++  nameAliases(ctx);
++  const resolve = (s: string) => s.replace(TOKEN, (_, i) => ctx.aliases[+i]!.name!);
++  const decls = ctx.aliases.map((a) => {
++    const doc = jsdoc(a.schema, ctx);
++    return `${doc ? `${doc}\n` : ""}type ${a.name} = ${resolve(a.body!)};`;
++  });
++  return [...decls, resolve(expr)].join("\n");
++}
+diff --git a/packages/zod/src/v4/mini/external.ts b/packages/zod/src/v4/mini/external.ts
+index 8f41ffdd..2fb89b62 100644
+--- a/packages/zod/src/v4/mini/external.ts
++++ b/packages/zod/src/v4/mini/external.ts
+@@ -32,6 +32,7 @@ export {
+   getDiscriminatedOption,
+ } from "../core/index.js";
+ export { toJSONSchema } from "../core/json-schema-processors.js";
++export { toTypeScript, type ToTypeScriptParams } from "../core/to-typescript.js";
+ 
+ export * as locales from "../locales/index.js";
+ /** A special constant with type `never` */
