@@ -1,15 +1,16 @@
-"""Keep the machine >=10% idle while sharing it with other workloads.
+"""Keep total machine CPU use <= 75% while sharing it with other workloads.
 
 Every INTERVAL seconds: measure total CPU use, subtract this project's own use,
 and give this project's processes and containers the cores left after
-reserving 10% of the machine. Our processes = descendants of any process whose
+capping the whole machine at 75%. When fewer than one core is left,
+our processes are paused (SIGSTOP / docker pause) until other work finishes. Our processes = descendants of any process whose
 command line contains 'taskforge' or 'finish_zod'; our containers = names
 starting with 'tf-grade-' or containing 'zod-' / 'click-'.
 """
-import os, re, subprocess, time
+import os, re, signal, subprocess, time
 
 NCPU = os.cpu_count()
-INTERVAL, MIN_CORES, MAX_CORES = 20, 1, 6
+INTERVAL, MAX_CORES, BUDGET = 20, 6, 0.75
 
 
 def cpu_times():
@@ -67,8 +68,19 @@ def container_cpu_pct(ids):
     return sum(float(x.strip("%")) for x in out.split() if x.strip("%").replace(".", "").isdigit())
 
 
+def set_paused(pids, cids, paused):
+    sig = signal.SIGSTOP if paused else signal.SIGCONT
+    for p in pids:
+        try:
+            os.kill(p, sig)
+        except OSError:
+            pass
+    for c in cids:
+        subprocess.run(["docker", "pause" if paused else "unpause", c], capture_output=True)
+
+
 def main():
-    current = None
+    current, paused = None, False
     t0, i0 = cpu_times()
     ours = proc_tree(); j0 = proc_jiffies(ours)
     while True:
@@ -78,25 +90,31 @@ def main():
         busy_cores = NCPU * (1 - (i1 - i0) / max(1, t1 - t0))
         mine = max(0, j1 - j0) / max(1, (t1 - t0) / NCPU)          # cores used by our processes
         cids = our_containers()
-        mine += container_cpu_pct(cids) / 100.0                     # containers are not our descendants
+        if not paused:
+            mine += container_cpu_pct(cids) / 100.0                 # containers are not our descendants
         other = max(0.0, busy_cores - mine)
-        allowed = int(max(MIN_CORES, min(MAX_CORES, NCPU * 0.9 - other)))
+        room = NCPU * BUDGET - other
+        stamp = time.strftime("%H:%M:%S")
+        if room < 1:
+            if not paused:
+                set_paused(ours, cids, True); paused = True
+                print(stamp, f"busy={busy_cores:.1f} other={other:.1f} -> PAUSED (75% budget used by others)", flush=True)
+            else:
+                set_paused(ours, cids, True)                        # newly started children too
+            t0, i0, j0 = t1, i1, j1
+            continue
+        if paused:
+            set_paused(ours, cids, False); paused = False
+            print(stamp, f"busy={busy_cores:.1f} other={other:.1f} -> RESUMED", flush=True)
+        allowed = int(max(1, min(MAX_CORES, room)))
+        cset = f"{NCPU - allowed}-{NCPU - 1}" if allowed > 1 else str(NCPU - 1)
+        for p in ours:
+            subprocess.run(["taskset", "-a", "-cp", cset, str(p)], capture_output=True)
+        for c in cids:
+            subprocess.run(["docker", "update", "--cpuset-cpus", cset, c], capture_output=True)
         if allowed != current:
-            cset = f"{NCPU - allowed}-{NCPU - 1}" if allowed > 1 else str(NCPU - 1)
-            for p in ours:
-                subprocess.run(["taskset", "-a", "-cp", cset, str(p)], capture_output=True)
-            for c in cids:
-                subprocess.run(["docker", "update", "--cpuset-cpus", cset, c], capture_output=True)
-            os.environ["TASKFORGE_CPUSET"] = cset
             current = allowed
-            print(time.strftime("%H:%M:%S"), f"busy={busy_cores:.1f} mine={mine:.1f} other={other:.1f} -> {cset}", flush=True)
-        else:
-            # keep new processes/containers inside the current set
-            cset = f"{NCPU - current}-{NCPU - 1}" if current > 1 else str(NCPU - 1)
-            for p in ours:
-                subprocess.run(["taskset", "-a", "-cp", cset, str(p)], capture_output=True)
-            for c in cids:
-                subprocess.run(["docker", "update", "--cpuset-cpus", cset, c], capture_output=True)
+            print(stamp, f"busy={busy_cores:.1f} mine={mine:.1f} other={other:.1f} -> {cset}", flush=True)
         t0, i0, j0 = t1, i1, j1
 
 

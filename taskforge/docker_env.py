@@ -54,7 +54,11 @@ class VerifierImage:
               out_dir: Path | None = None, timeout: int = 2400) -> dict:
         """Run grade.py in a fresh container. Returns grading report + outcomes."""
         with self.slots:
-            return self._grade(tests_dir, patch, mode=mode, out_dir=out_dir, timeout=timeout)
+            r = self._grade(tests_dir, patch, mode=mode, out_dir=out_dir, timeout=timeout)
+            if r.get("timeout"):
+                # a shared-machine pause (cpu_governor) can stretch wall time: retry once
+                r = self._grade(tests_dir, patch, mode=mode, out_dir=out_dir, timeout=timeout)
+            return r
 
     def _grade(self, tests_dir: Path, patch: str | None, *, mode: str = "full",
                out_dir: Path | None = None, timeout: int = 1200) -> dict:
