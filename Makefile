@@ -4,7 +4,7 @@ HARBOR  ?= .venv/bin/harbor
 DATASET ?= dataset
 TASK    ?= $(firstword $(wildcard $(DATASET)/*/))
 
-.PHONY: setup lint validate validate-one adversary solve generate report
+.PHONY: setup lint validate validate-one adversary solve generate report docker-validate
 
 setup:            ## create the virtualenv with TaskForge and Harbor 0.25
 	uv venv -q --python 3.12 .venv && uv pip install -q --python $(PY) -e .
@@ -28,3 +28,8 @@ solve:            ## blind-solve: agents see only instruction.md (needs claude C
 
 generate:         ## generate a fresh dataset end to end (needs claude CLI auth)
 	$(PY) -m taskforge.cli run --profile profiles/click.toml --tasks 5 --candidates 14 --workers 3 --harbor
+
+docker-validate:  ## run `make validate` inside the TaskForge image (needs only Docker on the host)
+	docker build -q -t taskforge .
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$(CURDIR)":"$(CURDIR)" -w "$(CURDIR)" \
+		-e PY=/opt/venv/bin/python -e HARBOR=/opt/venv/bin/harbor taskforge make validate
