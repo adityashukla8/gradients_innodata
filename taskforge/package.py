@@ -17,6 +17,7 @@
 """
 from __future__ import annotations
 
+import re
 import shutil
 from pathlib import Path
 
@@ -129,5 +130,13 @@ def refresh_task(task_dir: Path, profile: Profile) -> None:
                 "tamper_patterns": profile.tamper_patterns,
                 "conftest_dirs": profile.conftest_dirs})
     (tests / "grading.json").write_text(json.dumps(cfg, indent=2) + "\n")
+    # drop timing-sensitive pre-existing tests from pass_to_pass (profile [tests].p2p_exclude)
+    p2p_file = tests / "pass_to_pass.json"
+    p2p = json.loads(p2p_file.read_text())
+    kept = [t for t in p2p if not profile.p2p_excluded(t)]
+    if len(kept) != len(p2p):
+        p2p_file.write_text(json.dumps(sorted(kept), indent=1) + "\n")
+        toml = task_dir / "task.toml"
+        toml.write_text(re.sub(r"pass_to_pass_count = \d+", f"pass_to_pass_count = {len(kept)}", toml.read_text()))
     for script in (task_dir / "solution" / "solve.sh", tests / "test.sh"):
         script.chmod(0o755)

@@ -30,6 +30,7 @@ class Profile:
     host_test_cmd: str
     test_globs: list[str] = field(default_factory=list)
     new_test_path: str = "tests/test_{slug}.py"
+    p2p_exclude: list[str] = field(default_factory=list)   # regexes: timing-sensitive tests
     conventions: str = ""
     agent_commands: list[str] = field(default_factory=list)
     env_setup: str = ""
@@ -60,6 +61,11 @@ class Profile:
             "install": self.install,
             "setup": setup,
         }
+
+    def p2p_excluded(self, test_id: str) -> bool:
+        """Pre-existing tests that assert on wall-clock time cannot be stable regression checks."""
+        import re
+        return any(re.search(p, test_id) for p in self.p2p_exclude)
 
     def is_test_file(self, rel: str) -> bool:
         from fnmatch import fnmatch
@@ -106,6 +112,7 @@ def load_profile(path: str | Path) -> Profile:
         host_test_cmd=host["test_cmd"],
         test_globs=tests.get("globs", [f"{repo['test_dir']}/**"]),
         new_test_path=tests.get("new_test_path", f"{repo['test_dir']}/test_{{slug}}.py"),
+        p2p_exclude=tests.get("p2p_exclude", []),
         conventions=data.get("conventions", {}).get("text", ""),
         agent_commands=host.get("agent_commands", []),
         env_setup=env.get("setup", ""),

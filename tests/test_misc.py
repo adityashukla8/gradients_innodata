@@ -45,3 +45,11 @@ def test_every_test_file_is_protected_from_agent_patches(tmp_path):
     cfg = json.loads((write_tests_bundle(tmp_path, z, {}, [], []) / "grading.json").read_text())
     for path in ("packages/zod/src/v4/mini/tests/x.test.ts", "packages/zod/src/v4/classic/tests/y.test.ts"):
         assert any(fnmatch(path, g) for g in cfg["protected_paths"]), path
+
+
+def test_timing_sensitive_tests_excluded_from_p2p():
+    from taskforge.profile import load_profile
+    prof = load_profile(ROOT / "profiles" / "zod.toml")
+    assert prof.p2p_excluded("packages/zod/src/v4/classic/tests/to-json-schema.test.ts::large registry converts in linear time")
+    assert prof.p2p_excluded("packages/zod/src/v4/classic/tests/redos.test.ts::emoji rejects a backtracking payload in linear time")
+    assert not prof.p2p_excluded("packages/zod/src/v4/core/tests/compile.test.ts::compile bypasses fast path for safeParseAsync")

@@ -68,7 +68,7 @@ def classify(profile: Profile, hidden: dict[str, str], base_runs: list[dict],
     all_ids = set()
     for r in base_runs + oracle_runs:
         all_ids |= {t for t in r["outcomes"] if not t.startswith("<collect>")}
-    f2p, p2p, oracle_fail, regress, flaky, weak = [], [], [], [], [], []
+    f2p, p2p, oracle_fail, regress, flaky, weak, timing = [], [], [], [], [], [], []
     for t in sorted(all_ids):
         b = [r["outcomes"].get(t, "missing") for r in base_runs]
         o = [r["outcomes"].get(t, "missing") for r in oracle_runs]
@@ -82,6 +82,9 @@ def classify(profile: Profile, hidden: dict[str, str], base_runs: list[dict],
         if o[0] == "skipped":
             continue
         if b_pass and o_pass:
+            if not in_hidden(t) and profile.p2p_excluded(t):
+                timing.append(t)
+                continue
             p2p.append(t)
             if in_hidden(t) and t.split("::")[0] in new_files:
                 weak.append(t)
@@ -99,7 +102,7 @@ def classify(profile: Profile, hidden: dict[str, str], base_runs: list[dict],
                              if k.startswith("<collect>")})
     return {"fail_to_pass": f2p, "pass_to_pass": p2p, "oracle_failures": oracle_fail,
             "regressions": regress, "flaky": flaky, "passes_without_feature": weak,
-            "oracle_collect_errors": collect_errors}
+            "oracle_collect_errors": collect_errors, "timing_sensitive_excluded": timing}
 
 
 def validate(image: VerifierImage, profile: Profile, work: Path, solution: str,
