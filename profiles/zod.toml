@@ -18,15 +18,15 @@ setup = "npm install -g pnpm@10.12.1 && pnpm install --frozen-lockfile --ignore-
 
 [tests]
 runner = "vitest"
-paths = ["packages/zod"]
-args = []
-max_parallel = 3                          # full vitest runs are memory-hungry
+paths = ["packages/zod/src/v4"]          # all generated features live in v4; v3 is a frozen legacy tree
+args = ["--maxWorkers=3"]                 # bound CPU/memory per run
+max_parallel = 2                          # full vitest+tsc runs are memory-hungry
 globs = ["*.test.ts", "*.test-d.ts"]
 new_test_path = "packages/zod/src/v4/classic/tests/{slug}.test.ts"
 
 [host]
 setup = ["npx -y pnpm@10.12.1 install --frozen-lockfile --ignore-scripts"]
-test_cmd = "npx vitest run --project zod"
+test_cmd = "npx vitest run --project zod --maxWorkers=3"
 agent_commands = ["Bash(npx vitest:*)", "Bash(npx tsc:*)", "Bash(node:*)"]
 
 [grading]

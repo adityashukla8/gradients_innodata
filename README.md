@@ -1,71 +1,89 @@
 # TaskForge — a coding task factory
 
 TaskForge turns a real repository into **validated, Harbor-native feature-development
-tasks**. You point it at a repository profile, and it proposes realistic features. A
-sandboxed coding agent implements each feature and writes hidden tests. Every claim is
-then checked by running the tests in Docker:
+tasks**, and proves every task it ships by execution.
 
-- baseline (`nop`) runs and oracle runs,
-- repeated-run flakiness checks,
-- **mutation testing**,
-- an independent spec review that traces every test to a requirement,
-- and finally Harbor's own `nop`/`oracle` matrix.
+Point it at a repository profile and it:
 
-Only tasks that pass every gate are shipped.
+1. proposes realistic features across 8 behaviour axes;
+2. rejects ideas that already exist upstream;
+3. has a sandboxed coding agent implement each feature and write hidden tests;
+4. derives `fail_to_pass` / `pass_to_pass` from repeated runs in Docker;
+5. mutation-tests the hidden tests and hardens them;
+6. gets the requirement document written by one model and traced test-by-test by another;
+7. calibrates difficulty with blind solvers that see only the instruction;
+8. packages for Harbor 0.25 and verifies `nop` = 0.0 and `oracle` = 1.0 with `harbor run`.
+
+The grader itself is red-teamed: eight cheating strategies must score 0.0.
 
 ```
-repo profile ──► prepare ──► ideate ──► ┌───────────── per candidate (parallel) ─────────────┐ ──► dataset ──► harbor nop/oracle ──► report
- (click 8.5.1)   clone,       14 ideas  │ implement ► validate/repair ► mutate/harden ►       │     Harbor      matrix (0.0 / 1.0)     variation,
-                 analyze,     8 axes,   │ spec write ► spec review ► package ► lint ► matrix  │     packages                            validation
-                 baseline     novelty,  └─────────────────────────────────────────────────────┘
-                              diversity
+profile ─► prepare ─► ideate ─► ┌──────────────── per candidate, in parallel ────────────────┐ ─► dataset ─► harbor nop/oracle
+ (repo +   clone,     N ideas,  │ implement ─► validate/repair ─► mutate/harden ─► spec      │    Harbor      adversary (8 cheats)
+  commit)  analyze,   8 axes,   │ write+review ─► package+lint+matrix ─► calibrate:          │    packages    blind-solve report
+           baseline   novelty,  │   weak+strong blind solvers ─► spec repair / escalation    │                variation report
+                      diversity └────────────────────────────────────────────────────────────┘
 ```
+
+| Repository | Language / runner | Base commit |
+|---|---|---|
+| [pallets/click](https://github.com/pallets/click) | Python / pytest | `8.5.1` = `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` |
+| [colinhacks/zod](https://github.com/colinhacks/zod) | TypeScript / vitest | `v4.5.4` = `e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653` |
 
 ## Quick start
 
-Requirements: Docker (running), git, [uv](https://docs.astral.sh/uv/), and the `claude` CLI
-(Claude Code) logged in or `ANTHROPIC_API_KEY` set. Harbor 0.25.x is installed by the setup step.
+Requirements:
+- Docker (running), git and [uv](https://docs.astral.sh/uv/);
+- for generation only: Node 20+ (zod) and the `claude` CLI (Claude Code), logged in or with `ANTHROPIC_API_KEY` set.
 
 ```bash
-uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e .
-source .venv/bin/activate
+make setup                 # .venv with TaskForge + Harbor 0.25.0
 
-# 1. Check the shipped sample tasks with Harbor (no LLM needed)
-taskforge harbor dataset/                       # runs `harbor run -a nop` and `-a oracle` for every task
-#    or directly:
-harbor run -p dataset/<task> -a nop    -k 1 -o jobs/nop    --no-delete -y   # expect reward 0.0
-harbor run -p dataset/<task> -a oracle -k 1 -o jobs/oracle --no-delete -y   # expect reward 1.0
+# Check the shipped tasks (no LLM needed)
+make lint                  # harbor lint on every task
+make validate              # harbor run -a nop / -a oracle on every task → expects 0.0 / 1.0
+make validate-one TASK=dataset/click-command-aliases    # the two official commands on one task
+make adversary             # 8 cheating strategies per task must score 0.0
 
-# 2. Generate a fresh dataset end to end
-taskforge run --profile profiles/click.toml --tasks 5 --candidates 14 --workers 3 --harbor
-#    -> runs/<run_id>/dataset/<task>/   (Harbor task packages)
-#    -> runs/<run_id>/REPORT.md         (validation + variation report)
+# Generate fresh tasks end to end
+.venv/bin/taskforge run --profile profiles/click.toml --tasks 5 --harbor
+.venv/bin/taskforge run --profile profiles/zod.toml   --tasks 5 --workers 2 --harbor
+.venv/bin/taskforge run --profile profiles/click.toml --tasks 5 --exclude-from dataset   # grow the pool without repeats
 ```
 
-## Task package layout (Harbor 0.25.x)
+Other commands:
+- `taskforge solve <dataset> --models haiku,sonnet,opus`: blind-solve evaluation.
+- `taskforge report runs/<id>`: run report.
+- `taskforge refresh <dataset>`: upgrade packages to the current harness.
+
+## What a task package looks like (Harbor 0.25.x)
 
 ```
 <task>/
   instruction.md            requirement document (the only file the evaluated agent sees)
-  task.toml                 repo, base_commit (40-char), license, axis, F2P/P2P counts, mutation score
+  task.toml                 repo, base_commit, license, axis, F2P/P2P counts, mutation score,
+                            calibrated difficulty, probe rewards, provenance
   environment/Dockerfile    repo at base commit (shallow fetch: no newer history), pinned deps, non-root agent
   solution/solve.sh         oracle: git apply solution.patch
   solution/solution.patch   reference implementation
   tests/Dockerfile          separate verifier image (pristine repo + tests)
   tests/test.sh             verifier entry point → /logs/verifier/reward.txt
-  tests/grade.py            applies agent diff (minus test edits), installs hidden tests, scores
+  tests/grade.py            applies agent diff (minus protected paths), installs hidden tests, scores
   tests/fail_to_pass.json   SWE-bench-style feature tests
   tests/pass_to_pass.json   SWE-bench-style regression tests (the existing suite)
   tests/hidden/             hidden test files
 ```
 
-**Reward:** 0.0 if any `pass_to_pass` test fails. Otherwise the share of
-`fail_to_pass` tests that pass, which is 1.0 when all of them pass.
+**Reward:**
+- 0.0 if any `pass_to_pass` test fails, or if tampering is detected;
+- otherwise passed(`fail_to_pass`) / total(`fail_to_pass`).
 
-**Anti-cheating:** the verifier runs in a separate container. The agent's work arrives only
-as a `git diff` against the base commit. Edits to the repository's `tests/` are discarded,
-so an agent cannot weaken the regression suite. The image contains no history newer than
-the base commit.
+## Repository layout
 
-See [docs/TECHNICAL.md](docs/TECHNICAL.md) for design decisions, assumptions, model and tool
-declarations, and the variation strategy. See [docs/VALIDATION.md](docs/VALIDATION.md) for evidence.
+| Path | Contents |
+|---|---|
+| `taskforge/` | the factory (pipeline, validation, mutation, calibration, packaging, grader templates, prompts) |
+| `profiles/` | one file per repository; the only place repository facts live |
+| `dataset/` | shipped task packages (`INDEX.json` maps each task to the run that produced it) |
+| `evidence/` | per run: report, ideation, per-task validation / mutation / spec / calibration records, Harbor matrix logs, adversary and blind-solve results, every LLM prompt and response |
+| `docs/` | [TECHNICAL.md](docs/TECHNICAL.md) (design, assumptions, models, variation strategy), [VALIDATION.md](docs/VALIDATION.md) (evidence), [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) |
+| `tests/` | unit tests for the grader, mutation operators and metrics (`.venv/bin/python -m pytest tests`) |

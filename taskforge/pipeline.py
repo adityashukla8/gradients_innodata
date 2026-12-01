@@ -87,11 +87,17 @@ class Factory:
         if baseline is None:
             probe = validate.write_tests_bundle(self.run_dir / "baseline_tests", self.p, {}, [], [])
             r = self.image.grade(probe, None)
+            failed = {t for t, v in r["outcomes"].items() if v == "failed"}
+            flaky = []
+            if failed:  # retry once: only consistent failures mean a broken base commit
+                r2 = self.image.grade(probe, None)
+                still = {t for t, v in r2["outcomes"].items() if v == "failed"}
+                flaky, failed = sorted(failed - still), still & failed
             counts = {}
             for v in r["outcomes"].values():
                 counts[v] = counts.get(v, 0) + 1
             baseline = {"base_commit": self.p.base_commit, "outcome_counts": counts,
-                        "failed": sorted(t for t, v in r["outcomes"].items() if v == "failed")}
+                        "failed": sorted(failed), "flaky": flaky}
             write_json(self.run_dir / "baseline.json", baseline)
             log(f"baseline test-suite at base commit: {counts}", stage="prepare")
         if baseline["failed"]:

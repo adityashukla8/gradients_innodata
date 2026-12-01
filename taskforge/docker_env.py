@@ -51,7 +51,7 @@ class VerifierImage:
         return self.tag
 
     def grade(self, tests_dir: Path, patch: str | None, *, mode: str = "full",
-              out_dir: Path | None = None, timeout: int = 1200) -> dict:
+              out_dir: Path | None = None, timeout: int = 2400) -> dict:
         """Run grade.py in a fresh container. Returns grading report + outcomes."""
         with self.slots:
             return self._grade(tests_dir, patch, mode=mode, out_dir=out_dir, timeout=timeout)

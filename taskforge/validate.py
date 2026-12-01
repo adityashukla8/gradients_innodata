@@ -51,7 +51,7 @@ def write_tests_bundle(dest: Path, profile: Profile, hidden: dict[str, str],
         "test_paths": profile.test_paths,
         "pytest_args": profile.test_args if profile.test_runner == "pytest" else [],
         "runner_args": profile.test_args if profile.test_runner != "pytest" else [],
-        "timeout_sec": 900,
+        "timeout_sec": 1800,
     })
     (dest / "fail_to_pass.json").write_text(json.dumps(sorted(f2p), indent=1) + "\n")
     (dest / "pass_to_pass.json").write_text(json.dumps(sorted(p2p), indent=1) + "\n")
@@ -110,6 +110,10 @@ def validate(image: VerifierImage, profile: Profile, work: Path, solution: str,
         results = list(ex.map(lambda j: (j[0], image.grade(bundle, j[1])), jobs))
     base_runs = [r for k, r in results if k == "base"]
     oracle_runs = [r for k, r in results if k == "oracle"]
+    empty = [k for k, r in results if not r.get("outcomes")]
+    if empty:
+        raise RuntimeError(f"test runs produced no outcomes ({empty}); the verifier environment "
+                           "is broken or overloaded (see TASKFORGE_MAX_GRADES)")
     c = classify(profile, hidden, base_runs, oracle_runs, new_files)
     issues = []
     if not solution.strip():
@@ -125,9 +129,11 @@ def validate(image: VerifierImage, profile: Profile, work: Path, solution: str,
     if c["regressions"]:
         issues.append("The implementation breaks existing tests that passed before:\n"
                       + "\n".join(c["regressions"][:30]))
-    if c["flaky"]:
-        issues.append("These tests are non-deterministic across repeated runs:\n"
-                      + "\n".join(f["test"] for f in c["flaky"][:30]))
+    hidden_flaky = [f for f in c["flaky"] if f["test"].split("::")[0] in hidden]
+    if hidden_flaky:
+        issues.append("These feature tests are non-deterministic across repeated runs:\n"
+                      + "\n".join(f["test"] for f in hidden_flaky[:30]))
+    # flaky pre-existing tests are simply excluded from pass_to_pass (reported in validation.json)
     if len(c["fail_to_pass"]) < MIN_F2P:
         issues.append(f"Only {len(c['fail_to_pass'])} feature tests fail without the feature and "
                       f"pass with it; at least {MIN_F2P} are required.")
