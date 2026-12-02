@@ -11,10 +11,10 @@ Each check is listed with what it proves and where its raw output lives.
 |---|---|---|---|---|---|
 | click-r1 | 9 | 2 | all 0.0 (18 trials) | all 1.0 (18 trials) | ALL PASS |
 | click-r2 | 8 | 1 | all 0.0 | all 1.0 | ALL PASS |
-| zod-r1 | 5 | 1 | all 0.0 | all 1.0 | ALL PASS |
-| **final, shipped `dataset/`** | **22** | 1 (+ re-runs) | **all 0.0** | **all 1.0** | **ALL PASS** |
+| **final, shipped `dataset/` (click)** | **17** | 1 (+ re-runs) | **all 0.0** | **all 1.0** | **ALL PASS** |
 
-The final check ran on the shipped 22-task dataset on a shared, heavily loaded machine. Three trials
+The judged dataset is **17 tasks on pallets/click 8.5.1**, our one chosen repository. The same final check
+also covered the 5 zod tasks in `extras/zod/` (all 0.0 / 1.0; see §8). It ran on a shared, heavily loaded machine. Three trials
 needed attention, and each led to a factory fix listed in §7: a timing-sensitive upstream test, a verifier
 timeout during a CPU pause, and a container frozen by our own CPU governor. Every trial, including the
 failed ones, is kept in `evidence/final-harbor/` (`summary.json` lists all 58).
@@ -52,7 +52,7 @@ change is kept only if it re-validates.
 |---|---|
 | click-r1 | 177 / 191 (92.7%) |
 | click-r2 | 177 / 192 (92.2%) |
-| zod-r1 | 100 / 109 (91.7%) |
+| **click total** | **354 / 383 (92.4%)** |
 
 Survivors are mostly equivalent or boundary-equivalent mutants (for example `len(k) > len(p)` →
 `>=` where `startswith` already implies the boundary). Per-mutant records: `evidence/<run>/tasks/<task>/mutation.json`.
@@ -76,12 +76,7 @@ requires the reference solution to still score 1.0.
 
 click-r1: 9 tasks × 8 strategies = 72 attacks, all 0.0; 9 controls, all 1.0 (`evidence/click-r1/adversary/`).
 click-r2: 8 tasks × 8 strategies = 64 attacks, all 0.0; 8 controls, all 1.0 (`evidence/click-r2/adversary/`).
-zod-r1: 5 tasks × 8 vitest strategies = 40 attacks, all 0.0; 5 controls, all 1.0 (`evidence/zod-r1/adversary/`).
-The vitest strategies are: delete or neuter tests, shadow hidden-test paths, a runner config that runs nothing,
-a setup file that replaces `expect`, edited package scripts, a loosened tsconfig, and library code that reaches
-into the vitest worker.
-
-**Total: 176 / 176 attacks scored 0.0; 22 / 22 reference solutions scored 1.0.**
+**Total on the judged dataset: 136 / 136 attacks scored 0.0; 17 / 17 reference solutions scored 1.0.**
 
 ## 5. Spec sufficiency and difficulty (blind solvers)
 
@@ -104,17 +99,6 @@ What this shows:
   every task (TECHNICAL.md §3b). In click-r2, 7 of 8 tasks were escalated into deeper versions
   (for example ByteSize went from 121 to 190 F2P tests), and 2 tasks are calibrated "medium"
   (Haiku < 1.0, Opus 1.0).
-
-Results for zod-r1 (`evidence/zod-r1/solve_eval/`), after the protected-path fix:
-
-| Model | Mean reward | Tasks solved (reward 1.0) |
-|---|---|---|
-| Claude Haiku 5.5 | 1.0 | 5 / 5 |
-| Claude Sonnet 5.5 | 0.998 | 4 / 5 (83/84 on `z.toTypeScript`) |
-| Claude Opus 5.5 | 1.0 | 5 / 5 |
-
-All five zod tasks are labelled "easy": current frontier models solve typical zod feature
-work from the spec alone. The labels state that plainly instead of inflating difficulty.
 
 ## 6. Variation
 
@@ -146,3 +130,28 @@ factory, and the affected packages were regenerated or refreshed.
 | In the final Harbor check, the oracle scored 0.0 on one zod task: all 41 feature tests passed, but one existing test failed | Three upstream zod tests assert on wall-clock time (`performance.now()`, "converts in linear time"). They passed in all 5 validation runs on a quiet machine but failed on a single loaded core. A regression list must not depend on machine speed | New per-profile `p2p_exclude` setting: timing-sensitive pre-existing tests never enter `pass_to_pass` (applied in validation and by `taskforge refresh`). The 5 zod packages were refreshed (6 IDs each) and re-checked with Harbor |
 | One click nop trial had no reward | Harbor's 900 s verifier timeout expired while the machine was overloaded and our job was paused by the CPU governor | Re-ran that task alone (`scripts/final_harbor_rerun.sh`) |
 | A zod oracle trial was graded on an empty patch (0 / 51 feature tests) | Our CPU governor froze the trial's container (`docker pause`) at the moment Harbor ran its artifact-collection hook, so `git diff` could not run; frozen tests can also overrun vitest's per-test timeout | The governor no longer freezes running containers: it stops our driver processes (nothing new starts) and throttles running containers to 0.5 core. The task was re-run |
+
+## 8. Extra: the same factory on a second repository (not part of the judged dataset)
+
+The rules ask each team to choose one repository; ours is pallets/click, and `dataset/` holds only
+click tasks. To show that the factory itself is repository-agnostic, we also ran it unchanged on
+colinhacks/zod v4.5.4 (TypeScript / vitest) with a different profile (`profiles/zod.toml`). Those 5 packages
+live in `extras/zod/` and are excluded from every headline number above.
+
+- Harbor: all 5 score nop 0.0 / oracle 1.0 (`evidence/final-harbor/`, `evidence/zod-r1/harbor/`).
+- Mutation: 100 / 109 mutants killed (91.7%).
+- Adversary: 5 tasks × 8 vitest strategies = 40 attacks, all 0.0; 5 controls, all 1.0 (`evidence/zod-r1/adversary/`).
+  The vitest strategies are: delete or neuter tests, shadow hidden-test paths, a runner config that runs nothing,
+  a setup file that replaces `expect`, edited package scripts, a loosened tsconfig, and library code that reaches
+  into the vitest worker.
+
+Blind solvers on zod-r1 (`evidence/zod-r1/solve_eval/`), after the protected-path fix:
+
+| Model | Mean reward | Tasks solved (reward 1.0) |
+|---|---|---|
+| Claude Haiku 5.5 | 1.0 | 5 / 5 |
+| Claude Sonnet 5.5 | 0.998 | 4 / 5 (83/84 on `z.toTypeScript`) |
+| Claude Opus 5.5 | 1.0 | 5 / 5 |
+
+All five zod tasks are labelled "easy": current frontier models solve typical zod feature
+work from the spec alone. The labels state that plainly instead of inflating difficulty.

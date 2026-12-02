@@ -48,8 +48,8 @@ gates every task through execution-based checks.
 - **Behaviour-change tasks.** Hidden test files may replace existing test files (updated
   assertions). They are installed at grading time, and the changed tests become F2P.
 - **Repository-agnostic core.** Repo facts live in `profiles/*.toml`, and the taxonomy and
-  prompts are generic. Adding zod or jsoncpp means writing a profile and a test-runner
-  adapter. The outcome plugin and grader interface are runner-neutral.
+  prompts are generic. Our chosen repository is pallets/click; to prove portability we also ran
+  the unchanged factory on zod with a profile and a vitest runner adapter (`extras/zod/`, not judged). The outcome plugin and grader interface are runner-neutral.
 
 ## 3a. Harness integrity: we red-teamed our own grader
 
@@ -76,8 +76,8 @@ cheats** (4, 7 and 8). The shipped grader uses three layers of defence:
 - **Integrity record:** the outcome plugin loads before any library code. It snapshots pytest's
   report machinery and, at session end, reports any replacement or foreign hook plugin.
 
-Result on the shipped dataset: 22 tasks × 8 strategies = 176 attacks (136 on click, 40 with the
-vitest-specific strategies on zod), all scored 0.0, and all 22 controls scored 1.0.
+Result on the judged click dataset: 17 tasks × 8 strategies = 136 attacks, all scored 0.0, and all
+17 controls scored 1.0. (The zod extras add 40 vitest-specific attacks, also all 0.0.)
 This is defence in depth, not a proof. Determined in-process tampering can always be made
 more obscure, which is why the harness runs in a separate container and the protections
 are configurable per repository profile.
@@ -131,8 +131,8 @@ commands. Web and sub-agent tools are disabled.
 
 ## 6. Assumptions and limits
 
-- Python is supported end to end. The other two repositories need runner adapters
-  (vitest and ctest emit JUnit/JSON, which slots into `grade.py`).
+- pytest (click) and vitest (zod) are supported end to end. jsoncpp would need a ctest adapter
+  (ctest emits JUnit, which slots into `grade.py`).
 - Equivalent mutants exist, so a mutation score of 1.0 is not expected. We report the score.
 - LLM output is non-deterministic, so two runs produce different task sets. The *gates*
   are deterministic, which is what makes the produced tasks reliable and repeatable.

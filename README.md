@@ -24,20 +24,22 @@ profile ─► prepare ─► ideate ─► ┌───────────
                       diversity └────────────────────────────────────────────────────────────┘
 ```
 
-| Repository | Language / runner | Base commit |
-|---|---|---|
-| [pallets/click](https://github.com/pallets/click) | Python / pytest | `8.5.1` = `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` |
-| [colinhacks/zod](https://github.com/colinhacks/zod) | TypeScript / vitest | `v4.5.4` = `e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653` |
+**Chosen repository:** [pallets/click](https://github.com/pallets/click) (Python / pytest), release `8.5.1` =
+`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`. Every task in `dataset/` starts from this commit.
+
+The factory itself is repository-agnostic. As a portability demo only, we also ran it unchanged on
+[colinhacks/zod](https://github.com/colinhacks/zod) `v4.5.4` (TypeScript / vitest); those 5 tasks live in
+`extras/zod/` and are **not** part of the judged dataset or the numbers below.
 
 ## Results on the shipped dataset
 
 | Check | Result | Evidence |
 |---|---|---|
-| Tasks | **22** (17 click + 5 zod), 8 behaviour axes | `dataset/INDEX.json` |
-| Harbor `nop` / `oracle` | **0.0 / 1.0 on all 22** | `evidence/final-harbor/summary.json` |
+| Tasks | **17** on pallets/click 8.5.1, 8 behaviour axes | `dataset/INDEX.json` |
+| Harbor `nop` / `oracle` | **0.0 / 1.0 on all 17** | `evidence/final-harbor/summary.json` |
 | `harbor lint` | 0 findings | `make lint` |
-| Mutation testing (added lines) | **454 / 492 mutants killed (92%)** | `evidence/<run>/tasks/*/mutation.json` |
-| Cheating strategies | **176 / 176 attacks score 0.0**; 22 / 22 reference solutions score 1.0 | `evidence/<run>/adversary/` |
+| Mutation testing (added lines) | **354 / 383 mutants killed (92%)** | `evidence/<run>/tasks/*/mutation.json` |
+| Cheating strategies | **136 / 136 attacks score 0.0**; 17 / 17 reference solutions score 1.0 | `evidence/<run>/adversary/` |
 | Blind solvers (instruction only) | Opus solves every task; tasks labelled easy / medium by calibration | `evidence/<run>/solve_eval/` |
 
 Details, including every failure and the factory fix it led to: [docs/VALIDATION.md](docs/VALIDATION.md).
@@ -46,7 +48,7 @@ Details, including every failure and the factory fix it led to: [docs/VALIDATION
 
 Requirements:
 - Docker (running), git and [uv](https://docs.astral.sh/uv/);
-- for generation only: Node 20+ (zod) and the `claude` CLI (Claude Code), logged in or with `ANTHROPIC_API_KEY` set.
+- for generation only: the `claude` CLI (Claude Code), logged in or with `ANTHROPIC_API_KEY` set.
 
 ```bash
 make setup                 # .venv with TaskForge + Harbor 0.25.0
@@ -59,7 +61,6 @@ make adversary             # 8 cheating strategies per task must score 0.0
 
 # Generate fresh tasks end to end
 .venv/bin/taskforge run --profile profiles/click.toml --tasks 5 --harbor
-.venv/bin/taskforge run --profile profiles/zod.toml   --tasks 5 --workers 2 --harbor
 .venv/bin/taskforge run --profile profiles/click.toml --tasks 5 --exclude-from dataset   # grow the pool without repeats
 ```
 
@@ -96,7 +97,8 @@ Other commands:
 |---|---|
 | `taskforge/` | the factory (pipeline, validation, mutation, calibration, packaging, grader templates, prompts) |
 | `profiles/` | one file per repository; the only place repository facts live |
-| `dataset/` | shipped task packages (`INDEX.json` maps each task to the run that produced it) |
+| `dataset/` | the judged task packages, all on pallets/click 8.5.1 (`INDEX.json` maps each task to the run that produced it) |
+| `extras/zod/` | portability demo: 5 tasks from the same factory on zod v4.5.4 (not judged; check with `make validate DATASET=extras/zod`, needs Node 20+ for generation) |
 | `evidence/` | per run: report, ideation, per-task validation / mutation / spec / calibration records, Harbor matrix logs, adversary and blind-solve results, every LLM prompt and response |
 | `docs/` | [TECHNICAL.md](docs/TECHNICAL.md) (design, assumptions, models, variation strategy), [VALIDATION.md](docs/VALIDATION.md) (evidence), [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) |
 | `tests/` | unit tests for the grader, mutation operators and metrics (`.venv/bin/python -m pytest tests`) |

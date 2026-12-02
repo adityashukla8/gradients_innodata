@@ -1,0 +1,22 @@
+[
+  {
+    "task": "zod-fromjsonschema-extension-hooks-for",
+    "run": "zod-r1"
+  },
+  {
+    "task": "zod-prettifyerror-options-grouping-union",
+    "run": "zod-r1"
+  },
+  {
+    "task": "zod-registry-fallback-chain-z-registry",
+    "run": "zod-r1"
+  },
+  {
+    "task": "zod-z-delimited-string-array-codec-with",
+    "run": "zod-r1"
+  },
+  {
+    "task": "zod-z-totypescript-render-a-schema-as-a",
+    "run": "zod-r1"
+  }
+]
