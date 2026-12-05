@@ -5,3 +5,5 @@ __pycache__/
 runs/
 work/
 jobs/
+taskforge.egg-info/
+*.egg-info/

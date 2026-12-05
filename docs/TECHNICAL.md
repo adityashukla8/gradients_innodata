@@ -114,6 +114,16 @@ Variation is enforced at selection time and measured after generation:
 - **Measured:** TF-IDF cosine between instructions, Jaccard overlap of touched files and
   functions, Jaccard overlap of the public API the tests exercise, and the counts of
   distinct axes and modules (see `variation.json` in each run).
+- **Across runs:** `--exclude-from <dataset>` feeds every earlier task into ideation and
+  rejects proposals that overlap an existing task, so the pool grows without repeats.
+- **Whole shipped dataset:** `taskforge variation dataset/` compares all 17 tasks (136 pairs)
+  and lists the closest pairs instead of hiding them in an average. Mean pairwise closeness is
+  0.145 (cross-axis 0.135, same-axis 0.274). The closest pair, ByteSize vs Duration parameter
+  types (0.472), shares the "new `ParamType`" pattern, but the behaviour differs: Duration
+  parses multi-component time strings in strictly decreasing unit order into a `timedelta`;
+  ByteSize parses one decimal-or-binary size unit with exact fractional arithmetic, bound
+  arguments given as size strings, clamping and unit shell completion. It is the pair a
+  reviewer should look at first (`evidence/VARIATION.md`).
 
 ## 5. Models and tools (declaration)
 
@@ -129,6 +139,25 @@ The coding agent is sandboxed. Edits are accepted only inside its worktree. Shel
 is restricted to the worktree virtualenv's Python/pytest and read-only or stash git
 commands. Web and sub-agent tools are disabled.
 
+## 5a. Reused components
+
+TaskForge is new code (about 3,000 lines of Python); it builds on these existing components
+and does not modify them:
+
+| Component | Reused for | Notes |
+|---|---|---|
+| Harbor 0.25.0 (`pip install harbor==0.25.0`) | task format, `harbor lint`, `harbor run` with the `nop` / `oracle` agents | the official validation matrix; packages follow its schema 1.4 |
+| SWE-bench conventions | `fail_to_pass.json` / `pass_to_pass.json`, reference solution as a patch, grading on a diff | the test lists are derived by execution, not copied from SWE-bench tooling |
+| Claude Code CLI (headless `claude -p`) | the coding / reviewing agent behind every LLM step | sandboxed by an allow-list of tools; see §5 |
+| pallets/click 8.5.1 and its own pytest suite | the base repository and the regression tests (`pass_to_pass`) | dependencies pinned from click's `uv.lock` |
+| Docker, git, uv | test isolation, worktrees and patches, host virtualenvs | |
+| pytest's plugin API | `outcome_plugin.py` records per-test outcomes and the integrity record | |
+
+Written for TaskForge: ideation with the novelty guard and diversity selection, execution-based
+validation, the mutation engine (Python and TypeScript operators), the spec writer/reviewer
+loop, blind-solver calibration and escalation, the grader with its three anti-tampering layers,
+the adversary suite, packaging and the reports.
+
 ## 6. Assumptions and limits
 
 - pytest (click) and vitest (zod) are supported end to end. jsoncpp would need a ctest adapter
@@ -136,3 +165,8 @@ commands. Web and sub-agent tools are disabled.
 - Equivalent mutants exist, so a mutation score of 1.0 is not expected. We report the score.
 - LLM output is non-deterministic, so two runs produce different task sets. The *gates*
   are deterministic, which is what makes the produced tasks reliable and repeatable.
+- Current frontier models solve typical click feature work from a precise spec: 14 of the 17
+  shipped tasks are labelled easy and 3 medium. The labels are measured, not guessed: an
+  ideation-time guess is kept as `difficulty_proposed`, the label comes from blind solvers.
+- Generation is supported on Linux and macOS, and on Windows through the runner image or
+  WSL 2. Validation also runs natively on Windows.

@@ -1,0 +1,7 @@
+# Task packages run in Linux containers: scripts, patches and Dockerfiles must keep LF
+# line endings even when the repository is cloned on Windows (core.autocrlf=true).
+* text=auto eol=lf
+*.patch -text
+*.png binary
+*.jpg binary
+*.pdf binary

@@ -106,6 +106,8 @@ def relabel(dataset: Path, report: dict, weak: str, strong: str, profile) -> lis
             meta.pop(k, None)
         w, s = res[weak]["reward"], res[strong]["reward"]
         label = "easy" if w == 1.0 else ("medium" if s == 1.0 else "hard-or-underspecified")
+        # keep the ideation-time guess separate from the measured label
+        meta.setdefault("difficulty_proposed", meta.get("difficulty", "unknown"))
         meta.update(probe_weak_model=weak, probe_weak_reward=w, probe_strong_model=strong,
                     probe_strong_reward=s, difficulty=label)
         meta["title"] = data.get("task", {}).get("description", task_dir.name)

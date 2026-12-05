@@ -99,13 +99,27 @@ What this shows:
   every task (TECHNICAL.md §3b). In click-r2, 7 of 8 tasks were escalated into deeper versions
   (for example ByteSize went from 121 to 190 F2P tests), and 2 tasks are calibrated "medium"
   (Haiku < 1.0, Opus 1.0).
+- **Labels are measured for every shipped task.** click-r1 was generated before calibration
+  existed, so its 9 packages carried the ideation-time guess (two said "hard" although Haiku
+  solved them). `taskforge relabel dataset --report evidence/click-r1/solve_eval/solve_eval.json`
+  rewrote their labels from the blind-solve results above, keeping the guess as
+  `difficulty_proposed`. The shipped dataset is now 14 easy and 3 medium, each with its probe rewards
+  in `task.toml`. Nothing else in the packages changed.
 
 ## 6. Variation
 
 | Run | Distinct axes | Distinct primary modules | Instruction TF-IDF cosine (mean / max) | Function overlap (mean) |
 |---|---|---|---|---|
-| click-r1 | 8 / 9 | see report | see report | see report |
+| click-r1 | 8 / 9 | 5 / 9 | 0.174 / 0.258 | 0.023 |
 | click-r2 | 8 / 8 | 6 / 8 | 0.198 / 0.274 | 0.031 |
+| **shipped `dataset/` (both runs, 136 pairs)** | **8 / 17** | **6 / 17** | **0.161 / 0.364** | **0.034** |
+
+Merging two runs puts two tasks on every axis (three on presentation), so the whole-dataset check
+matters more than the per-run one. `taskforge variation dataset/` (`evidence/VARIATION.md`) scores
+every pair on four views and lists the closest pairs. Mean closeness is 0.145; same-axis pairs
+average 0.274 against 0.135 for cross-axis pairs. The closest pair (ByteSize vs Duration, 0.472)
+shares the "new parameter type" pattern but has different grammar, units, arithmetic, bounds and
+completion rules (TECHNICAL.md §4). No pair shares more than 43% of its functions or test API.
 
 Across runs, `--exclude-from` keeps the pool free of duplicates: click-r2 was generated with
 click-r1 and dev1 excluded, and none of its 8 tasks repeats an earlier idea.
@@ -128,6 +142,9 @@ factory, and the affected packages were regenerated or refreshed.
 | Escalating a zod task (`fromJSONSchema` hooks) crashed: its oracle runs produced no outcomes | The calibration step let the exception discard the already-validated first version | A crashed escalation now reverts to the validated version, like a failed one. That task ships as its validated first version, labelled easy |
 | One zod cheat attempt (`setup-file-neuters-expect`) scored 0.45 during a period when the shared machine was overloaded (load ≈ 80, swap full) | The cheat edits only protected `scripts/*` files, so the grader discards it. Re-grading the identical patch, and an empty patch, both gave 0.0 (0 / 62 feature tests). The 0.45 could not be traced because per-attempt logs were not kept | The adversary now keeps the full grading log of every attempt, and the zod suite was re-run from scratch on a quieter machine (`runs/zod-r1-adversary.overload.log` keeps the original run) |
 | In the final Harbor check, the oracle scored 0.0 on one zod task: all 41 feature tests passed, but one existing test failed | Three upstream zod tests assert on wall-clock time (`performance.now()`, "converts in linear time"). They passed in all 5 validation runs on a quiet machine but failed on a single loaded core. A regression list must not depend on machine speed | New per-profile `p2p_exclude` setting: timing-sensitive pre-existing tests never enter `pass_to_pass` (applied in validation and by `taskforge refresh`). The 5 zod packages were refreshed (6 IDs each) and re-checked with Harbor |
+| click-r1 difficulty labels contradicted the blind-solve results (two "hard" tasks solved by Haiku) | The run predates calibration; labels were the ideation model's guess | New `taskforge relabel` derives labels from a blind-solve report; applied to the 9 click-r1 packages (§5) |
+| On a Windows clone, every Harbor trial ended with `RewardFileNotFoundError` (`/tests/test.sh: cannot execute`) | git's default `core.autocrlf=true` checked the shell scripts out with CRLF line endings, which bash in the Linux container cannot run | `.gitattributes` forces LF for every text file; verified on Windows 10 + Docker Desktop: oracle 1.0, nop 0.0 |
+| On Windows, `taskforge variation` crashed with `UnicodeDecodeError` | Python on Windows reads text as cp1252 by default; the instructions are UTF-8 | The Makefile and runner image set `PYTHONUTF8=1`; generation on Windows goes through the runner image or WSL 2 |
 | One click nop trial had no reward | Harbor's 900 s verifier timeout expired while the machine was overloaded and our job was paused by the CPU governor | Re-ran that task alone (`scripts/final_harbor_rerun.sh`) |
 | A zod oracle trial was graded on an empty patch (0 / 51 feature tests) | Our CPU governor froze the trial's container (`docker pause`) at the moment Harbor ran its artifact-collection hook, so `git diff` could not run; frozen tests can also overrun vitest's per-test timeout | The governor no longer freezes running containers: it stops our driver processes (nothing new starts) and throttles running containers to 0.5 core. The task was re-run |
 

@@ -61,6 +61,26 @@ def cmd_solve(a):
             print("relabel", c)
 
 
+def cmd_relabel(a):
+    """Difficulty labels from an existing blind-solve report (no new solver runs)."""
+    from .profile import load_profile
+    from .solve import relabel
+    weak, strong = a.models.split(",")
+    for report in a.report:
+        rep = json.loads(Path(report).read_text())
+        for c in relabel(Path(a.dataset).resolve(), rep, weak, strong, load_profile(a.profile)):
+            print(f"relabel {c['task']:<48} weak={c['weak']} strong={c['strong']} -> {c['difficulty']}")
+
+
+def cmd_variation(a):
+    from .report import dataset_variation
+    out = Path(a.out).resolve() if a.out else ROOT / "evidence" / "VARIATION.md"
+    rep = dataset_variation(Path(a.dataset).resolve(), top=a.top, json_out=out.with_name("variation.json"))
+    out.write_text(rep["markdown"])
+    print(rep["markdown"])
+    print(f"written: {out}")
+
+
 def cmd_adversary(a):
     from .adversary import check_task
     from .docker_env import VerifierImage
@@ -132,6 +152,17 @@ def main(argv=None):
     s.add_argument("--relabel", default=None, metavar="WEAK,STRONG",
                    help="rewrite difficulty labels in task.toml from these two models' results")
     s.set_defaults(fn=cmd_solve)
+    rl = sub.add_parser("relabel", help="set difficulty labels from existing blind-solve report(s)")
+    rl.add_argument("dataset")
+    rl.add_argument("--report", action="append", required=True, help="solve_eval.json (repeatable)")
+    rl.add_argument("--models", default="haiku,opus", metavar="WEAK,STRONG")
+    rl.add_argument("--profile", default=str(ROOT / "profiles" / "click.toml"))
+    rl.set_defaults(fn=cmd_relabel)
+    va = sub.add_parser("variation", help="pairwise variation across every task in a dataset")
+    va.add_argument("dataset")
+    va.add_argument("--top", type=int, default=5, help="closest pairs to list")
+    va.add_argument("--out", default=None, help="markdown output (default: evidence/VARIATION.md)")
+    va.set_defaults(fn=cmd_variation)
     ad = sub.add_parser("adversary", help="check that cheating strategies earn reward 0")
     ad.add_argument("dataset", help="a task dir or a dataset dir")
     ad.add_argument("--profile", default=str(ROOT / "profiles" / "click.toml"))

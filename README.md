@@ -40,7 +40,9 @@ The factory itself is repository-agnostic. As a portability demo only, we also r
 | `harbor lint` | 0 findings | `make lint` |
 | Mutation testing (added lines) | **354 / 383 mutants killed (92%)** | `evidence/<run>/tasks/*/mutation.json` |
 | Cheating strategies | **136 / 136 attacks score 0.0**; 17 / 17 reference solutions score 1.0 | `evidence/<run>/adversary/` |
-| Blind solvers (instruction only) | Opus solves every task; tasks labelled easy / medium by calibration | `evidence/<run>/solve_eval/` |
+| Blind solvers (instruction only) | Opus solves every task from the spec alone; labels from measured probes: **14 easy, 3 medium** | `evidence/<run>/solve_eval/` |
+| Variation across all 17 tasks | 8 / 8 axes, 6 modules; mean pairwise closeness **0.145** (0 = disjoint, 1 = identical); closest pair 0.472 | `evidence/VARIATION.md` |
+| Cost and time per accepted task | **$1.12, ~5 min** without calibration (click-r1); **$4.60, ~20 min** with calibration + escalation (click-r2) | `evidence/<run>/factory_summary.json` |
 
 Details, including every failure and the factory fix it led to: [docs/VALIDATION.md](docs/VALIDATION.md).
 
@@ -52,20 +54,41 @@ Requirements:
 
 ```bash
 make setup                 # .venv with TaskForge + Harbor 0.25.0
+make test                  # unit tests (no Docker, no LLM)
 
 # Check the shipped tasks (no LLM needed)
 make lint                  # harbor lint on every task
-make validate              # harbor run -a nop / -a oracle on every task → expects 0.0 / 1.0
+make validate              # harbor run -a nop / -a oracle on every task -> expects 0.0 / 1.0 (N=2 parallel trials)
 make validate-one TASK=dataset/click-command-aliases    # the two official commands on one task
 make adversary             # 8 cheating strategies per task must score 0.0
+make variation             # pairwise variation across the dataset -> evidence/VARIATION.md
 
 # Generate fresh tasks end to end
-.venv/bin/taskforge run --profile profiles/click.toml --tasks 5 --harbor
-.venv/bin/taskforge run --profile profiles/click.toml --tasks 5 --exclude-from dataset   # grow the pool without repeats
+make smoke                 # cheapest repeatability check: 2 new tasks, no calibration (~30-60 min, ~$3)
+make generate              # 5 new tasks with calibration, never repeating dataset/ ideas
 ```
+
+### Only Docker on the host (standardised judging environment)
+
+The runner image contains Python, uv, Harbor, git and the Claude Code CLI, and drives the host
+Docker daemon through its socket:
+
+```bash
+make docker-validate                               # validate the shipped dataset inside the image
+ANTHROPIC_API_KEY=sk-... make docker-smoke         # generate 2 new tasks inside the image
+```
+
+### Windows
+
+Validation works natively (Docker Desktop + Git for Windows); the virtualenv lives in
+`.venv/Scripts` and the Makefile picks that up. `.gitattributes` keeps every script and patch
+LF-only, because task packages run in Linux containers. For **generation**, use the runner
+image (`make docker-smoke`) or WSL 2: the factory writes patches and test files, which must
+not pick up Windows line endings or code pages.
 
 Other commands:
 - `taskforge solve <dataset> --models haiku,sonnet,opus`: blind-solve evaluation.
+- `taskforge relabel <dataset> --report <solve_eval.json>`: difficulty labels from an existing blind-solve report.
 - `taskforge report runs/<id>`: run report.
 - `taskforge refresh <dataset>`: upgrade packages to the current harness.
 
@@ -101,4 +124,4 @@ Other commands:
 | `extras/zod/` | portability demo: 5 tasks from the same factory on zod v4.5.4 (not judged; check with `make validate DATASET=extras/zod`, needs Node 20+ for generation) |
 | `evidence/` | per run: report, ideation, per-task validation / mutation / spec / calibration records, Harbor matrix logs, adversary and blind-solve results, every LLM prompt and response |
 | `docs/` | [TECHNICAL.md](docs/TECHNICAL.md) (design, assumptions, models, variation strategy), [VALIDATION.md](docs/VALIDATION.md) (evidence), [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) |
-| `tests/` | unit tests for the grader, mutation operators and metrics (`.venv/bin/python -m pytest tests`) |
+| `tests/` | unit tests for the grader, validation classifier, mutation operators and metrics (`make test`) |
