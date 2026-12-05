@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   unit-and-lint:
     name: Unit tests + harbor lint (all tasks)

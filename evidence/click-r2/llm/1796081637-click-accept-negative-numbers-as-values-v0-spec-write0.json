@@ -1,6 +1,6 @@
 {
   "tag": "click-accept-negative-numbers-as-values-v0-spec-write0",
-  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/tasks/click-accept-negative-numbers-as-values/repo",
+  "cwd": "<workspace>/runs/click-r2/tasks/click-accept-negative-numbers-as-values/repo",
   "cmd": [
     "claude",
     "-p",

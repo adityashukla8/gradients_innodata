@@ -2,15 +2,15 @@
     "id": "e9b5ad26-8da6-4f84-ba26-1d10c733361c",
     "task_name": "taskforge/zod-z-delimited-string-array-codec-with",
     "trial_name": "zod-z-delimited-string-array-cod__pY27p2A",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/harbor/nop/2026-12-01__17-21-29/zod-z-delimited-string-array-cod__pY27p2A",
+    "trial_uri": "file://<workspace>/runs/zod-r1/harbor/nop/2026-12-01__17-21-29/zod-z-delimited-string-array-cod__pY27p2A",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/dataset/zod-z-delimited-string-array-codec-with"
+        "path": "<workspace>/runs/zod-r1/dataset/zod-z-delimited-string-array-codec-with"
     },
     "source": "dataset",
     "task_checksum": "880dba4acd31b82715a460f44dd9d08ad744f6df8988a1ecde8a12af555980b3",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/dataset/zod-z-delimited-string-array-codec-with",
+            "path": "<workspace>/runs/zod-r1/dataset/zod-z-delimited-string-array-codec-with",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "zod-z-delimited-string-array-cod__pY27p2A",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/harbor/nop/2026-12-01__17-21-29",
+        "trials_dir": "<workspace>/runs/zod-r1/harbor/nop/2026-12-01__17-21-29",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

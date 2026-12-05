@@ -1,6 +1,6 @@
 {
   "tag": "click-group-before-subcommand-hook-implement",
-  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/tasks/click-group-before-subcommand-hook/repo",
+  "cwd": "<workspace>/runs/click-r1/tasks/click-group-before-subcommand-hook/repo",
   "cmd": [
     "claude",
     "-p",

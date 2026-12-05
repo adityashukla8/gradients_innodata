@@ -1,6 +1,6 @@
 {
   "tag": "click-terminal-hyperlinks-in-style-spec-write0",
-  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/tasks/click-terminal-hyperlinks-in-style/repo",
+  "cwd": "<workspace>/runs/click-r1/tasks/click-terminal-hyperlinks-in-style/repo",
   "cmd": [
     "claude",
     "-p",

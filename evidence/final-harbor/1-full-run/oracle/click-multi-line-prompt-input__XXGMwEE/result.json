@@ -2,15 +2,15 @@
     "id": "594f3f4f-7331-4e1c-8dbe-598e15783300",
     "task_name": "taskforge/click-multi-line-prompt-input",
     "trial_name": "click-multi-line-prompt-input__XXGMwEE",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53/click-multi-line-prompt-input__XXGMwEE",
+    "trial_uri": "file://<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53/click-multi-line-prompt-input__XXGMwEE",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-multi-line-prompt-input"
+        "path": "<workspace>/dataset/click-multi-line-prompt-input"
     },
     "source": "dataset",
     "task_checksum": "c8bb529491e1cddcdffbee8bff865585869396d400206c7efbb0ba861514a9f7",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-multi-line-prompt-input",
+            "path": "<workspace>/dataset/click-multi-line-prompt-input",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-multi-line-prompt-input__XXGMwEE",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53",
+        "trials_dir": "<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

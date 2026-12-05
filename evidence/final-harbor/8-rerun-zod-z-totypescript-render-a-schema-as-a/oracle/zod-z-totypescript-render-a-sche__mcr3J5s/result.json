@@ -2,15 +2,15 @@
     "id": "73643c03-3c97-4c13-959d-7c992a3d2a74",
     "task_name": "taskforge/zod-z-totypescript-render-a-schema-as-a",
     "trial_name": "zod-z-totypescript-render-a-sche__mcr3J5s",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor-rerun/zod-z-totypescript-render-a-schema-as-a/oracle/2026-12-02__03-41-43/zod-z-totypescript-render-a-sche__mcr3J5s",
+    "trial_uri": "file://<workspace>/runs/final-harbor-rerun/zod-z-totypescript-render-a-schema-as-a/oracle/2026-12-02__03-41-43/zod-z-totypescript-render-a-sche__mcr3J5s",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/zod-z-totypescript-render-a-schema-as-a"
+        "path": "<workspace>/dataset/zod-z-totypescript-render-a-schema-as-a"
     },
     "source": null,
     "task_checksum": "83ffce92b354cedbbbd492defacd9c0d9954793f153dab2096ecd39f78a0b5b8",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/zod-z-totypescript-render-a-schema-as-a",
+            "path": "<workspace>/dataset/zod-z-totypescript-render-a-schema-as-a",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": null
         },
         "trial_name": "zod-z-totypescript-render-a-sche__mcr3J5s",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor-rerun/zod-z-totypescript-render-a-schema-as-a/oracle/2026-12-02__03-41-43",
+        "trials_dir": "<workspace>/runs/final-harbor-rerun/zod-z-totypescript-render-a-schema-as-a/oracle/2026-12-02__03-41-43",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

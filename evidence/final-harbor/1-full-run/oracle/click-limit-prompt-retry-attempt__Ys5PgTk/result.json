@@ -2,15 +2,15 @@
     "id": "765d7224-ed52-49de-8610-6b1f36ff3d33",
     "task_name": "taskforge/click-limit-prompt-retry-attempts",
     "trial_name": "click-limit-prompt-retry-attempt__Ys5PgTk",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53/click-limit-prompt-retry-attempt__Ys5PgTk",
+    "trial_uri": "file://<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53/click-limit-prompt-retry-attempt__Ys5PgTk",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-limit-prompt-retry-attempts"
+        "path": "<workspace>/dataset/click-limit-prompt-retry-attempts"
     },
     "source": "dataset",
     "task_checksum": "b3b390ac0610beedbf65f8178cafe7fbc8c081db21e610ff24fd366f10d7a0af",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-limit-prompt-retry-attempts",
+            "path": "<workspace>/dataset/click-limit-prompt-retry-attempts",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-limit-prompt-retry-attempt__Ys5PgTk",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53",
+        "trials_dir": "<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

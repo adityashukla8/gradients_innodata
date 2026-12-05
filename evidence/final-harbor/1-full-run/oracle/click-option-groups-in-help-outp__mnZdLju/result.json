@@ -2,15 +2,15 @@
     "id": "41d01849-ab7a-4591-95ed-5d1ef709b1ce",
     "task_name": "taskforge/click-option-groups-in-help-output",
     "trial_name": "click-option-groups-in-help-outp__mnZdLju",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53/click-option-groups-in-help-outp__mnZdLju",
+    "trial_uri": "file://<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53/click-option-groups-in-help-outp__mnZdLju",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-option-groups-in-help-output"
+        "path": "<workspace>/dataset/click-option-groups-in-help-output"
     },
     "source": "dataset",
     "task_checksum": "cb24ea97baef365527ce9a3ef4bb812c5f6b0edca9102986a16555c0cb624e5c",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-option-groups-in-help-output",
+            "path": "<workspace>/dataset/click-option-groups-in-help-output",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-option-groups-in-help-outp__mnZdLju",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53",
+        "trials_dir": "<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

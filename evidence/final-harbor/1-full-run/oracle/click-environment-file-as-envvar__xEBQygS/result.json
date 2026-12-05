@@ -2,15 +2,15 @@
     "id": "f61c8092-cc41-4c5f-88fa-4e534f26b410",
     "task_name": "taskforge/click-environment-file-as-envvar-source",
     "trial_name": "click-environment-file-as-envvar__xEBQygS",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53/click-environment-file-as-envvar__xEBQygS",
+    "trial_uri": "file://<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53/click-environment-file-as-envvar__xEBQygS",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-environment-file-as-envvar-source"
+        "path": "<workspace>/dataset/click-environment-file-as-envvar-source"
     },
     "source": "dataset",
     "task_checksum": "0fe812a77dee203e07b00b821fe48b2f575cea456c6dddb2121ee7f9f669e2ac",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-environment-file-as-envvar-source",
+            "path": "<workspace>/dataset/click-environment-file-as-envvar-source",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-environment-file-as-envvar__xEBQygS",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53",
+        "trials_dir": "<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

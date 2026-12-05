@@ -1,6 +1,6 @@
 {
   "tag": "click-option-groups-in-help-output-spec-review0",
-  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/tasks/click-option-groups-in-help-output/repo",
+  "cwd": "<workspace>/runs/click-r1/tasks/click-option-groups-in-help-output/repo",
   "cmd": [
     "claude",
     "-p",

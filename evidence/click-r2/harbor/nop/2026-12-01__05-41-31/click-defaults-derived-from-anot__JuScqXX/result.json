@@ -2,15 +2,15 @@
     "id": "9334527d-47da-409a-8ce9-3698b4c976d8",
     "task_name": "taskforge/click-defaults-derived-from-another",
     "trial_name": "click-defaults-derived-from-anot__JuScqXX",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-defaults-derived-from-anot__JuScqXX",
+    "trial_uri": "file://<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-defaults-derived-from-anot__JuScqXX",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/dataset/click-defaults-derived-from-another"
+        "path": "<workspace>/runs/click-r2/dataset/click-defaults-derived-from-another"
     },
     "source": "dataset",
     "task_checksum": "f831e82955752ed7b094ebe5551fa3f27e920ef136f3fb2b4bc62e043e741cd7",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/dataset/click-defaults-derived-from-another",
+            "path": "<workspace>/runs/click-r2/dataset/click-defaults-derived-from-another",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-defaults-derived-from-anot__JuScqXX",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31",
+        "trials_dir": "<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

@@ -2,15 +2,15 @@
     "id": "1647e21e-6809-4b3b-ae06-a8f4bd3bf71f",
     "task_name": "taskforge/zod-prettifyerror-options-grouping-union",
     "trial_name": "zod-prettifyerror-options-groupi__amHZazo",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor-rerun/zod-prettifyerror-options-grouping-union/oracle/2026-12-02__03-50-30/zod-prettifyerror-options-groupi__amHZazo",
+    "trial_uri": "file://<workspace>/runs/final-harbor-rerun/zod-prettifyerror-options-grouping-union/oracle/2026-12-02__03-50-30/zod-prettifyerror-options-groupi__amHZazo",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/zod-prettifyerror-options-grouping-union"
+        "path": "<workspace>/dataset/zod-prettifyerror-options-grouping-union"
     },
     "source": null,
     "task_checksum": "a3c4a2a1349bbf38db7f3270fb499fd238ef06ffc392a44fbb918eb4300afe27",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/zod-prettifyerror-options-grouping-union",
+            "path": "<workspace>/dataset/zod-prettifyerror-options-grouping-union",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": null
         },
         "trial_name": "zod-prettifyerror-options-groupi__amHZazo",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor-rerun/zod-prettifyerror-options-grouping-union/oracle/2026-12-02__03-50-30",
+        "trials_dir": "<workspace>/runs/final-harbor-rerun/zod-prettifyerror-options-grouping-union/oracle/2026-12-02__03-50-30",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

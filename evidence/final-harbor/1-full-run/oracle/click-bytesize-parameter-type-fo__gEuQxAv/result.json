@@ -2,15 +2,15 @@
     "id": "5ef62224-8ca0-4625-89bb-dbf300be82d4",
     "task_name": "taskforge/click-bytesize-parameter-type-for-human",
     "trial_name": "click-bytesize-parameter-type-fo__gEuQxAv",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53/click-bytesize-parameter-type-fo__gEuQxAv",
+    "trial_uri": "file://<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53/click-bytesize-parameter-type-fo__gEuQxAv",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-bytesize-parameter-type-for-human"
+        "path": "<workspace>/dataset/click-bytesize-parameter-type-for-human"
     },
     "source": "dataset",
     "task_checksum": "ac394ba568f1b7e5164cef914eaab85b940f4bb75f09d74f2dd148427e1ebffb",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-bytesize-parameter-type-for-human",
+            "path": "<workspace>/dataset/click-bytesize-parameter-type-for-human",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-bytesize-parameter-type-fo__gEuQxAv",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53",
+        "trials_dir": "<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

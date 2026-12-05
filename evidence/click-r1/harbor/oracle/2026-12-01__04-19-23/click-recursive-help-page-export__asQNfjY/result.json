@@ -2,15 +2,15 @@
     "id": "00bbf1a4-e613-43ea-bd6a-5498d58d46ed",
     "task_name": "taskforge/click-recursive-help-page-export",
     "trial_name": "click-recursive-help-page-export__asQNfjY",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-recursive-help-page-export__asQNfjY",
+    "trial_uri": "file://<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-recursive-help-page-export__asQNfjY",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/dataset/click-recursive-help-page-export"
+        "path": "<workspace>/runs/click-r1/dataset/click-recursive-help-page-export"
     },
     "source": "dataset",
     "task_checksum": "eb9ec7d7a7d91d65a3406ed2533d40711b0e1330670b7599566cae622f2b768d",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/dataset/click-recursive-help-page-export",
+            "path": "<workspace>/runs/click-r1/dataset/click-recursive-help-page-export",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-recursive-help-page-export__asQNfjY",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23",
+        "trials_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

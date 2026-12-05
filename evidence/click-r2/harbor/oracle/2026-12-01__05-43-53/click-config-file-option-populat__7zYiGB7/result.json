@@ -2,15 +2,15 @@
     "id": "c0c6ff86-55bb-42e6-ba8b-64e468ed9b8f",
     "task_name": "taskforge/click-config-file-option-populating",
     "trial_name": "click-config-file-option-populat__7zYiGB7",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-config-file-option-populat__7zYiGB7",
+    "trial_uri": "file://<workspace>/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-config-file-option-populat__7zYiGB7",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/dataset/click-config-file-option-populating"
+        "path": "<workspace>/runs/click-r2/dataset/click-config-file-option-populating"
     },
     "source": "dataset",
     "task_checksum": "d5b15f50a847b2e8121267d7e484f0e116f81a7ac0144629a74e5fc94b11f267",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/dataset/click-config-file-option-populating",
+            "path": "<workspace>/runs/click-r2/dataset/click-config-file-option-populating",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-config-file-option-populat__7zYiGB7",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/oracle/2026-12-01__05-43-53",
+        "trials_dir": "<workspace>/runs/click-r2/harbor/oracle/2026-12-01__05-43-53",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

@@ -15,13 +15,13 @@ dataset • oracle
 Job Info
 Total runtime: 4m 58s
 Results written to 
-/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/h
+<workspace>/runs/click-r1/h
 arbor/oracle/2026-12-01__04-19-23/result.json
 Inspect results by running `harbor view 
-/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/h
+<workspace>/runs/click-r1/h
 arbor/oracle`
 Share results by running `harbor upload 
-/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/h
+<workspace>/runs/click-r1/h
 arbor/oracle/2026-12-01__04-19-23`
 
 

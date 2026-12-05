@@ -1,6 +1,6 @@
 {
   "tag": "click-clirunner-shell-completion-helper-escalate",
-  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/tasks/click-clirunner-shell-completion-helper/repo",
+  "cwd": "<workspace>/runs/click-r2/tasks/click-clirunner-shell-completion-helper/repo",
   "cmd": [
     "claude",
     "-p",

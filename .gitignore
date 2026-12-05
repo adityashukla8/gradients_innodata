@@ -14,4 +14,8 @@ taskforge.egg-info/
 .tf-env
 *token*.txt
 *.pem
+*.key
 .credentials.json
+credentials*.json
+.claude/
+.pytest_cache/

@@ -1,6 +1,6 @@
 {
   "tag": "zod-registry-fallback-chain-z-registry-implement",
-  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/tasks/zod-registry-fallback-chain-z-registry/repo",
+  "cwd": "<workspace>/runs/zod-r1/tasks/zod-registry-fallback-chain-z-registry/repo",
   "cmd": [
     "claude",
     "-p",

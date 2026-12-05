@@ -1,5 +1,5 @@
 {
-  "dataset": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/dataset",
+  "dataset": "<workspace>/runs/click-r2/dataset",
   "attempts": 1,
   "rows": [
     {
@@ -86,7 +86,7 @@
   "all_pass": true,
   "nop": {
     "agent": "nop",
-    "job_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31",
+    "job_dir": "<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31",
     "exit_code": 0,
     "trials": [
       {
@@ -96,7 +96,7 @@
         "exception": null,
         "fail_to_pass": "0/66",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-accept-negative-numbers-as__Sebznip"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-accept-negative-numbers-as__Sebznip"
       },
       {
         "task": "taskforge/click-bytesize-parameter-type-for-human",
@@ -105,7 +105,7 @@
         "exception": null,
         "fail_to_pass": "0/190",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-bytesize-parameter-type-fo__DRwFWXD"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-bytesize-parameter-type-fo__DRwFWXD"
       },
       {
         "task": "taskforge/click-clirunner-shell-completion-helper",
@@ -114,7 +114,7 @@
         "exception": null,
         "fail_to_pass": "0/97",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-clirunner-shell-completion__DeFdfBw"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-clirunner-shell-completion__DeFdfBw"
       },
       {
         "task": "taskforge/click-command-aliases",
@@ -123,7 +123,7 @@
         "exception": null,
         "fail_to_pass": "0/46",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-command-aliases__ciSweBz"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-command-aliases__ciSweBz"
       },
       {
         "task": "taskforge/click-config-file-option-populating",
@@ -132,7 +132,7 @@
         "exception": null,
         "fail_to_pass": "0/82",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-config-file-option-populat__mc8efXs"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-config-file-option-populat__mc8efXs"
       },
       {
         "task": "taskforge/click-defaults-derived-from-another",
@@ -141,7 +141,7 @@
         "exception": null,
         "fail_to_pass": "0/93",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-defaults-derived-from-anot__JuScqXX"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-defaults-derived-from-anot__JuScqXX"
       },
       {
         "task": "taskforge/click-multi-line-prompt-input",
@@ -150,7 +150,7 @@
         "exception": null,
         "fail_to_pass": "0/80",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-multi-line-prompt-input__zLxfUKT"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-multi-line-prompt-input__zLxfUKT"
       },
       {
         "task": "taskforge/click-registry-for-mapping-python-types-to",
@@ -159,13 +159,13 @@
         "exception": null,
         "fail_to_pass": "0/97",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-registry-for-mapping-pytho__ZX7KphJ"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-registry-for-mapping-pytho__ZX7KphJ"
       }
     ]
   },
   "oracle": {
     "agent": "oracle",
-    "job_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/oracle/2026-12-01__05-43-53",
+    "job_dir": "<workspace>/runs/click-r2/harbor/oracle/2026-12-01__05-43-53",
     "exit_code": 0,
     "trials": [
       {
@@ -175,7 +175,7 @@
         "exception": null,
         "fail_to_pass": "66/66",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-accept-negative-numbers-as__DX7aXiu"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-accept-negative-numbers-as__DX7aXiu"
       },
       {
         "task": "taskforge/click-bytesize-parameter-type-for-human",
@@ -184,7 +184,7 @@
         "exception": null,
         "fail_to_pass": "190/190",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-bytesize-parameter-type-fo__ELHeGbC"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-bytesize-parameter-type-fo__ELHeGbC"
       },
       {
         "task": "taskforge/click-clirunner-shell-completion-helper",
@@ -193,7 +193,7 @@
         "exception": null,
         "fail_to_pass": "97/97",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-clirunner-shell-completion__AofhAcg"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-clirunner-shell-completion__AofhAcg"
       },
       {
         "task": "taskforge/click-command-aliases",
@@ -202,7 +202,7 @@
         "exception": null,
         "fail_to_pass": "46/46",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-command-aliases__Vwanapi"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-command-aliases__Vwanapi"
       },
       {
         "task": "taskforge/click-config-file-option-populating",
@@ -211,7 +211,7 @@
         "exception": null,
         "fail_to_pass": "82/82",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-config-file-option-populat__7zYiGB7"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-config-file-option-populat__7zYiGB7"
       },
       {
         "task": "taskforge/click-defaults-derived-from-another",
@@ -220,7 +220,7 @@
         "exception": null,
         "fail_to_pass": "93/93",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-defaults-derived-from-anot__DmDmSzP"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-defaults-derived-from-anot__DmDmSzP"
       },
       {
         "task": "taskforge/click-multi-line-prompt-input",
@@ -229,7 +229,7 @@
         "exception": null,
         "fail_to_pass": "80/80",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-multi-line-prompt-input__xrtkjJe"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-multi-line-prompt-input__xrtkjJe"
       },
       {
         "task": "taskforge/click-registry-for-mapping-python-types-to",
@@ -238,7 +238,7 @@
         "exception": null,
         "fail_to_pass": "97/97",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-registry-for-mapping-pytho__rvqQNsn"
+        "trial_dir": "<workspace>/runs/click-r2/harbor/oracle/2026-12-01__05-43-53/click-registry-for-mapping-pytho__rvqQNsn"
       }
     ]
   }

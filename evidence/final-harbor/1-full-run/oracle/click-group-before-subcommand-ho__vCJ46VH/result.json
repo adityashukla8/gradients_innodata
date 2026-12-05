@@ -2,15 +2,15 @@
     "id": "791d0d19-9d80-4973-85d4-d3361b46c0ba",
     "task_name": "taskforge/click-group-before-subcommand-hook",
     "trial_name": "click-group-before-subcommand-ho__vCJ46VH",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53/click-group-before-subcommand-ho__vCJ46VH",
+    "trial_uri": "file://<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53/click-group-before-subcommand-ho__vCJ46VH",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-group-before-subcommand-hook"
+        "path": "<workspace>/dataset/click-group-before-subcommand-hook"
     },
     "source": "dataset",
     "task_checksum": "e27e1323e44c40428a88a92fa6db97c454a7f5efd57ed470ca3122b788f46b08",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-group-before-subcommand-hook",
+            "path": "<workspace>/dataset/click-group-before-subcommand-hook",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-group-before-subcommand-ho__vCJ46VH",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53",
+        "trials_dir": "<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

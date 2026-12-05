@@ -1,6 +1,6 @@
 {
   "tag": "click-environment-file-as-envvar-source-spec-review0",
-  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/tasks/click-environment-file-as-envvar-source/repo",
+  "cwd": "<workspace>/runs/click-r1/tasks/click-environment-file-as-envvar-source/repo",
   "cmd": [
     "claude",
     "-p",

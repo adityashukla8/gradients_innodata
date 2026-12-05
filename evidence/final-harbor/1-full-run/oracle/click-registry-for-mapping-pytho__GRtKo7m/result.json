@@ -2,15 +2,15 @@
     "id": "f4883f7f-cbcf-414a-a6f1-b4bbf25e9449",
     "task_name": "taskforge/click-registry-for-mapping-python-types-to",
     "trial_name": "click-registry-for-mapping-pytho__GRtKo7m",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53/click-registry-for-mapping-pytho__GRtKo7m",
+    "trial_uri": "file://<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53/click-registry-for-mapping-pytho__GRtKo7m",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-registry-for-mapping-python-types-to"
+        "path": "<workspace>/dataset/click-registry-for-mapping-python-types-to"
     },
     "source": "dataset",
     "task_checksum": "355ba5ccc4aced7a12a64e5e8b4cebc12812ea1e8a8b6ebde3746251979a66e8",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-registry-for-mapping-python-types-to",
+            "path": "<workspace>/dataset/click-registry-for-mapping-python-types-to",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-registry-for-mapping-pytho__GRtKo7m",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53",
+        "trials_dir": "<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

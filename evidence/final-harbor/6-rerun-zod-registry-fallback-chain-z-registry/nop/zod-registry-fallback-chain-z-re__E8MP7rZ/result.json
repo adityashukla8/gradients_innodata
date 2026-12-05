@@ -2,15 +2,15 @@
     "id": "d6f07c57-5852-4133-9107-ae994f524ae4",
     "task_name": "taskforge/zod-registry-fallback-chain-z-registry",
     "trial_name": "zod-registry-fallback-chain-z-re__E8MP7rZ",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor-rerun/zod-registry-fallback-chain-z-registry/nop/2026-12-02__03-19-40/zod-registry-fallback-chain-z-re__E8MP7rZ",
+    "trial_uri": "file://<workspace>/runs/final-harbor-rerun/zod-registry-fallback-chain-z-registry/nop/2026-12-02__03-19-40/zod-registry-fallback-chain-z-re__E8MP7rZ",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/zod-registry-fallback-chain-z-registry"
+        "path": "<workspace>/dataset/zod-registry-fallback-chain-z-registry"
     },
     "source": null,
     "task_checksum": "ca58ce93c49e0e280365d1adf53a219ef29e9db14559d37e591d6ec4497d1a13",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/zod-registry-fallback-chain-z-registry",
+            "path": "<workspace>/dataset/zod-registry-fallback-chain-z-registry",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": null
         },
         "trial_name": "zod-registry-fallback-chain-z-re__E8MP7rZ",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor-rerun/zod-registry-fallback-chain-z-registry/nop/2026-12-02__03-19-40",
+        "trials_dir": "<workspace>/runs/final-harbor-rerun/zod-registry-fallback-chain-z-registry/nop/2026-12-02__03-19-40",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

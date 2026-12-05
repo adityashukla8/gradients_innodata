@@ -1,6 +1,6 @@
 {
   "tag": "zod-z-totypescript-render-a-schema-as-a-escalate",
-  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/tasks/zod-z-totypescript-render-a-schema-as-a/repo",
+  "cwd": "<workspace>/runs/zod-r1/tasks/zod-z-totypescript-render-a-schema-as-a/repo",
   "cmd": [
     "claude",
     "-p",

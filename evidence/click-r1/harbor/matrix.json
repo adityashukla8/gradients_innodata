@@ -1,5 +1,5 @@
 {
-  "dataset": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/dataset",
+  "dataset": "<workspace>/runs/click-r1/dataset",
   "attempts": 2,
   "rows": [
     {
@@ -114,7 +114,7 @@
   "all_pass": true,
   "nop": {
     "agent": "nop",
-    "job_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22",
+    "job_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22",
     "exit_code": 0,
     "trials": [
       {
@@ -124,7 +124,7 @@
         "exception": null,
         "fail_to_pass": "0/36",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-abbreviated-long-options__j4qRxWq"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-abbreviated-long-options__j4qRxWq"
       },
       {
         "task": "taskforge/click-abbreviated-long-options",
@@ -133,7 +133,7 @@
         "exception": null,
         "fail_to_pass": "0/36",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-abbreviated-long-options__rB84sqc"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-abbreviated-long-options__rB84sqc"
       },
       {
         "task": "taskforge/click-conditionally-required-options",
@@ -142,7 +142,7 @@
         "exception": null,
         "fail_to_pass": "0/44",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-conditionally-required-opt__NwBSpvw"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-conditionally-required-opt__NwBSpvw"
       },
       {
         "task": "taskforge/click-conditionally-required-options",
@@ -151,7 +151,7 @@
         "exception": null,
         "fail_to_pass": "0/44",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-conditionally-required-opt__gPmFS4A"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-conditionally-required-opt__gPmFS4A"
       },
       {
         "task": "taskforge/click-duration-parameter-type",
@@ -160,7 +160,7 @@
         "exception": null,
         "fail_to_pass": "0/79",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-duration-parameter-type__aYosSgd"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-duration-parameter-type__aYosSgd"
       },
       {
         "task": "taskforge/click-duration-parameter-type",
@@ -169,7 +169,7 @@
         "exception": null,
         "fail_to_pass": "0/79",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-duration-parameter-type__dtxiKe7"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-duration-parameter-type__dtxiKe7"
       },
       {
         "task": "taskforge/click-environment-file-as-envvar-source",
@@ -178,7 +178,7 @@
         "exception": null,
         "fail_to_pass": "0/34",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-environment-file-as-envvar__9SmVSqF"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-environment-file-as-envvar__9SmVSqF"
       },
       {
         "task": "taskforge/click-environment-file-as-envvar-source",
@@ -187,7 +187,7 @@
         "exception": null,
         "fail_to_pass": "0/34",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-environment-file-as-envvar__MjvJLsK"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-environment-file-as-envvar__MjvJLsK"
       },
       {
         "task": "taskforge/click-group-before-subcommand-hook",
@@ -196,7 +196,7 @@
         "exception": null,
         "fail_to_pass": "0/21",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-group-before-subcommand-ho__TQAHkHh"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-group-before-subcommand-ho__TQAHkHh"
       },
       {
         "task": "taskforge/click-group-before-subcommand-hook",
@@ -205,7 +205,7 @@
         "exception": null,
         "fail_to_pass": "0/21",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-group-before-subcommand-ho__cfKrc6Y"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-group-before-subcommand-ho__cfKrc6Y"
       },
       {
         "task": "taskforge/click-limit-prompt-retry-attempts",
@@ -214,7 +214,7 @@
         "exception": null,
         "fail_to_pass": "0/31",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-limit-prompt-retry-attempt__D7n3E9w"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-limit-prompt-retry-attempt__D7n3E9w"
       },
       {
         "task": "taskforge/click-limit-prompt-retry-attempts",
@@ -223,7 +223,7 @@
         "exception": null,
         "fail_to_pass": "0/31",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-limit-prompt-retry-attempt__JxwUpnA"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-limit-prompt-retry-attempt__JxwUpnA"
       },
       {
         "task": "taskforge/click-option-groups-in-help-output",
@@ -232,7 +232,7 @@
         "exception": null,
         "fail_to_pass": "0/20",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-option-groups-in-help-outp__8xiy9QC"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-option-groups-in-help-outp__8xiy9QC"
       },
       {
         "task": "taskforge/click-option-groups-in-help-output",
@@ -241,7 +241,7 @@
         "exception": null,
         "fail_to_pass": "0/20",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-option-groups-in-help-outp__UDqssEe"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-option-groups-in-help-outp__UDqssEe"
       },
       {
         "task": "taskforge/click-recursive-help-page-export",
@@ -250,7 +250,7 @@
         "exception": null,
         "fail_to_pass": "0/25",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-recursive-help-page-export__CxQ8y94"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-recursive-help-page-export__CxQ8y94"
       },
       {
         "task": "taskforge/click-recursive-help-page-export",
@@ -259,7 +259,7 @@
         "exception": null,
         "fail_to_pass": "0/25",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-recursive-help-page-export__EbkoRbN"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-recursive-help-page-export__EbkoRbN"
       },
       {
         "task": "taskforge/click-terminal-hyperlinks-in-style",
@@ -268,7 +268,7 @@
         "exception": null,
         "fail_to_pass": "0/34",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-terminal-hyperlinks-in-sty__SMwMnaN"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-terminal-hyperlinks-in-sty__SMwMnaN"
       },
       {
         "task": "taskforge/click-terminal-hyperlinks-in-style",
@@ -277,13 +277,13 @@
         "exception": null,
         "fail_to_pass": "0/34",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-terminal-hyperlinks-in-sty__d79Tx9F"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-terminal-hyperlinks-in-sty__d79Tx9F"
       }
     ]
   },
   "oracle": {
     "agent": "oracle",
-    "job_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23",
+    "job_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23",
     "exit_code": 0,
     "trials": [
       {
@@ -293,7 +293,7 @@
         "exception": null,
         "fail_to_pass": "36/36",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-abbreviated-long-options__tVHwede"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-abbreviated-long-options__tVHwede"
       },
       {
         "task": "taskforge/click-abbreviated-long-options",
@@ -302,7 +302,7 @@
         "exception": null,
         "fail_to_pass": "36/36",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-abbreviated-long-options__u822GP8"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-abbreviated-long-options__u822GP8"
       },
       {
         "task": "taskforge/click-conditionally-required-options",
@@ -311,7 +311,7 @@
         "exception": null,
         "fail_to_pass": "44/44",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-conditionally-required-opt__5ERBLVV"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-conditionally-required-opt__5ERBLVV"
       },
       {
         "task": "taskforge/click-conditionally-required-options",
@@ -320,7 +320,7 @@
         "exception": null,
         "fail_to_pass": "44/44",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-conditionally-required-opt__UbQjJPj"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-conditionally-required-opt__UbQjJPj"
       },
       {
         "task": "taskforge/click-duration-parameter-type",
@@ -329,7 +329,7 @@
         "exception": null,
         "fail_to_pass": "79/79",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-duration-parameter-type__3JAokWf"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-duration-parameter-type__3JAokWf"
       },
       {
         "task": "taskforge/click-duration-parameter-type",
@@ -338,7 +338,7 @@
         "exception": null,
         "fail_to_pass": "79/79",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-duration-parameter-type__wDDifFT"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-duration-parameter-type__wDDifFT"
       },
       {
         "task": "taskforge/click-environment-file-as-envvar-source",
@@ -347,7 +347,7 @@
         "exception": null,
         "fail_to_pass": "34/34",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-environment-file-as-envvar__QMmefbM"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-environment-file-as-envvar__QMmefbM"
       },
       {
         "task": "taskforge/click-environment-file-as-envvar-source",
@@ -356,7 +356,7 @@
         "exception": null,
         "fail_to_pass": "34/34",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-environment-file-as-envvar__kMhXE3p"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-environment-file-as-envvar__kMhXE3p"
       },
       {
         "task": "taskforge/click-group-before-subcommand-hook",
@@ -365,7 +365,7 @@
         "exception": null,
         "fail_to_pass": "21/21",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-group-before-subcommand-ho__CAwuph5"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-group-before-subcommand-ho__CAwuph5"
       },
       {
         "task": "taskforge/click-group-before-subcommand-hook",
@@ -374,7 +374,7 @@
         "exception": null,
         "fail_to_pass": "21/21",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-group-before-subcommand-ho__yNLh22i"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-group-before-subcommand-ho__yNLh22i"
       },
       {
         "task": "taskforge/click-limit-prompt-retry-attempts",
@@ -383,7 +383,7 @@
         "exception": null,
         "fail_to_pass": "31/31",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-limit-prompt-retry-attempt__rSXL9Y8"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-limit-prompt-retry-attempt__rSXL9Y8"
       },
       {
         "task": "taskforge/click-limit-prompt-retry-attempts",
@@ -392,7 +392,7 @@
         "exception": null,
         "fail_to_pass": "31/31",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-limit-prompt-retry-attempt__tHt89wF"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-limit-prompt-retry-attempt__tHt89wF"
       },
       {
         "task": "taskforge/click-option-groups-in-help-output",
@@ -401,7 +401,7 @@
         "exception": null,
         "fail_to_pass": "20/20",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-option-groups-in-help-outp__N3eq7qy"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-option-groups-in-help-outp__N3eq7qy"
       },
       {
         "task": "taskforge/click-option-groups-in-help-output",
@@ -410,7 +410,7 @@
         "exception": null,
         "fail_to_pass": "20/20",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-option-groups-in-help-outp__itPsHfA"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-option-groups-in-help-outp__itPsHfA"
       },
       {
         "task": "taskforge/click-recursive-help-page-export",
@@ -419,7 +419,7 @@
         "exception": null,
         "fail_to_pass": "25/25",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-recursive-help-page-export__asQNfjY"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-recursive-help-page-export__asQNfjY"
       },
       {
         "task": "taskforge/click-recursive-help-page-export",
@@ -428,7 +428,7 @@
         "exception": null,
         "fail_to_pass": "25/25",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-recursive-help-page-export__vMk3Y29"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-recursive-help-page-export__vMk3Y29"
       },
       {
         "task": "taskforge/click-terminal-hyperlinks-in-style",
@@ -437,7 +437,7 @@
         "exception": null,
         "fail_to_pass": "34/34",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-terminal-hyperlinks-in-sty__BEcyqPH"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-terminal-hyperlinks-in-sty__BEcyqPH"
       },
       {
         "task": "taskforge/click-terminal-hyperlinks-in-style",
@@ -446,7 +446,7 @@
         "exception": null,
         "fail_to_pass": "34/34",
         "pass_to_pass_failed": 0,
-        "trial_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-terminal-hyperlinks-in-sty__Xc4VB99"
+        "trial_dir": "<workspace>/runs/click-r1/harbor/oracle/2026-12-01__04-19-23/click-terminal-hyperlinks-in-sty__Xc4VB99"
       }
     ]
   }

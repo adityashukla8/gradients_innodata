@@ -2,15 +2,15 @@
     "id": "2ce0ba82-bbfc-4a89-9304-fba60e05b982",
     "task_name": "taskforge/click-command-aliases",
     "trial_name": "click-command-aliases__ciSweBz",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-command-aliases__ciSweBz",
+    "trial_uri": "file://<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-command-aliases__ciSweBz",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/dataset/click-command-aliases"
+        "path": "<workspace>/runs/click-r2/dataset/click-command-aliases"
     },
     "source": "dataset",
     "task_checksum": "3ec483d32f0003f588863a5c6f608ae920181055a1910246f10ff88a850b8ace",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/dataset/click-command-aliases",
+            "path": "<workspace>/runs/click-r2/dataset/click-command-aliases",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-command-aliases__ciSweBz",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31",
+        "trials_dir": "<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

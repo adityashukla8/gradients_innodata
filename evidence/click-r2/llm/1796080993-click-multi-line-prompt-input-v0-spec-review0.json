@@ -1,6 +1,6 @@
 {
   "tag": "click-multi-line-prompt-input-v0-spec-review0",
-  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/tasks/click-multi-line-prompt-input/repo",
+  "cwd": "<workspace>/runs/click-r2/tasks/click-multi-line-prompt-input/repo",
   "cmd": [
     "claude",
     "-p",

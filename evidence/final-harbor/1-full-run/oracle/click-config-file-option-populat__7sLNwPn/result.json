@@ -2,15 +2,15 @@
     "id": "b91a25d1-b175-4b49-a046-4564dca616d3",
     "task_name": "taskforge/click-config-file-option-populating",
     "trial_name": "click-config-file-option-populat__7sLNwPn",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53/click-config-file-option-populat__7sLNwPn",
+    "trial_uri": "file://<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53/click-config-file-option-populat__7sLNwPn",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-config-file-option-populating"
+        "path": "<workspace>/dataset/click-config-file-option-populating"
     },
     "source": "dataset",
     "task_checksum": "a592b7edf04cbc130b4c2bf59161b82ccc5333b7753fc137555e338260f8a334",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-config-file-option-populating",
+            "path": "<workspace>/dataset/click-config-file-option-populating",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-config-file-option-populat__7sLNwPn",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53",
+        "trials_dir": "<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

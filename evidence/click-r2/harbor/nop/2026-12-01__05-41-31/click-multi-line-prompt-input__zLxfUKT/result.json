@@ -2,15 +2,15 @@
     "id": "26fabd76-3545-4489-94a9-422e2ff8449f",
     "task_name": "taskforge/click-multi-line-prompt-input",
     "trial_name": "click-multi-line-prompt-input__zLxfUKT",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-multi-line-prompt-input__zLxfUKT",
+    "trial_uri": "file://<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31/click-multi-line-prompt-input__zLxfUKT",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/dataset/click-multi-line-prompt-input"
+        "path": "<workspace>/runs/click-r2/dataset/click-multi-line-prompt-input"
     },
     "source": "dataset",
     "task_checksum": "048c09e38e806f3d38a9b98d10f5a968af688355a17890a722a8907aa094f276",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/dataset/click-multi-line-prompt-input",
+            "path": "<workspace>/runs/click-r2/dataset/click-multi-line-prompt-input",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-multi-line-prompt-input__zLxfUKT",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r2/harbor/nop/2026-12-01__05-41-31",
+        "trials_dir": "<workspace>/runs/click-r2/harbor/nop/2026-12-01__05-41-31",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

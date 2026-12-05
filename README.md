@@ -126,5 +126,5 @@ Other commands:
 | `dataset/` | the judged task packages, all on pallets/click 8.5.1 (`INDEX.json` maps each task to the run that produced it) |
 | `extras/zod/` | portability demo: 5 tasks from the same factory on zod v4.5.4 (not judged; check with `make validate DATASET=extras/zod`, needs Node 20+ for generation) |
 | `evidence/` | per run: report, ideation, per-task validation / mutation / spec / calibration records, Harbor matrix logs, adversary and blind-solve results, every LLM prompt and response |
-| `docs/` | [TECHNICAL.md](docs/TECHNICAL.md) (design, assumptions, models, variation strategy), [VALIDATION.md](docs/VALIDATION.md) (evidence), [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) |
+| `docs/` | [TECHNICAL.md](docs/TECHNICAL.md) (design, assumptions, models, variation strategy), [VALIDATION.md](docs/VALIDATION.md) (evidence) |
 | `tests/` | unit tests for the grader, validation classifier, candidate selection, mutation operators and metrics (`make test`); run in CI with `harbor lint` and a Harbor nop/oracle check (`.github/workflows/ci.yml`) |

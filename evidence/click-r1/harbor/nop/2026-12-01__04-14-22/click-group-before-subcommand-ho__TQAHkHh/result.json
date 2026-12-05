@@ -2,15 +2,15 @@
     "id": "d4770e7b-b957-4e09-b772-8e1507d5a28d",
     "task_name": "taskforge/click-group-before-subcommand-hook",
     "trial_name": "click-group-before-subcommand-ho__TQAHkHh",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-group-before-subcommand-ho__TQAHkHh",
+    "trial_uri": "file://<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22/click-group-before-subcommand-ho__TQAHkHh",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/dataset/click-group-before-subcommand-hook"
+        "path": "<workspace>/runs/click-r1/dataset/click-group-before-subcommand-hook"
     },
     "source": "dataset",
     "task_checksum": "c11457d81fc5212714411e7203860c04bd12ec333f75da241710732d3bbf2432",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/dataset/click-group-before-subcommand-hook",
+            "path": "<workspace>/runs/click-r1/dataset/click-group-before-subcommand-hook",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-group-before-subcommand-ho__TQAHkHh",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/harbor/nop/2026-12-01__04-14-22",
+        "trials_dir": "<workspace>/runs/click-r1/harbor/nop/2026-12-01__04-14-22",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

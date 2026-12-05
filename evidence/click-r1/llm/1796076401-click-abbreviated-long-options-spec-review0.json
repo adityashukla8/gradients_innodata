@@ -1,6 +1,6 @@
 {
   "tag": "click-abbreviated-long-options-spec-review0",
-  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/tasks/click-abbreviated-long-options/repo",
+  "cwd": "<workspace>/runs/click-r1/tasks/click-abbreviated-long-options/repo",
   "cmd": [
     "claude",
     "-p",

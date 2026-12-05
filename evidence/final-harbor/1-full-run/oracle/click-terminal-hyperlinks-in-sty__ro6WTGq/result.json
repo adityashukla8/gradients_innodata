@@ -2,15 +2,15 @@
     "id": "cebdb0c0-264e-4edf-8917-8ec09420f357",
     "task_name": "taskforge/click-terminal-hyperlinks-in-style",
     "trial_name": "click-terminal-hyperlinks-in-sty__ro6WTGq",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53/click-terminal-hyperlinks-in-sty__ro6WTGq",
+    "trial_uri": "file://<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53/click-terminal-hyperlinks-in-sty__ro6WTGq",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-terminal-hyperlinks-in-style"
+        "path": "<workspace>/dataset/click-terminal-hyperlinks-in-style"
     },
     "source": "dataset",
     "task_checksum": "89596f481ab1b1340cce3cb64e622376664cb3053c0cb7b032236d672896d154",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-terminal-hyperlinks-in-style",
+            "path": "<workspace>/dataset/click-terminal-hyperlinks-in-style",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-terminal-hyperlinks-in-sty__ro6WTGq",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53",
+        "trials_dir": "<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

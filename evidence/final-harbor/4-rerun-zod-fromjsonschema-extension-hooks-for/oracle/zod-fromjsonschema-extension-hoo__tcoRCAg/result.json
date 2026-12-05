@@ -2,15 +2,15 @@
     "id": "4afb7052-3891-4877-b691-b4e1045e9670",
     "task_name": "taskforge/zod-fromjsonschema-extension-hooks-for",
     "trial_name": "zod-fromjsonschema-extension-hoo__tcoRCAg",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor-rerun/zod-fromjsonschema-extension-hooks-for/oracle/2026-12-02__03-01-49/zod-fromjsonschema-extension-hoo__tcoRCAg",
+    "trial_uri": "file://<workspace>/runs/final-harbor-rerun/zod-fromjsonschema-extension-hooks-for/oracle/2026-12-02__03-01-49/zod-fromjsonschema-extension-hoo__tcoRCAg",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/zod-fromjsonschema-extension-hooks-for"
+        "path": "<workspace>/dataset/zod-fromjsonschema-extension-hooks-for"
     },
     "source": null,
     "task_checksum": "192d608829dcb7f21cc33e2c60e61421a64db564375b295cef0452d9a9057900",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/zod-fromjsonschema-extension-hooks-for",
+            "path": "<workspace>/dataset/zod-fromjsonschema-extension-hooks-for",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": null
         },
         "trial_name": "zod-fromjsonschema-extension-hoo__tcoRCAg",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor-rerun/zod-fromjsonschema-extension-hooks-for/oracle/2026-12-02__03-01-49",
+        "trials_dir": "<workspace>/runs/final-harbor-rerun/zod-fromjsonschema-extension-hooks-for/oracle/2026-12-02__03-01-49",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

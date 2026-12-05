@@ -2,15 +2,15 @@
     "id": "4652384c-177a-4d33-843a-5a67db8a6e63",
     "task_name": "taskforge/click-limit-prompt-retry-attempts",
     "trial_name": "click-limit-prompt-retry-attempt__XQkbByy",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor-rerun/click-limit-prompt-retry-attempts/nop/2026-12-02__02-53-10/click-limit-prompt-retry-attempt__XQkbByy",
+    "trial_uri": "file://<workspace>/runs/final-harbor-rerun/click-limit-prompt-retry-attempts/nop/2026-12-02__02-53-10/click-limit-prompt-retry-attempt__XQkbByy",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-limit-prompt-retry-attempts"
+        "path": "<workspace>/dataset/click-limit-prompt-retry-attempts"
     },
     "source": null,
     "task_checksum": "b3b390ac0610beedbf65f8178cafe7fbc8c081db21e610ff24fd366f10d7a0af",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-limit-prompt-retry-attempts",
+            "path": "<workspace>/dataset/click-limit-prompt-retry-attempts",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": null
         },
         "trial_name": "click-limit-prompt-retry-attempt__XQkbByy",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor-rerun/click-limit-prompt-retry-attempts/nop/2026-12-02__02-53-10",
+        "trials_dir": "<workspace>/runs/final-harbor-rerun/click-limit-prompt-retry-attempts/nop/2026-12-02__02-53-10",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

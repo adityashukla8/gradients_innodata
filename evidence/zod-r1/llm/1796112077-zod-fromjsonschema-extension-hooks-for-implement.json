@@ -1,6 +1,6 @@
 {
   "tag": "zod-fromjsonschema-extension-hooks-for-implement",
-  "cwd": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/zod-r1/tasks/zod-fromjsonschema-extension-hooks-for/repo",
+  "cwd": "<workspace>/runs/zod-r1/tasks/zod-fromjsonschema-extension-hooks-for/repo",
   "cmd": [
     "claude",
     "-p",

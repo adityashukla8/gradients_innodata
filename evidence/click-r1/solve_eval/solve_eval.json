@@ -1,5 +1,5 @@
 {
-  "dataset": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/click-r1/dataset",
+  "dataset": "<workspace>/runs/click-r1/dataset",
   "models": [
     "haiku",
     "sonnet",

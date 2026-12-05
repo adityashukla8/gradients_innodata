@@ -2,15 +2,15 @@
     "id": "5c0f70a8-77df-48fc-9f2e-052d589e4ba1",
     "task_name": "taskforge/click-command-aliases",
     "trial_name": "click-command-aliases__8KRWGFD",
-    "trial_uri": "file:///home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53/click-command-aliases__8KRWGFD",
+    "trial_uri": "file://<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53/click-command-aliases__8KRWGFD",
     "task_id": {
-        "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-command-aliases"
+        "path": "<workspace>/dataset/click-command-aliases"
     },
     "source": "dataset",
     "task_checksum": "a2410d94894a711c6ff36f10fd119fd91ff379758f19f406afb91ec572317f53",
     "config": {
         "task": {
-            "path": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/dataset/click-command-aliases",
+            "path": "<workspace>/dataset/click-command-aliases",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": "dataset"
         },
         "trial_name": "click-command-aliases__8KRWGFD",
-        "trials_dir": "/home/aditya/dev/LLM/autonomous/hackathons/innodata-task-factory/runs/final-harbor/oracle/2026-12-02__02-11-53",
+        "trials_dir": "<workspace>/runs/final-harbor/oracle/2026-12-02__02-11-53",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,
