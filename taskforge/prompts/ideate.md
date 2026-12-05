@@ -41,6 +41,12 @@ ${taxonomy}
 ${upstream_changes}
 
 # Tasks already in the task pool (do not propose these or close variants of them)
+A close variant includes a new instance of a mechanism the pool already has, even in a
+different domain: for example another custom value type when the pool has value types,
+another help-output section when the pool has one, another configuration source when the
+pool has one. Prefer behaviour, rules and modules the pool covers least (see the coverage
+line at the end of the list).
+
 ${existing_tasks}
 
 # Repository map (public API surface at the base commit)

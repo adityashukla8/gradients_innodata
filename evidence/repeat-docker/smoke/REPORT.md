@@ -1,7 +1,7 @@
 # TaskForge run `smoke`
 
 Base commit: `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`  
-Accepted tasks: 2; candidates attempted: 2; LLM calls: 6; LLM cost (list price): $1.0
+Accepted tasks: 2; candidates attempted: 2; LLM calls: 7; LLM cost (list price): $1.2
 Harbor matrix (1 attempt(s) per agent): ALL PASS
 
 ## Tasks

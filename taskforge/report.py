@@ -24,16 +24,43 @@ def collect_tasks(run_dir: Path, dataset: Path | None = None) -> list[dict]:
     return tasks
 
 
+def llm_usage(run_dir: Path) -> dict:
+    """LLM calls and list-price cost, totalled from the per-call logs on disk.
+
+    The logs survive interruptions, so a resumed run is counted in full (in-memory
+    counters only see the calls of the last process). Factory calls live in <run>/llm/;
+    blind-solver probes (calibration) keep their own logs under <run>/tasks/**/llm/.
+    """
+    def total(files):
+        calls, cost, models = 0, 0.0, {}
+        for f in files:
+            rec = read_json(f, {})
+            calls += 1
+            cost += rec.get("cost_usd") or 0.0
+            m = rec.get("model", "?")
+            models[m] = models.get(m, 0) + 1
+        return {"calls": calls, "cost_usd": round(cost, 2), "models": models}
+
+    factory = sorted((run_dir / "llm").glob("*.json")) if (run_dir / "llm").exists() else []
+    solvers = sorted((run_dir / "tasks").rglob("llm/*.json")) if (run_dir / "tasks").exists() else []
+    return {"factory": total(factory), "solvers": total(solvers)}
+
+
 def build_report(run_dir: Path) -> str:
     tasks = collect_tasks(run_dir)
     summary = read_json(run_dir / "factory_summary.json", {})
+    usage = llm_usage(run_dir)
+    if usage["factory"]["calls"]:  # the logs are authoritative (they survive a resume)
+        summary = dict(summary, llm_calls=usage["factory"]["calls"], llm_cost_usd=usage["factory"]["cost_usd"])
     matrix = read_json(run_dir / "harbor" / "matrix.json")
     var = variation_report(tasks) if len(tasks) >= 2 else {}
     write_json(run_dir / "variation.json", var)
     L = [f"# TaskForge run `{run_dir.name}`", ""]
     L.append(f"Base commit: `{summary.get('base_commit', '?')}`  ")
     L.append(f"Accepted tasks: {len(tasks)}; candidates attempted: {len(summary.get('results', []))}; "
-             f"LLM calls: {summary.get('llm_calls', '?')}; LLM cost (list price): ${summary.get('llm_cost_usd', '?')}")
+             f"LLM calls: {summary.get('llm_calls', '?')}; LLM cost (list price): ${summary.get('llm_cost_usd', '?')}"
+             + (f"; blind-solver probes: {usage['solvers']['calls']} calls, ${usage['solvers']['cost_usd']}"
+                if usage["solvers"]["calls"] else ""))
     if matrix:
         L.append(f"Harbor matrix ({matrix.get('attempts')} attempt(s) per agent): "
                  f"{'ALL PASS' if matrix.get('all_pass') else 'FAILURES'}")

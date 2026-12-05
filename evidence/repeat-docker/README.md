@@ -34,8 +34,10 @@ Claude Sonnet 5.5 (the original runs used Opus 5.5).
 - Both candidates attempted were accepted; neither needed a repair or hardening round.
 - 7 LLM calls, $1.20 at API list price, about 15 minutes of factory time (ideation 1 min,
   then about 5 minutes per task, then the Harbor matrix).
-- `factory_summary.json` counts 6 calls / $1.00: the run was resumed after the fix below, and
-  the ideation call from the first attempt (`llm/*-ideate.json`, $0.20) was reused.
+- The run was resumed after the fix below, reusing the ideation call of the first attempt
+  (`llm/*-ideate.json`, $0.20). The raw `factory_summary.json` from that run counts only the
+  resumed process (6 calls / $1.00); this showed that in-memory counters undercount resumed runs,
+  so totals are now computed from the per-call logs (`taskforge report` gives 7 calls / $1.20).
 
 Files: `smoke/REPORT.md`, `smoke/factory_summary.json`, `smoke/dataset/` (the two Harbor packages),
 `smoke/tasks/*/` (validation, mutation and spec-review records), `smoke/llm/` (every prompt and

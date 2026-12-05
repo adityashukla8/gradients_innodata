@@ -47,6 +47,20 @@ def test_every_test_file_is_protected_from_agent_patches(tmp_path):
         assert any(fnmatch(path, g) for g in cfg["protected_paths"]), path
 
 
+def test_llm_usage_counts_every_logged_call_including_resumed_ones(tmp_path):
+    import json
+    from taskforge.report import llm_usage
+    (tmp_path / "llm").mkdir()
+    for i, cost in enumerate([0.20, 0.35, 0.65]):  # e.g. ideation from an earlier, interrupted process
+        (tmp_path / "llm" / f"{i}-call.json").write_text(json.dumps({"cost_usd": cost, "model": "m"}))
+    probe = tmp_path / "tasks" / "t1" / "probe_v0" / "t1" / "haiku" / "llm"
+    probe.mkdir(parents=True)
+    (probe / "0-solve.json").write_text(json.dumps({"cost_usd": 0.5, "model": "haiku"}))
+    u = llm_usage(tmp_path)
+    assert u["factory"] == {"calls": 3, "cost_usd": 1.2, "models": {"m": 3}}
+    assert u["solvers"]["calls"] == 1 and u["solvers"]["cost_usd"] == 0.5
+
+
 def test_timing_sensitive_tests_excluded_from_p2p():
     from taskforge.profile import load_profile
     prof = load_profile(ROOT / "profiles" / "zod.toml")

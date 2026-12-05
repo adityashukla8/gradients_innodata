@@ -121,7 +121,7 @@ class Factory:
             c["novelty"] = ideate.novelty_check(c, self.repo, self.p, head)
             c["duplicate_of"] = ideate.overlaps_existing(c, existing)
         write_json(self.run_dir / "candidates.json", {"upstream_head": head, "candidates": cands})
-        ordered = ideate.select_diverse(cands, len(cands))
+        ordered = ideate.select_diverse(cands, len(cands), existing=existing)
         for c in ordered:
             c["test_file"] = synthesize.test_file_for(self.p, c)
             c["task_id"] = f"{self.p.name}-{slugify(c['title'], 36)}"
@@ -294,6 +294,12 @@ class Factory:
                    "accepted": accepted,
                    "results": [{k: r.get(k) for k in ("task_id", "status", "reason", "seconds", "mutation",
                                                       "counts", "calibration")} for r in results],
-                   "llm_calls": self.llm.calls, "llm_cost_usd": round(self.llm.total_cost, 2)}
+                   }
+        # totals from the per-call logs, so a resumed run is counted in full
+        from .report import llm_usage
+        usage = llm_usage(self.run_dir)
+        summary.update(llm_calls=usage["factory"]["calls"], llm_cost_usd=usage["factory"]["cost_usd"],
+                       llm_models=usage["factory"]["models"], solver_calls=usage["solvers"]["calls"],
+                       solver_cost_usd=usage["solvers"]["cost_usd"])
         write_json(self.run_dir / "factory_summary.json", summary)
         return summary

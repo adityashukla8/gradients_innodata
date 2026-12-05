@@ -116,6 +116,13 @@ Variation is enforced at selection time and measured after generation:
   distinct axes and modules (see `variation.json` in each run).
 - **Across runs:** `--exclude-from <dataset>` feeds every earlier task into ideation and
   rejects proposals that overlap an existing task, so the pool grows without repeats.
+  The existing tasks are also fixed anchors in the max-min selection, and a crowding penalty
+  (0.1 per task already on the same axis + primary module) pushes back "the same mechanism in
+  a new domain", such as a third custom value type in `types.py`, which wording-based distance
+  cannot see. The ideation prompt shows the pool's modules and coverage and names such
+  mechanism repeats as close variants. Replayed on the 6 ideas of the second-machine run
+  (`tests/test_ideate.py`), the selector now picks `Context.explain()` and `envvar_sep`
+  instead of the two most crowded ideas that run had built.
 - **Whole shipped dataset:** `taskforge variation dataset/` compares all 17 tasks (136 pairs)
   and lists the closest pairs instead of hiding them in an average. Mean pairwise closeness is
   0.145 (cross-axis 0.135, same-axis 0.274). The closest pair, ByteSize vs Duration parameter

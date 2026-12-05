@@ -84,12 +84,31 @@ def load_existing(datasets: list[Path]) -> list[dict]:
     out = []
     for ds in datasets:
         for toml_path in sorted(Path(ds).glob("*/task.toml")):
-            data = tomllib.loads(toml_path.read_text())
-            instr = (toml_path.parent / "instruction.md").read_text()
+            data = tomllib.loads(toml_path.read_text(encoding="utf-8"))
+            instr = (toml_path.parent / "instruction.md").read_text(encoding="utf-8")
             background = instr.split("## Background", 1)[-1].split("##", 1)[0].strip()
+            requirements = instr.split("## Requirements", 1)[-1].split("\n## ", 1)[0].strip()
+            meta = data["metadata"]
             out.append({"task_id": toml_path.parent.name, "title": data.get("task", {}).get("description", ""),
-                        "axis": data["metadata"].get("axis"), "summary": background[:400]})
+                        "axis": meta.get("axis"), "primary_module": meta.get("primary_module", ""),
+                        "change_type": meta.get("change_type", ""), "summary": background[:400],
+                        # the requirements stand in for a candidate's behaviour rules when
+                        # measuring how close a new idea is to an existing task
+                        "behaviours": [requirements[:3000]]})
     return out
+
+
+def existing_block(existing: list[dict]) -> str:
+    """The task pool as the ideation prompt sees it: one line per task plus module coverage."""
+    if not existing:
+        return "(none yet)"
+    from collections import Counter
+    lines = [f"- {e['title']} ({e['axis']}; {e.get('primary_module') or '?'}): {e['summary'][:200]}"
+             for e in existing]
+    cov = Counter(e.get("primary_module") or "?" for e in existing)
+    lines += ["", "Pool coverage by primary module: "
+              + ", ".join(f"{m} x{k}" for m, k in cov.most_common())]
+    return "\n".join(lines)
 
 
 def overlaps_existing(cand: dict, existing: list[dict], threshold: float = 0.3) -> str | None:
@@ -108,8 +127,7 @@ def propose(llm: ClaudeCode, profile: Profile, base_dir: Path, analysis: dict, u
         base_commit=profile.base_commit, n_candidates=n_candidates,
         taxonomy="\n".join(f"- `{k}`: {v}" for k, v in TAXONOMY.items()),
         upstream_changes=upstream, repo_map=analysis["rendered"],
-        existing_tasks="\n".join(f"- {e['title']} ({e['axis']}): {e['summary'][:200]}" for e in existing or [])
-        or "(none yet)",
+        existing_tasks=existing_block(existing or []),
         changelog=analysis["changelog"],
     )
     out = llm.structured(prompt, CANDIDATE_SCHEMA, cwd=base_dir, tag=tag, timeout=1800)
@@ -167,26 +185,45 @@ def distance(a: dict, b: dict) -> float:
     return 0.35 * d_axis + 0.25 * d_mod + 0.40 * d_text
 
 
-def select_diverse(cands: list[dict], n: int) -> list[dict]:
+CROWDING_PENALTY = 0.10
+
+
+def select_diverse(cands: list[dict], n: int, existing: list[dict] | None = None) -> list[dict]:
+    """Greedy max-min selection.
+
+    Tasks already in the pool (`existing`, from --exclude-from) are fixed anchors: each
+    candidate is scored by its distance to the nearest already-chosen candidate OR existing
+    task, minus a crowding penalty per task already on its (axis, primary module) niche, so
+    a new instance of a mechanism the pool already has ranks behind an idea that adds
+    something the pool lacks. The first pick follows the difficulty order on ties.
+    """
     pool = [c for c in cands if c.get("novelty", {}).get("verdict") != "exists-upstream"
             and not c.get("duplicate_of")]
     if not pool:
         return []
+    anchors = list(existing or [])
     rank = {"medium": 0, "hard": 1, "easy": 2}
     pool.sort(key=lambda c: (rank.get(c["difficulty"], 3), -len(c["behaviours"])))
-    chosen = [pool[0]]
+    chosen: list[dict] = []
     while len(chosen) < min(n, len(pool)):
         best, best_score = None, -1.0
+        others = chosen + anchors
         for c in pool:
             if c in chosen:
                 continue
-            dmin = min(distance(c, s) for s in chosen)
-            # prefer unseen axes and modules strongly
-            bonus = 0.15 * (c["axis"] not in {s["axis"] for s in chosen}) + \
-                0.10 * (c["primary_module"] not in {s["primary_module"] for s in chosen})
-            score = dmin + bonus
-            if score > best_score:
+            dmin = min((distance(c, s) for s in others), default=1.0)
+            # prefer axes and modules that neither the selection nor the pool has yet
+            bonus = 0.15 * (c["axis"] not in {s["axis"] for s in others}) + \
+                0.10 * (c["primary_module"] not in {s["primary_module"] for s in others})
+            # crowding: every task already on the same (axis, primary module) niche is
+            # usually the same mechanism again (e.g. a third custom value type in types.py),
+            # which wording-based distance cannot see when the domains differ
+            crowd = sum(1 for s in others
+                        if s["axis"] == c["axis"] and s["primary_module"] == c["primary_module"])
+            score = dmin + bonus - CROWDING_PENALTY * crowd
+            if score > best_score:  # ties keep the difficulty order
                 best, best_score = c, score
+        best["selection_score"] = round(best_score, 3)
         chosen.append(best)
     log(f"selected {[c['title'] for c in chosen]}", stage="ideate")
     return chosen
