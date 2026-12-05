@@ -1,0 +1,454 @@
+{
+  "total": 24,
+  "killed": 22,
+  "score": 0.917,
+  "mutants": [
+    {
+      "file": "src/click/types.py",
+      "line": 943,
+      "operator": "statement deleted",
+      "original_line": "name = \"ip_address\"",
+      "mutated_line": "pass",
+      "id": "m00",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 953,
+      "operator": "statement deleted",
+      "original_line": "self.strict = strict",
+      "mutated_line": "pass",
+      "id": "m01",
+      "reward": 0.769231,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_argument_usage",
+        "tests/test_ipaddress_parameter_type_with.py::test_bare_address_becomes_host_network",
+        "tests/test_ipaddress_parameter_type_with.py::test_info_dict",
+        "tests/test_ipaddress_parameter_type_with.py::test_network_conversion",
+        "tests/test_ipaddress_parameter_type_with.py::test_network_version_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_non_strict_masks_host_bits",
+        "tests/test_ipaddress_parameter_type_with.py::test_strict_accepts_clean_network_and_bare_address",
+        "tests/test_ipaddress_parameter_type_with.py::test_strict_rejects_host_bits",
+        "tests/test_ipaddress_parameter_type_with.py::test_string_default_network_strict_error"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 982,
+      "operator": "negated `if` condition",
+      "original_line": "if isinstance(value, (ipaddress.IPv4Network, ipaddress.IPv6Network)):",
+      "mutated_line": "if not (isinstance(value, (ipaddress.IPv4Network, ipaddress.IPv6Network))):",
+      "id": "m02",
+      "reward": 0.410256,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_argument_usage",
+        "tests/test_ipaddress_parameter_type_with.py::test_bare_address_becomes_host_network",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[10.0.0.1-expected0]",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[::1-expected1]",
+        "tests/test_ipaddress_parameter_type_with.py::test_default_instance",
+        "tests/test_ipaddress_parameter_type_with.py::test_existing_objects_pass_through",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_network_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_multiple",
+        "tests/test_ipaddress_parameter_type_with.py::test_multiple_reports_bad_value",
+        "tests/test_ipaddress_parameter_type_with.py::test_nargs_2"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1003,
+      "operator": "statement deleted",
+      "original_line": "result = ipaddress.ip_address(value)",
+      "mutated_line": "pass",
+      "id": "m03",
+      "reward": 0.769231,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[10.0.0.1-expected0]",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[::1-expected1]",
+        "tests/test_ipaddress_parameter_type_with.py::test_default_instance",
+        "tests/test_ipaddress_parameter_type_with.py::test_multiple",
+        "tests/test_ipaddress_parameter_type_with.py::test_multiple_reports_bad_value",
+        "tests/test_ipaddress_parameter_type_with.py::test_nargs_2",
+        "tests/test_ipaddress_parameter_type_with.py::test_string_default_is_converted",
+        "tests/test_ipaddress_parameter_type_with.py::test_version_accepts_matching[4-10.0.0.1]",
+        "tests/test_ipaddress_parameter_type_with.py::test_version_accepts_matching[6-::1]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 994,
+      "operator": "`in` -> `not in`",
+      "original_line": "and \"/\" in value",
+      "mutated_line": "and \"/\" not in value",
+      "id": "m04",
+      "reward": 0.948718,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_strict_rejects_host_bits",
+        "tests/test_ipaddress_parameter_type_with.py::test_string_default_network_strict_error"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 986,
+      "operator": "statement deleted",
+      "original_line": "result = ipaddress.ip_network(value) if self.network else value",
+      "mutated_line": "pass",
+      "id": "m05",
+      "reward": 0.974359,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_existing_objects_pass_through"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 989,
+      "operator": "negated `if` condition",
+      "original_line": "if self.network:",
+      "mutated_line": "if not (self.network):",
+      "id": "m06",
+      "reward": 0.666667,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_argument_usage",
+        "tests/test_ipaddress_parameter_type_with.py::test_bare_address_becomes_host_network",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[10.0.0.1-expected0]",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[::1-expected1]",
+        "tests/test_ipaddress_parameter_type_with.py::test_default_instance",
+        "tests/test_ipaddress_parameter_type_with.py::test_multiple",
+        "tests/test_ipaddress_parameter_type_with.py::test_nargs_2",
+        "tests/test_ipaddress_parameter_type_with.py::test_network_conversion",
+        "tests/test_ipaddress_parameter_type_with.py::test_non_strict_masks_host_bits",
+        "tests/test_ipaddress_parameter_type_with.py::test_strict_accepts_clean_network_and_bare_address"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 972,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return f\"IPv{self.version} {kind}\"",
+      "mutated_line": "return None",
+      "id": "m07",
+      "reward": 0.923077,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_network_version_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_version_4_rejects_ipv6",
+        "tests/test_ipaddress_parameter_type_with.py::test_version_6_rejects_ipv4"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 946,
+      "operator": "`False` -> `True`",
+      "original_line": "self, version: int | None = None, network: bool = False, strict: bool = True",
+      "mutated_line": "self, version: int | None = None, network: bool = True, strict: bool = True",
+      "id": "m08",
+      "reward": 0.666667,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_address_object_rejected_networks_object_when_not_network",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[10.0.0.1-expected0]",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[::1-expected1]",
+        "tests/test_ipaddress_parameter_type_with.py::test_default_instance",
+        "tests/test_ipaddress_parameter_type_with.py::test_existing_objects_pass_through",
+        "tests/test_ipaddress_parameter_type_with.py::test_info_dict",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_address_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_multiple",
+        "tests/test_ipaddress_parameter_type_with.py::test_multiple_reports_bad_value",
+        "tests/test_ipaddress_parameter_type_with.py::test_nargs_2"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1005,
+      "operator": "statement deleted",
+      "original_line": "result = None",
+      "mutated_line": "pass",
+      "id": "m09",
+      "reward": 1.0,
+      "killed": false,
+      "timeout": false,
+      "failing_tests": []
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 964,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return \"IP_NETWORK\" if self.network else \"IP\"",
+      "mutated_line": "return None",
+      "id": "m10",
+      "reward": 0.974359,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_metavar_and_help"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 952,
+      "operator": "statement deleted",
+      "original_line": "self.network = network",
+      "mutated_line": "pass",
+      "id": "m11",
+      "reward": 0.128205,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_address_object_rejected_networks_object_when_not_network",
+        "tests/test_ipaddress_parameter_type_with.py::test_argument_usage",
+        "tests/test_ipaddress_parameter_type_with.py::test_bare_address_becomes_host_network",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[10.0.0.1-expected0]",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[::1-expected1]",
+        "tests/test_ipaddress_parameter_type_with.py::test_default_instance",
+        "tests/test_ipaddress_parameter_type_with.py::test_existing_objects_pass_through",
+        "tests/test_ipaddress_parameter_type_with.py::test_info_dict",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_address_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_network_message"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 970,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return f\"IP {kind}\"",
+      "mutated_line": "return None",
+      "id": "m12",
+      "reward": 0.923077,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_address_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_network_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_multiple_reports_bad_value"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 983,
+      "operator": "negated `if` condition",
+      "original_line": "if self.network:",
+      "mutated_line": "if not (self.network):",
+      "id": "m13",
+      "reward": 0.948718,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_address_object_rejected_networks_object_when_not_network",
+        "tests/test_ipaddress_parameter_type_with.py::test_existing_objects_pass_through"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 984,
+      "operator": "statement deleted",
+      "original_line": "result = value",
+      "mutated_line": "pass",
+      "id": "m14",
+      "reward": 0.974359,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_existing_objects_pass_through"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 948,
+      "operator": "negated `if` condition",
+      "original_line": "if version is not None and (isinstance(version, bool) or version not in (4, 6)):",
+      "mutated_line": "if not (version is not None and (isinstance(version, bool) or version not in (4, 6))):",
+      "id": "m15",
+      "reward": 0.0,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_address_object_rejected_networks_object_when_not_network",
+        "tests/test_ipaddress_parameter_type_with.py::test_argument_usage",
+        "tests/test_ipaddress_parameter_type_with.py::test_bare_address_becomes_host_network",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[10.0.0.1-expected0]",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[::1-expected1]",
+        "tests/test_ipaddress_parameter_type_with.py::test_default_instance",
+        "tests/test_ipaddress_parameter_type_with.py::test_existing_objects_pass_through",
+        "tests/test_ipaddress_parameter_type_with.py::test_info_dict",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_address_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_network_message"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1018,
+      "operator": "`return X` -> `return None`",
+      "original_line": "return result",
+      "mutated_line": "return None",
+      "id": "m16",
+      "reward": 0.641026,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_argument_usage",
+        "tests/test_ipaddress_parameter_type_with.py::test_bare_address_becomes_host_network",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[10.0.0.1-expected0]",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[::1-expected1]",
+        "tests/test_ipaddress_parameter_type_with.py::test_default_instance",
+        "tests/test_ipaddress_parameter_type_with.py::test_existing_objects_pass_through",
+        "tests/test_ipaddress_parameter_type_with.py::test_multiple",
+        "tests/test_ipaddress_parameter_type_with.py::test_nargs_2",
+        "tests/test_ipaddress_parameter_type_with.py::test_network_conversion",
+        "tests/test_ipaddress_parameter_type_with.py::test_non_strict_masks_host_bits"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 969,
+      "operator": "`is` -> `is not`",
+      "original_line": "if self.version is None:",
+      "mutated_line": "if self.version is not None:",
+      "id": "m17",
+      "reward": 0.846154,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_address_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_network_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_multiple_reports_bad_value",
+        "tests/test_ipaddress_parameter_type_with.py::test_network_version_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_version_4_rejects_ipv6",
+        "tests/test_ipaddress_parameter_type_with.py::test_version_6_rejects_ipv4"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 951,
+      "operator": "statement deleted",
+      "original_line": "self.version = version",
+      "mutated_line": "pass",
+      "id": "m18",
+      "reward": 0.205128,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_address_object_rejected_networks_object_when_not_network",
+        "tests/test_ipaddress_parameter_type_with.py::test_argument_usage",
+        "tests/test_ipaddress_parameter_type_with.py::test_bare_address_becomes_host_network",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[10.0.0.1-expected0]",
+        "tests/test_ipaddress_parameter_type_with.py::test_converts_addresses[::1-expected1]",
+        "tests/test_ipaddress_parameter_type_with.py::test_default_instance",
+        "tests/test_ipaddress_parameter_type_with.py::test_existing_objects_pass_through",
+        "tests/test_ipaddress_parameter_type_with.py::test_info_dict",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_address_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_network_message"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1008,
+      "operator": "`!=` -> `==`",
+      "original_line": "self.version is not None and result.version != self.version",
+      "mutated_line": "self.version is not None and result.version == self.version",
+      "id": "m19",
+      "reward": 0.846154,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_network_version_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_version_4_rejects_ipv6",
+        "tests/test_ipaddress_parameter_type_with.py::test_version_6_rejects_ipv4",
+        "tests/test_ipaddress_parameter_type_with.py::test_version_accepts_matching[4-10.0.0.1]",
+        "tests/test_ipaddress_parameter_type_with.py::test_version_accepts_matching[6-::1]",
+        "tests/test_ipaddress_parameter_type_with.py::test_version_applies_to_objects"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 990,
+      "operator": "`False` -> `True`",
+      "original_line": "result = ipaddress.ip_network(value, strict=False)",
+      "mutated_line": "result = ipaddress.ip_network(value, strict=True)",
+      "id": "m20",
+      "reward": 0.923077,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_non_strict_masks_host_bits",
+        "tests/test_ipaddress_parameter_type_with.py::test_strict_rejects_host_bits",
+        "tests/test_ipaddress_parameter_type_with.py::test_string_default_network_strict_error"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 967,
+      "operator": "statement deleted",
+      "original_line": "kind = \"network\" if self.network else \"address\"",
+      "mutated_line": "pass",
+      "id": "m21",
+      "reward": 0.589744,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_address_object_rejected_networks_object_when_not_network",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_address_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_network_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_multiple_reports_bad_value",
+        "tests/test_ipaddress_parameter_type_with.py::test_network_version_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_version_4_rejects_ipv6",
+        "tests/test_ipaddress_parameter_type_with.py::test_version_6_rejects_ipv4",
+        "tests/test_ipaddress_parameter_type_with.py::test_version_applies_to_objects",
+        "tests/test_ipaddress_parameter_type_with.py::test_whitespace_and_empty_rejected[False- 10.0.0.1]",
+        "tests/test_ipaddress_parameter_type_with.py::test_whitespace_and_empty_rejected[False-10.0.0.1 ]"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 995,
+      "operator": "`!=` -> `==`",
+      "original_line": "and ipaddress.ip_interface(value).ip != result.network_address",
+      "mutated_line": "and ipaddress.ip_interface(value).ip == result.network_address",
+      "id": "m22",
+      "reward": 0.846154,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_argument_usage",
+        "tests/test_ipaddress_parameter_type_with.py::test_network_conversion",
+        "tests/test_ipaddress_parameter_type_with.py::test_network_version_message",
+        "tests/test_ipaddress_parameter_type_with.py::test_strict_accepts_clean_network_and_bare_address",
+        "tests/test_ipaddress_parameter_type_with.py::test_strict_rejects_host_bits",
+        "tests/test_ipaddress_parameter_type_with.py::test_string_default_network_strict_error"
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 949,
+      "operator": "statement deleted",
+      "original_line": "raise ValueError(f\"'version' must be None, 4 or 6, not {version!r}.\")",
+      "mutated_line": "pass",
+      "id": "m23",
+      "reward": 0.871795,
+      "killed": true,
+      "timeout": false,
+      "failing_tests": [
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_version_raises[0]",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_version_raises[4.5]",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_version_raises[4]",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_version_raises[5]",
+        "tests/test_ipaddress_parameter_type_with.py::test_invalid_version_raises[True]"
+      ]
+    }
+  ]
+}

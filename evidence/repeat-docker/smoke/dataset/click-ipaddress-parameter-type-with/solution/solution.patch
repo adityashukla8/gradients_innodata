@@ -1,0 +1,185 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..72cd9a7 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,10 @@
++## Unreleased
++
++- Add {class}`IPAddress`, a parameter type that converts values to
++  {mod}`ipaddress` objects, with optional IP `version` restriction, `network`
++  (CIDR) parsing and `strict` host-bit checking. {data}`IP_ADDRESS` is the
++  default instance.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/docs/api.md b/docs/api.md
+index df62cf5..1e4c8fc 100644
+--- a/docs/api.md
++++ b/docs/api.md
+@@ -227,6 +227,10 @@ classes and functions.
+ .. autodata:: UUID
+ ```
+ 
++```{eval-rst}
++.. autodata:: IP_ADDRESS
++```
++
+ ```{eval-rst}
+ .. autodata:: UNPROCESSED
+ ```
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..fb6a57c 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -60,6 +60,8 @@ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+ from .types import INT as INT
++from .types import IP_ADDRESS as IP_ADDRESS
++from .types import IPAddress as IPAddress
+ from .types import IntRange as IntRange
+ from .types import ParamType as ParamType
+ from .types import Path as Path
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..1f6ccd8 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -20,6 +20,8 @@ from .utils import _safecall
+ from .utils import format_filename
+ 
+ if t.TYPE_CHECKING:
++    import ipaddress
++
+     import typing_extensions as te
+ 
+     from .core import Context
+@@ -907,6 +909,118 @@ class UUIDParameterType(ParamType[uuid.UUID]):
+         return "UUID"
+ 
+ 
++class IPAddressInfoDict(ParamTypeInfoDict):
++    version: int | None
++    network: bool
++    strict: bool
++
++
++class IPAddress(
++    ParamType[
++        "ipaddress.IPv4Address | ipaddress.IPv6Address"
++        " | ipaddress.IPv4Network | ipaddress.IPv6Network"
++    ]
++):
++    """Converts a string into an :mod:`ipaddress` object.
++
++    By default the value becomes an :class:`~ipaddress.IPv4Address` or
++    :class:`~ipaddress.IPv6Address`. With ``network=True`` it becomes an
++    :class:`~ipaddress.IPv4Network` or :class:`~ipaddress.IPv6Network`;
++    a bare address is treated as a single-host network (``/32`` or
++    ``/128``). Surrounding whitespace is not stripped, it makes the value
++    invalid. An already converted ``ipaddress`` object of the right kind
++    is accepted as is.
++
++    :param version: Only accept ``4`` or ``6`` addresses. ``None``
++        accepts both. Any other value raises :exc:`ValueError`.
++    :param network: Parse CIDR networks instead of single addresses.
++    :param strict: With ``network=True``, fail if host bits are set
++        (``10.0.0.1/24``). If false, the host bits are masked off.
++
++    .. versionadded:: 8.6
++    """
++
++    name = "ip_address"
++
++    def __init__(
++        self, version: int | None = None, network: bool = False, strict: bool = True
++    ) -> None:
++        if version is not None and (isinstance(version, bool) or version not in (4, 6)):
++            raise ValueError(f"'version' must be None, 4 or 6, not {version!r}.")
++
++        self.version = version
++        self.network = network
++        self.strict = strict
++
++    def to_info_dict(self) -> IPAddressInfoDict:  # type: ignore[override]
++        return {
++            **super().to_info_dict(),  # type: ignore[typeddict-item]
++            "version": self.version,
++            "network": self.network,
++            "strict": self.strict,
++        }
++
++    def get_metavar(self, param: Parameter, ctx: Context) -> str:
++        return "IP_NETWORK" if self.network else "IP"
++
++    def _describe(self) -> str:
++        kind = "network" if self.network else "address"
++
++        if self.version is None:
++            return f"IP {kind}"
++
++        return f"IPv{self.version} {kind}"
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> t.Any:
++        # Imported lazily to keep ``import click`` light.
++        import ipaddress
++
++        result: t.Any = None
++
++        if isinstance(value, (ipaddress.IPv4Network, ipaddress.IPv6Network)):
++            if self.network:
++                result = value
++        elif isinstance(value, (ipaddress.IPv4Address, ipaddress.IPv6Address)):
++            result = ipaddress.ip_network(value) if self.network else value
++        elif isinstance(value, str) and value == value.strip():
++            try:
++                if self.network:
++                    result = ipaddress.ip_network(value, strict=False)
++
++                    if (
++                        self.strict
++                        and "/" in value
++                        and ipaddress.ip_interface(value).ip != result.network_address
++                    ):
++                        self.fail(
++                            _("{value!r} has host bits set.").format(value=value),
++                            param,
++                            ctx,
++                        )
++                else:
++                    result = ipaddress.ip_address(value)
++            except ValueError:
++                result = None
++
++        if result is None or (
++            self.version is not None and result.version != self.version
++        ):
++            self.fail(
++                _("{value!r} is not a valid {kind}.").format(
++                    value=value, kind=self._describe()
++                ),
++                param,
++                ctx,
++            )
++
++        return result
++
++    def __repr__(self) -> str:
++        return "IPAddress"
++
++
+ class FileInfoDict(ParamTypeInfoDict):
+     mode: str
+     encoding: str | None
+@@ -1429,6 +1543,9 @@ BOOL: t.Final[BoolParamType] = BoolParamType()
+ #: A UUID parameter.
+ UUID: t.Final[UUIDParameterType] = UUIDParameterType()
+ 
++#: An IPv4 or IPv6 address parameter.
++IP_ADDRESS: t.Final[IPAddress] = IPAddress()
++
+ 
+ class OptionHelpExtra(t.TypedDict, total=False):
+     envvars: tuple[str, ...]

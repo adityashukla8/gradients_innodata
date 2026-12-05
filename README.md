@@ -42,6 +42,7 @@ The factory itself is repository-agnostic. As a portability demo only, we also r
 | Cheating strategies | **136 / 136 attacks score 0.0**; 17 / 17 reference solutions score 1.0 | `evidence/<run>/adversary/` |
 | Blind solvers (instruction only) | Opus solves every task from the spec alone; labels from measured probes: **14 easy, 3 medium** | `evidence/<run>/solve_eval/` |
 | Variation across all 17 tasks | 8 / 8 axes, 6 modules; mean pairwise closeness **0.145** (0 = disjoint, 1 = identical); closest pair 0.472 | `evidence/VARIATION.md` |
+| Second machine, runner image only | fresh clone: **17 / 17 pass**; `make smoke` generated **2 / 2 new tasks**, both nop 0.0 / oracle 1.0 | `evidence/repeat-docker/` |
 | Cost and time per accepted task | **$1.12, ~5 min** without calibration (click-r1); **$4.60, ~20 min** with calibration + escalation (click-r2) | `evidence/<run>/factory_summary.json` |
 
 Details, including every failure and the factory fix it led to: [docs/VALIDATION.md](docs/VALIDATION.md).
@@ -64,7 +65,7 @@ make adversary             # 8 cheating strategies per task must score 0.0
 make variation             # pairwise variation across the dataset -> evidence/VARIATION.md
 
 # Generate fresh tasks end to end
-make smoke                 # cheapest repeatability check: 2 new tasks, no calibration (~30-60 min, ~$3)
+make smoke                 # cheapest repeatability check: 2 new tasks, no calibration (measured: ~15 min, $1.20)
 make generate              # 5 new tasks with calibration, never repeating dataset/ ideas
 ```
 

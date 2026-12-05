@@ -1,0 +1,78 @@
+{
+  "tasks": [
+    {
+      "id": "click-categorised-command-listings-in",
+      "axis": "presentation",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "CHANGES.md",
+        "src/click/core.py"
+      ],
+      "functions": [
+        "Command",
+        "Group"
+      ],
+      "added": 65,
+      "removed": 10
+    },
+    {
+      "id": "click-ipaddress-parameter-type-with",
+      "axis": "value-types",
+      "primary_module": "src/click/types.py",
+      "files": [
+        "CHANGES.md",
+        "docs/api.md",
+        "src/click/__init__.py",
+        "src/click/types.py"
+      ],
+      "functions": [
+        "BOOL",
+        "FileInfoDict",
+        "IPAddress",
+        "IPAddressInfoDict",
+        "OptionHelpExtra",
+        "UUIDParameterType",
+        "__init__",
+        "__repr__",
+        "_describe",
+        "convert",
+        "es",
+        "from",
+        "get_metavar",
+        "to_info_dict"
+      ],
+      "added": 130,
+      "removed": 0
+    }
+  ],
+  "distinct_axes": 2,
+  "distinct_primary_modules": 2,
+  "pairs": [
+    {
+      "a": "click-categorised-command-listings-in",
+      "b": "click-ipaddress-parameter-type-with",
+      "instruction_cosine": 0.197,
+      "file_jaccard": 0.0,
+      "function_jaccard": 0.0,
+      "test_api_jaccard": 0.083
+    }
+  ],
+  "summary": {
+    "instruction_cosine": {
+      "mean": 0.197,
+      "max": 0.197
+    },
+    "file_jaccard": {
+      "mean": 0.0,
+      "max": 0.0
+    },
+    "function_jaccard": {
+      "mean": 0.0,
+      "max": 0.0
+    },
+    "test_api_jaccard": {
+      "mean": 0.083,
+      "max": 0.083
+    }
+  }
+}

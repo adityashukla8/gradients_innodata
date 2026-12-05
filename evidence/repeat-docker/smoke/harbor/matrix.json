@@ -1,0 +1,77 @@
+{
+  "dataset": "<workspace>/runs/smoke/dataset",
+  "attempts": 1,
+  "rows": [
+    {
+      "task": "taskforge/click-categorised-command-listings-in",
+      "nop_rewards": [
+        0.0
+      ],
+      "oracle_rewards": [
+        1.0
+      ],
+      "pass": true
+    },
+    {
+      "task": "taskforge/click-ipaddress-parameter-type-with",
+      "nop_rewards": [
+        0.0
+      ],
+      "oracle_rewards": [
+        1.0
+      ],
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "nop": {
+    "agent": "nop",
+    "job_dir": "<workspace>/runs/smoke/harbor/nop/2026-12-05__06-05-33",
+    "exit_code": 0,
+    "trials": [
+      {
+        "task": "taskforge/click-categorised-command-listings-in",
+        "trial": "click-categorised-command-listin__PoGmSFz",
+        "reward": 0.0,
+        "exception": null,
+        "fail_to_pass": "0/23",
+        "pass_to_pass_failed": 0,
+        "trial_dir": "<workspace>/runs/smoke/harbor/nop/2026-12-05__06-05-33/click-categorised-command-listin__PoGmSFz"
+      },
+      {
+        "task": "taskforge/click-ipaddress-parameter-type-with",
+        "trial": "click-ipaddress-parameter-type-w__hcX7V7N",
+        "reward": 0.0,
+        "exception": null,
+        "fail_to_pass": "0/39",
+        "pass_to_pass_failed": 0,
+        "trial_dir": "<workspace>/runs/smoke/harbor/nop/2026-12-05__06-05-33/click-ipaddress-parameter-type-w__hcX7V7N"
+      }
+    ]
+  },
+  "oracle": {
+    "agent": "oracle",
+    "job_dir": "<workspace>/runs/smoke/harbor/oracle/2026-12-05__06-06-38",
+    "exit_code": 0,
+    "trials": [
+      {
+        "task": "taskforge/click-categorised-command-listings-in",
+        "trial": "click-categorised-command-listin__jP9dkWL",
+        "reward": 1.0,
+        "exception": null,
+        "fail_to_pass": "23/23",
+        "pass_to_pass_failed": 0,
+        "trial_dir": "<workspace>/runs/smoke/harbor/oracle/2026-12-05__06-06-38/click-categorised-command-listin__jP9dkWL"
+      },
+      {
+        "task": "taskforge/click-ipaddress-parameter-type-with",
+        "trial": "click-ipaddress-parameter-type-w__SZQyqJf",
+        "reward": 1.0,
+        "exception": null,
+        "fail_to_pass": "39/39",
+        "pass_to_pass_failed": 0,
+        "trial_dir": "<workspace>/runs/smoke/harbor/oracle/2026-12-05__06-06-38/click-ipaddress-parameter-type-w__SZQyqJf"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "run_id": "smoke",
+  "profile": "profiles/click.toml",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "accepted": [
+    "click-categorised-command-listings-in",
+    "click-ipaddress-parameter-type-with"
+  ],
+  "results": [
+    {
+      "task_id": "click-categorised-command-listings-in",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 472,
+      "mutation": {
+        "total": 24,
+        "killed": 23,
+        "score": 0.958
+      },
+      "counts": {
+        "fail_to_pass": 23,
+        "pass_to_pass": 2439,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "calibration": {}
+    },
+    {
+      "task_id": "click-ipaddress-parameter-type-with",
+      "status": "accepted",
+      "reason": null,
+      "seconds": 197,
+      "mutation": {
+        "total": 24,
+        "killed": 22,
+        "score": 0.917
+      },
+      "counts": {
+        "fail_to_pass": 39,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "calibration": {}
+    }
+  ],
+  "llm_calls": 6,
+  "llm_cost_usd": 1.0
+}

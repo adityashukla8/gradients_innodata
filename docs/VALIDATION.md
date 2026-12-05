@@ -145,6 +145,7 @@ factory, and the affected packages were regenerated or refreshed.
 | click-r1 difficulty labels contradicted the blind-solve results (two "hard" tasks solved by Haiku) | The run predates calibration; labels were the ideation model's guess | New `taskforge relabel` derives labels from a blind-solve report; applied to the 9 click-r1 packages (§5) |
 | On a Windows clone, every Harbor trial ended with `RewardFileNotFoundError` (`/tests/test.sh: cannot execute`) | git's default `core.autocrlf=true` checked the shell scripts out with CRLF line endings, which bash in the Linux container cannot run | `.gitattributes` forces LF for every text file; verified on Windows 10 + Docker Desktop: oracle 1.0, nop 0.0 |
 | On Windows, `taskforge variation` crashed with `UnicodeDecodeError` | Python on Windows reads text as cp1252 by default; the instructions are UTF-8 | The Makefile and runner image set `PYTHONUTF8=1`; generation on Windows goes through the runner image or WSL 2 |
+| Running the factory inside the runner image: the baseline test run returned no outcomes | The grader's scratch directory was in the runner container's `/tmp`; the grading container's bind mounts are resolved by the host Docker daemon, which cannot see it | Scratch directories live under `<workspace>/.cache/tmp` (`TASKFORGE_TMPDIR`); an empty baseline now stops the run before validation spends LLM calls. Found by the second-machine run (§9) |
 | One click nop trial had no reward | Harbor's 900 s verifier timeout expired while the machine was overloaded and our job was paused by the CPU governor | Re-ran that task alone (`scripts/final_harbor_rerun.sh`) |
 | A zod oracle trial was graded on an empty patch (0 / 51 feature tests) | Our CPU governor froze the trial's container (`docker pause`) at the moment Harbor ran its artifact-collection hook, so `git diff` could not run; frozen tests can also overrun vitest's per-test timeout | The governor no longer freezes running containers: it stops our driver processes (nothing new starts) and throttles running containers to 0.5 core. The task was re-run |
 
@@ -172,3 +173,21 @@ Blind solvers on zod-r1 (`evidence/zod-r1/solve_eval/`), after the protected-pat
 
 All five zod tasks are labelled "easy": current frontier models solve typical zod feature
 work from the spec alone. The labels state that plainly instead of inflating difficulty.
+
+## 9. Repeatability on a second machine, inside the runner image
+
+To check that the factory is not tied to the machine it was built on, we re-ran it on a
+different computer (Windows 10 + Docker Desktop, WSL 2), from a fresh clone, with only Docker on
+the host. Everything ran inside the runner image (`evidence/repeat-docker/`).
+
+| Check | Command | Result |
+|---|---|---|
+| Validate the shipped dataset | `make validate` in the image | **17 / 17 pass** (nop 0.0, oracle 1.0), 13 min |
+| Generate new tasks end to end | `make smoke` in the image | **2 / 2 candidates accepted**, both Harbor nop 0.0 / oracle 1.0 |
+
+The two new tasks (categorised command listings in help output, an IP-address parameter type)
+passed validation, mutation testing (23/24 and 22/24 mutants killed) and the spec review on the
+first round, with a different generator model (Sonnet 5.5 instead of Opus 5.5). The run used 7
+LLM calls, $1.20 at API list price, and about 15 minutes. It also found one bug, which only shows
+when the factory runs inside a container (§7). The two tasks are kept as evidence and are not added
+to `dataset/`.

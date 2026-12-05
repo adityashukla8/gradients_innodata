@@ -1,0 +1,22 @@
+/opt/venv/bin/python -m taskforge.cli harbor dataset -k 1 -n 2 --out jobs/matrix
+    0.0s [harbor] /opt/venv/bin/harbor run -p <workspace>/dataset -a nop -k 1 -n 2 -o <workspace>/jobs/matrix/nop --no-delete -y
+  403.1s [harbor] /opt/venv/bin/harbor run -p <workspace>/dataset -a oracle -k 1 -n 2 -o <workspace>/jobs/matrix/oracle --no-delete -y
+PASS  taskforge/click-abbreviated-long-options: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-accept-negative-numbers-as-values: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-bytesize-parameter-type-for-human: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-clirunner-shell-completion-helper: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-command-aliases: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-conditionally-required-options: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-config-file-option-populating: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-defaults-derived-from-another: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-duration-parameter-type: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-environment-file-as-envvar-source: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-group-before-subcommand-hook: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-limit-prompt-retry-attempts: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-multi-line-prompt-input: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-option-groups-in-help-output: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-recursive-help-page-export: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-registry-for-mapping-python-types-to: nop=[0.0] oracle=[1.0]
+PASS  taskforge/click-terminal-hyperlinks-in-style: nop=[0.0] oracle=[1.0]
+ALL PASS
+exit 0

@@ -1,0 +1,308 @@
+{
+  "upstream_head": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "candidates": [
+    {
+      "title": "IPAddress parameter type with version and network modes",
+      "axis": "value-types",
+      "change_type": "new-feature",
+      "difficulty": "medium",
+      "primary_module": "src/click/types.py",
+      "other_modules": [
+        "src/click/__init__.py"
+      ],
+      "summary": "Add click.IPAddress, a ParamType that converts strings into ipaddress objects, with optional IP version restriction, network (CIDR) parsing and strict host-bit checking.",
+      "user_story": "Network tools need validated IPs or CIDR blocks. Today each app writes a FuncParamType and gets inconsistent error messages and info dicts.",
+      "public_api": [
+        "click.IPAddress",
+        "IPAddress.__init__(version=None, network=False, strict=True)",
+        "click.IP_ADDRESS"
+      ],
+      "behaviours": [
+        "IPAddress() converts '10.0.0.1' to ipaddress.IPv4Address and '::1' to IPv6Address; an already-converted ipaddress object passes through unchanged.",
+        "IPAddress(version=4) given '::1' fails with BadParameter message \"'::1' is not a valid IPv4 address.\"; version=6 gives the IPv6 wording; versions other than None/4/6 raise ValueError at construction.",
+        "IPAddress(network=True) converts '10.0.0.0/24' to IPv4Network; a bare address '10.0.0.1' becomes a /32 (or /128) network.",
+        "With network=True and strict=True, '10.0.0.1/24' fails with \"'10.0.0.1/24' has host bits set.\"; strict=False masks the host bits and returns 10.0.0.0/24.",
+        "The default metavar is IP (IP_NETWORK when network=True) and to_info_dict reports param_type 'IPAddress' with version, network and strict keys.",
+        "Surrounding whitespace is rejected as invalid, not stripped; invalid text like '300.1.1.1' gives \"'300.1.1.1' is not a valid IP address.\" (IP network when network=True).",
+        "Works with multiple=True and nargs=2, and a default given as a string is converted in the same way as a command-line value."
+      ],
+      "interactions": "Must integrate with Parameter.type_cast_value for multiple/nargs, with BadParameter error output, ParamType.to_info_dict, convert_type default handling and the click __init__ exports.",
+      "user_story_dummy": "",
+      "cid": "c00",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "IPAddress",
+          "network"
+        ],
+        "already_in_base": {
+          "__init__": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_compat.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_termui_impl.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_winconsole.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/exceptions.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/formatting.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/parser.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/shell_completion.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/testing.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/utils.py"
+          ],
+          "strict": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_compat.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_winconsole.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/testing.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/utils.py"
+          ],
+          "version": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/__init__.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/decorators.py"
+          ]
+        },
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "Declarative parameter constraint groups (any/exactly-one/all-or-none)",
+      "axis": "cross-constraints",
+      "change_type": "new-feature",
+      "difficulty": "hard",
+      "primary_module": "src/click/core.py",
+      "other_modules": [
+        "src/click/exceptions.py",
+        "src/click/__init__.py"
+      ],
+      "summary": "Allow Command(constraints=[...]) with click.RequireAnyOf, click.MutuallyExclusive and click.AllOrNone objects naming parameters. They are checked after all parameters are processed, and only values supplied by the user (COMMANDLINE, ENVIRONMENT or PROMPT) count as present.",
+      "user_story": "CLIs like 'either --file or --url, never both' or '--user and --password together' require hand-written checks in each callback, and the errors and help are inconsistent.",
+      "public_api": [
+        "click.MutuallyExclusive",
+        "click.RequireAnyOf",
+        "click.AllOrNone",
+        "Command.constraints",
+        "click.exceptions.ConstraintError"
+      ],
+      "behaviours": [
+        "MutuallyExclusive('file','url') raises a UsageError subclass (ConstraintError) with message \"Options '--file' and '--url' are mutually exclusive.\" when both come from the command line or environment; exit code 2 via the standard usage output.",
+        "A value that comes only from DEFAULT or DEFAULT_MAP does not count as supplied, so a default on --url does not conflict with --file.",
+        "MutuallyExclusive(..., required=True) means exactly one must be supplied, and zero fail with \"One of '--file', '--url' is required.\"",
+        "RequireAnyOf requires at least one of the listed names, with the same message wording as required=True.",
+        "AllOrNone('user','password') fails with \"Options '--user' and '--password' must be given together.\" when only a subset is supplied.",
+        "Constraints refer to parameter names (the Python identifier); an unknown name raises ValueError when the Command is constructed.",
+        "Constraints run in declaration order after is_eager parameters and --help, so --help and --version still work with conflicting options.",
+        "to_info_dict of the command includes a 'constraints' list of {type, params, required} dicts."
+      ],
+      "interactions": "Uses Context.get_parameter_source, Command.parse_args after parameter processing, UsageError rendering, param spec/error hints and info-dict export.",
+      "user_story_dummy": "",
+      "cid": "c01",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "AllOrNone",
+          "ConstraintError",
+          "MutuallyExclusive",
+          "RequireAnyOf",
+          "constraints"
+        ],
+        "already_in_base": {
+          "exceptions": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/__init__.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_termui_impl.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/parser.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/termui.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/utils.py"
+          ]
+        },
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "Categorised command listings in Group help",
+      "axis": "presentation",
+      "change_type": "new-feature",
+      "difficulty": "medium",
+      "primary_module": "src/click/core.py",
+      "other_modules": [
+        "src/click/decorators.py"
+      ],
+      "summary": "Let commands declare a help_category so Group.format_commands renders one titled section per category instead of one flat 'Commands:' list. The rules cover ordering, the uncategorised default, hidden and deprecated commands, and shortening.",
+      "user_story": "Large CLIs such as git-like tools have dozens of subcommands. Maintainers want sections such as 'Setup' or 'Inspection' so users can scan them.",
+      "public_api": [
+        "Command.help_category",
+        "Group.category_order",
+        "@command(help_category=...)"
+      ],
+      "behaviours": [
+        "Commands with no help_category are listed under the usual 'Commands:' heading; categorised ones appear under '<Category>:' headings.",
+        "Sections are ordered by Group(category_order=[...]) first, and any remaining categories follow in alphabetical order. 'Commands' (uncategorised) always comes first unless it is named in category_order.",
+        "Within a section, commands keep list_commands order, and each section's name column is aligned independently, using the shared limit logic for short help.",
+        "Hidden commands are omitted, and a section whose commands are all hidden is not shown.",
+        "Deprecated commands keep their '(DEPRECATED)' marker in their category.",
+        "A category in category_order that has no commands is skipped silently, with no error.",
+        "If no command has a category, the help output is byte-identical to the current output.",
+        "help_category must be str or None, and anything else raises TypeError at construction.",
+        "to_info_dict for a command includes 'help_category'."
+      ],
+      "interactions": "Interacts with Group.format_commands, formatter.section/write_dl, hidden/deprecated handling, CommandCollection sources and the command decorators.",
+      "user_story_dummy": "",
+      "cid": "c02",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "category_order",
+          "help_category"
+        ],
+        "already_in_base": {},
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "Exception handler registry for Command.main",
+      "axis": "extension-hooks",
+      "change_type": "new-feature",
+      "difficulty": "hard",
+      "primary_module": "src/click/core.py",
+      "other_modules": [
+        "src/click/decorators.py"
+      ],
+      "summary": "Add Context-inherited error handlers, registered with Command.error_handler(exc_type) or the error_handlers context setting. Command.main consults them for unhandled exceptions raised by the callback, so apps can map domain exceptions to messages and exit codes without try/except boilerplate.",
+      "user_story": "Apps repeat try/except wrappers in every command to turn their own exceptions into friendly errors and exit codes.",
+      "public_api": [
+        "Command.error_handler",
+        "Context.error_handlers",
+        "context_settings['error_handlers']"
+      ],
+      "behaviours": [
+        "@cli.error_handler(KeyError) registers f(ctx, exc) -> int | None; when the callback raises KeyError, the handler runs, its returned int becomes the exit code, and None means exit code 1.",
+        "The most specific matching class wins, using MRO lookup. Handlers from the invoked subcommand's context win over the parent group's, because lookup walks ctx -> parent.",
+        "A handler may raise ClickException or Exit; these are processed by the normal standalone_mode path (message to stderr, 'Error: ...', exit 1/2, or the Exit code).",
+        "ClickException, Abort, Exit and KeyboardInterrupt are never routed to handlers, unless explicitly registered. Registering for Abort is allowed and replaces the 'Aborted!' message.",
+        "With standalone_mode=False, a handled exception returns the handler's int from main() instead of raising; unhandled exceptions propagate unchanged.",
+        "Registering a non-exception class raises TypeError at registration.",
+        "Context callbacks (call_on_close) still run before the handler's result is returned, and the handler runs while the context is still on the stack, so get_current_context works.",
+        "CliRunner.invoke exposes the exit code and does not store the handled exception in result.exception."
+      ],
+      "interactions": "Touches Command.main exception flow, Context inheritance and cleanup (scope/close), standalone_mode, and the CliRunner capture of exceptions and exit codes.",
+      "user_story_dummy": "",
+      "cid": "c03",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "error_handler",
+          "error_handlers"
+        ],
+        "already_in_base": {
+          "context_settings": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py"
+          ]
+        },
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "Context.explain(): parameter resolution report",
+      "axis": "developer-tooling",
+      "change_type": "new-feature",
+      "difficulty": "medium",
+      "primary_module": "src/click/core.py",
+      "other_modules": [
+        "src/click/testing.py"
+      ],
+      "summary": "Add Context.explain() returning a structured list of ParamResolution records, and format_explanation() for a text table. Each record shows each parameter's final value, ParameterSource, and the concrete origin (envvar name used, default_map key, prompt, or default), to help debug why a value was chosen.",
+      "user_story": "With env vars, default_map, prompts and defaults all in play, developers struggle to see why an option has a particular value. A deterministic report is also useful in tests.",
+      "public_api": [
+        "Context.explain",
+        "Context.format_explanation",
+        "click.core.ParamResolution"
+      ],
+      "behaviours": [
+        "explain() returns one ParamResolution(name, spec, value, source, origin) per parameter, in processing order (eager first, then invocation order).",
+        "origin for an ENVIRONMENT value is the exact environment variable name that supplied it (the first set in an envvar sequence; or the auto_envvar_prefix-derived name).",
+        "origin for DEFAULT_MAP is the dotted lookup path, such as 'sub.opt' (command path under the root, then the parameter name).",
+        "origin for COMMANDLINE is the token as typed (e.g. '--name'), or None for positional arguments; PROMPT gives 'prompt'; DEFAULT gives 'default'.",
+        "Parameters whose value is None and absent from the context params are included with source DEFAULT and value None.",
+        "format_explanation() yields lines 'spec = repr(value)  [SOURCE: origin]', one per record, with hidden-input (hide_input / password) values rendered as '********'.",
+        "Calling explain() on a context before parse_args completes raises RuntimeError('parameters not yet processed').",
+        "The result excludes parameters of subcommands; each context only explains its own command."
+      ],
+      "interactions": "Needs to hook into Parameter.consume_value / resolve_envvar_value / lookup_default to record origins without changing existing behaviour. It interacts with get_parameter_source, hide_input, auto_envvar_prefix, default_map and chain/group contexts.",
+      "user_story_dummy": "",
+      "cid": "c04",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "ParamResolution",
+          "explain",
+          "format_explanation"
+        ],
+        "already_in_base": {
+          "core": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/__init__.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/decorators.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/exceptions.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/globals.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/parser.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/shell_completion.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/testing.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py"
+          ]
+        },
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    },
+    {
+      "title": "envvar_sep: split list-valued environment variables on a custom separator",
+      "axis": "configuration",
+      "change_type": "new-feature",
+      "difficulty": "medium",
+      "primary_module": "src/click/core.py",
+      "other_modules": [
+        "src/click/types.py"
+      ],
+      "summary": "Add an Option(envvar_sep=...) argument that controls how a multi-value environment variable is split. Today multiple/nargs options split on whitespace only. This covers separators such as ',' or os.pathsep, with escaping, empty-item and type interactions.",
+      "user_story": "Users set PATH-like or comma-separated variables (TAGS=a,b,c) and CLI authors cannot parse them with Click's whitespace-only splitting.",
+      "public_api": [
+        "Option(envvar_sep=...)",
+        "Option.envvar_sep",
+        "to_info_dict key 'envvar_sep'"
+      ],
+      "behaviours": [
+        "Option('--tag', multiple=True, envvar='TAGS', envvar_sep=',') with TAGS='a,b,c' yields ('a','b','c'), and the parameter source is ENVIRONMENT.",
+        "envvar_sep=None (default) keeps the current whitespace splitting, so existing behaviour is unchanged.",
+        "Empty items are preserved for sep splitting, so 'a,,b' gives ('a','','b'). A completely empty variable counts as unset (value None), as today.",
+        "With nargs=2 and multiple=True, a flat env list is chunked into tuples in the usual way, and an odd count raises BadParameter with the usual nargs message.",
+        "envvar_sep is applied to each variable in an envvar sequence only for the variable actually used; precedence among variables is unchanged.",
+        "A command-line value or a default_map entry is never split by envvar_sep.",
+        "Passing envvar_sep to a non-multiple, nargs==1 option raises TypeError at construction. envvar_sep='' raises ValueError.",
+        "Option.to_info_dict includes envvar_sep, and help with show_envvar is unchanged."
+      ],
+      "interactions": "Interacts with Option.resolve_envvar_value/value_from_envvar, ParamType.split_envvar_value, multiple/nargs handling, parameter sources, auto_envvar_prefix and the info dict.",
+      "user_story_dummy": "",
+      "cid": "c05",
+      "novelty": {
+        "verdict": "novel",
+        "new_identifiers": [
+          "envvar_sep"
+        ],
+        "already_in_base": {
+          "to_info_dict": [
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+            "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py"
+          ]
+        },
+        "found_upstream_head": {}
+      },
+      "duplicate_of": null
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..c605279 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,11 @@
++## Unreleased
++
++- Add {attr}`Command.help_category` and {attr}`Group.category_order`.
++  {meth}`Group.format_commands` lists commands in one titled section per
++  category. Uncategorised commands stay under `Commands`, so help output is
++  unchanged when no command has a category. `help_category` is included in
++  `to_info_dict`.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..0629a55 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -980,6 +980,10 @@ class Command:
+                             If enabled this will add ``--help`` as argument
+                             if no arguments are passed
+     :param hidden: hide this command from help outputs.
++    :param help_category: Heading under which a parent group lists this
++        command. ``None`` lists it in the default ``Commands`` section. Must
++        be a non-empty :class:`str` or ``None``, otherwise :exc:`TypeError`
++        (or :exc:`ValueError` if empty) is raised.
+     :param deprecated: If ``True`` or non-empty string, issues a message
+                         indicating that the command is deprecated and highlights
+                         its deprecation in --help. The message can be customized
+@@ -1047,7 +1051,18 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        help_category: str | None = None,
+     ) -> None:
++        if help_category is not None:
++            if not isinstance(help_category, str):
++                raise TypeError(
++                    "'help_category' must be a str or None, not"
++                    f" {type(help_category).__name__!r}."
++                )
++
++            if not help_category:
++                raise ValueError("'help_category' must not be empty.")
++
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+         #: with this information.  You should instead use the
+@@ -1076,6 +1091,9 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        #: the heading this command is listed under in its parent group's
++        #: help, or ``None`` for the default ``Commands`` section.
++        self.help_category = help_category
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1086,6 +1104,7 @@ class Command:
+             "short_help": self.short_help,
+             "hidden": self.hidden,
+             "deprecated": self.deprecated,
++            "help_category": self.help_category,
+         }
+ 
+     def __repr__(self) -> str:
+@@ -1689,6 +1708,11 @@ class Group(Command):
+         all the commands. If ``invoke_without_command`` is enabled, the value
+         will be the value returned by the group's callback, or an empty list if
+         ``chain`` is enabled.
++    :param category_order: Headings of command categories (see
++        :attr:`Command.help_category`) to list first, in this order. Other
++        categories follow alphabetically. The uncategorised ``Commands``
++        section comes first unless it is named here. Unused names are ignored.
++        Must be a sequence of :class:`str`, otherwise :exc:`TypeError`.
+     :param kwargs: Other arguments passed to :class:`Command`.
+ 
+     .. versionchanged:: 8.0
+@@ -1738,10 +1762,22 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        category_order: cabc.Sequence[str] | None = None,
+         **kwargs: t.Any,
+     ) -> None:
+         super().__init__(name, **kwargs)
+ 
++        if category_order is None:
++            category_order = []
++        elif isinstance(category_order, str) or not all(
++            isinstance(c, str) for c in category_order
++        ):
++            raise TypeError("'category_order' must be a sequence of str or None.")
++
++        #: Category headings in the order they are listed in help. Categories
++        #: not named here follow alphabetically.
++        self.category_order: list[str] = list(category_order)
++
+         if commands is None:
+             commands = {}
+         elif isinstance(commands, abc.Sequence):
+@@ -1990,18 +2026,29 @@ class Group(Command):
+ 
+             commands.append((subcommand, cmd))
+ 
+-        # allow for 3 times the default spacing
+-        if len(commands):
+-            limit = formatter.width - 6 - max(len(cmd[0]) for cmd in commands)
++        default = _("Commands")
++        sections: dict[str, list[tuple[str, Command]]] = {}
++        for subcommand, cmd in commands:
++            sections.setdefault(cmd.help_category or default, []).append(
++                (subcommand, cmd)
++            )
++
++        leading = [] if default in self.category_order else [default]
++        remaining = sorted(c for c in sections if c != default)
++        seen: set[str] = set()
++
++        for title in [*leading, *self.category_order, *remaining]:
++            if title in seen or title not in sections:
++                continue
+ 
+-            rows = []
+-            for subcommand, cmd in commands:
+-                help = cmd.get_short_help_str(limit)
+-                rows.append((subcommand, help))
++            seen.add(title)
++            items = sections[title]
++            # allow for 3 times the default spacing
++            limit = formatter.width - 6 - max(len(name) for name, _c in items)
++            rows = [(name, c.get_short_help_str(limit)) for name, c in items]
+ 
+-            if rows:
+-                with formatter.section(_("Commands")):
+-                    formatter.write_dl(rows)
++            with formatter.section(title):
++                formatter.write_dl(rows)
+ 
+     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+         if not args and self.no_args_is_help and not ctx.resilient_parsing:

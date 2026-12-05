@@ -1,0 +1,209 @@
+{
+  "review": {
+    "pass": true,
+    "traceability": [
+      {
+        "test": "test_categories_render_as_titled_sections",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_category_named_commands_merges_with_default_section",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_category_order_default_and_validation",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_category_order_first_then_alphabetical_rest",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_command_collection_lists_source_categories",
+        "requirements": [
+          4,
+          11,
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_commands_heading_can_be_placed_by_category_order",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_commands_keep_list_commands_order_within_section",
+        "requirements": [
+          7
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_decorators_accept_help_category",
+        "requirements": [
+          1,
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_order_is_commands_then_alphabetical",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_deprecated_marker_kept_in_category",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_each_section_aligns_independently",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_empty_category_in_order_is_silent",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_empty_help_category_raises_value_error",
+        "requirements": [
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_help_category_attribute_and_default",
+        "requirements": [
+          1
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_hidden_command_in_shared_section_only_hides_itself",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_hidden_commands_omitted_and_empty_section_not_shown",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_short_help_is_shortened_per_section_limit",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_to_info_dict_includes_help_category",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_unknown_names_in_category_order_are_skipped",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_info_dict.py::test_command[Command]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_info_dict.py::test_command[Group]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_info_dict.py::test_command[Nested Group]",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_info_dict.py::test_context",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      }
+    ],
+    "solution_leak": {
+      "leak": false,
+      "details": "The document describes observable behaviour only; no code bodies or private helper names."
+    },
+    "typos": [],
+    "realism": {
+      "score": 4,
+      "comment": "Categorised subcommand help is a plausible, commonly requested click feature, and the spec is cohesive."
+    },
+    "test_quality": {
+      "ok": true,
+      "comment": "Tests use only public behaviour (help output, attributes, to_info_dict). Section order and spacing assertions follow the spec and existing formatter output. The per-section limit test is relative rather than a fixed number, so it does not over-constrain. A few tests, such as the bad-type and no-categories tests, already pass at base and are not in fail_to_pass, which is harmless.",
+      "overconstraining_tests": []
+    },
+    "structured_data_schema": {
+      "applicable": true,
+      "ok": true,
+      "details": "The to_info_dict key `help_category` (None when unset) is specified explicitly in requirement 3."
+    },
+    "untested_requirements": [
+      "Req 1: Group.command/Group.group forwarding is only partly tested; command and group are covered, `click.group(help_category=...)` is not.",
+      "Req 2: a ValueError for an empty category via decorators is not tested. Bytes, bool and list TypeErrors are tested but are not in fail_to_pass.",
+      "Req 4: reassigning category_order on a plain Group, as opposed to a CommandCollection, is not tested. The type of the item is checked.",
+      "Req 9: the order of a duplicated name in category_order is not tested."
+    ],
+    "fixes": []
+  },
+  "history": [
+    {
+      "round": 0,
+      "pass": true,
+      "uncovered": 0,
+      "untraced": 0,
+      "leak": false,
+      "typos": 0,
+      "realism": 4
+    }
+  ],
+  "pass": true
+}

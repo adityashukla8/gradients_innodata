@@ -1,0 +1,237 @@
+{
+  "review": {
+    "pass": true,
+    "traceability": [
+      {
+        "test": "test_address_object_rejected_networks_object_when_not_network",
+        "requirements": [
+          8,
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_argument_usage",
+        "requirements": [
+          4,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_bare_address_becomes_host_network",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_converts_addresses[*] (2 cases)",
+        "requirements": [
+          3
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_default_instance",
+        "requirements": [
+          1
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_existing_objects_pass_through",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_info_dict",
+        "requirements": [
+          11
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_invalid_address_message",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_invalid_network_message",
+        "requirements": [
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_invalid_version_raises[*] (5 cases)",
+        "requirements": [
+          2
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_metavar_and_help",
+        "requirements": [
+          10
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_multiple_reports_bad_value",
+        "requirements": [
+          9,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_nargs_2",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_network_conversion",
+        "requirements": [
+          4
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_network_version_message",
+        "requirements": [
+          6,
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_non_strict_masks_host_bits",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_strict_accepts_clean_network_and_bare_address",
+        "requirements": [
+          5
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_strict_rejects_host_bits",
+        "requirements": [
+          5,
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_string_default_is_converted",
+        "requirements": [
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_string_default_network_strict_error",
+        "requirements": [
+          5,
+          9,
+          12
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_version_4_rejects_ipv6",
+        "requirements": [
+          6,
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_version_6_rejects_ipv4",
+        "requirements": [
+          6,
+          9
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_version_accepts_matching[*] (2 cases)",
+        "requirements": [
+          6
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_version_applies_to_objects",
+        "requirements": [
+          8
+        ],
+        "covered": true
+      },
+      {
+        "test": "test_whitespace_and_empty_rejected[*] (8 cases)",
+        "requirements": [
+          7
+        ],
+        "covered": true
+      }
+    ],
+    "solution_leak": {
+      "leak": false,
+      "details": "The document describes observable behaviour only. Requirement 13 (lazy import) is a behavioural constraint, not code."
+    },
+    "typos": [],
+    "realism": {
+      "score": 4,
+      "comment": "A plausible, well-scoped new parameter type for click. It fits the existing UUID/Path types."
+    },
+    "test_quality": {
+      "ok": true,
+      "comment": "The tests are deterministic and use only public behaviour: convert(), CliRunner output, exit codes and to_info_dict. Error messages are checked as substrings, and the document specifies them exactly. Nothing depends on private helpers.",
+      "overconstraining_tests": []
+    },
+    "untested_requirements": [
+      "13: lazy import of ipaddress is not tested",
+      "9: translatability of messages is not tested",
+      "14: CHANGES.md and docs/api.md entries are not tested",
+      "8: version restriction on network objects is not tested, and neither is an address object in network mode",
+      "2: the type's `name == \"ip_address\"` is not asserted",
+      "Strict failure versus wrong-version precedence is unspecified, and no test covers it"
+    ],
+    "fixes": [
+      "Optional: add a test that `click.IPAddress().name == \"ip_address\"`.",
+      "Optional: add a test for an address object in network mode becoming a single-host network.",
+      "Optional: state which message wins when a value both has the wrong version and has host bits set, or leave it untested as it is now."
+    ]
+  },
+  "history": [
+    {
+      "round": 0,
+      "pass": true,
+      "uncovered": 0,
+      "untraced": 17,
+      "leak": false,
+      "typos": 0,
+      "realism": 4
+    }
+  ],
+  "pass": true
+}

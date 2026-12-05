@@ -1,0 +1,138 @@
+{
+  "task_id": "click-ipaddress-parameter-type-with",
+  "candidate": {
+    "title": "IPAddress parameter type with version and network modes",
+    "axis": "value-types",
+    "change_type": "new-feature",
+    "difficulty": "medium",
+    "primary_module": "src/click/types.py",
+    "other_modules": [
+      "src/click/__init__.py"
+    ],
+    "summary": "Add click.IPAddress, a ParamType that converts strings into ipaddress objects, with optional IP version restriction, network (CIDR) parsing and strict host-bit checking.",
+    "user_story": "Network tools need validated IPs or CIDR blocks. Today each app writes a FuncParamType and gets inconsistent error messages and info dicts.",
+    "public_api": [
+      "click.IPAddress",
+      "IPAddress.__init__(version=None, network=False, strict=True)",
+      "click.IP_ADDRESS"
+    ],
+    "behaviours": [
+      "IPAddress() converts '10.0.0.1' to ipaddress.IPv4Address and '::1' to IPv6Address; an already-converted ipaddress object passes through unchanged.",
+      "IPAddress(version=4) given '::1' fails with BadParameter message \"'::1' is not a valid IPv4 address.\"; version=6 gives the IPv6 wording; versions other than None/4/6 raise ValueError at construction.",
+      "IPAddress(network=True) converts '10.0.0.0/24' to IPv4Network; a bare address '10.0.0.1' becomes a /32 (or /128) network.",
+      "With network=True and strict=True, '10.0.0.1/24' fails with \"'10.0.0.1/24' has host bits set.\"; strict=False masks the host bits and returns 10.0.0.0/24.",
+      "The default metavar is IP (IP_NETWORK when network=True) and to_info_dict reports param_type 'IPAddress' with version, network and strict keys.",
+      "Surrounding whitespace is rejected as invalid, not stripped; invalid text like '300.1.1.1' gives \"'300.1.1.1' is not a valid IP address.\" (IP network when network=True).",
+      "Works with multiple=True and nargs=2, and a default given as a string is converted in the same way as a command-line value."
+    ],
+    "interactions": "Must integrate with Parameter.type_cast_value for multiple/nargs, with BadParameter error output, ParamType.to_info_dict, convert_type default handling and the click __init__ exports.",
+    "user_story_dummy": "",
+    "cid": "c00",
+    "novelty": {
+      "verdict": "novel",
+      "new_identifiers": [
+        "IPAddress",
+        "network"
+      ],
+      "already_in_base": {
+        "__init__": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_compat.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_termui_impl.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_winconsole.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/exceptions.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/formatting.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/parser.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/shell_completion.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/testing.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/utils.py"
+        ],
+        "strict": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_compat.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/_winconsole.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/core.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/testing.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/types.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/utils.py"
+        ],
+        "version": [
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/__init__.py",
+          "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1:src/click/decorators.py"
+        ]
+      },
+      "found_upstream_head": {}
+    },
+    "duplicate_of": null,
+    "test_file": "tests/test_ipaddress_parameter_type_with.py",
+    "task_id": "click-ipaddress-parameter-type-with"
+  },
+  "status": "accepted",
+  "rounds": [
+    {
+      "stage": "v0-validate",
+      "round": 0,
+      "ok": true,
+      "counts": {
+        "fail_to_pass": 39,
+        "pass_to_pass": 2434,
+        "base_runs": 2,
+        "oracle_runs": 3
+      },
+      "issues": []
+    }
+  ],
+  "implement_summary": "`click.IPAddress` is implemented. The full suite passes (2473 passed, 24 skipped, 1 xfailed). With the `src` changes stashed, all 39 new tests failed. I restored the changes afterwards and dropped the stash entry.\n\n`ipaddress` is imported lazily inside `convert`. An eager import made `tests/test_imports.py::test_light_imports` fail, and I'm not allowed to edit that test.\n\n## Public interface\n- `click.IPAddress(version: int | None = None, network: bool = False, strict: bool = True)`\n- `click.IP_ADDRESS`, which is `IPAddress()`.\n- The class's `name` is `\"ip_address\"`.\n\nI also added `IP_ADDRESS` to `docs/api.md` and an \"Unreleased\" entry at the top of `CHANGES.md`. The docstring says `versionadded:: 8.6`, which is my guess at the next version number.\n\n## Behaviour rules\n- **Addresses:** `'10.0.0.1'` becomes `IPv4Address` and `'::1'` becomes `IPv6Address`. An existing address object passes through unchanged.\n- **Version:** `version=4` or `6` restricts the accepted IP version. Any other value raises `ValueError` at construction, including `True`, `\"4\"` and `4.5`. The check also applies to objects that are already converted.\n- **Network mode:** with `network=True`, `'10.0.0.0/24'` becomes `IPv4Network`. A bare address becomes a `/32` or `/128` network. An existing network object passes through, and an existing address object is turned into a host network.\n- **Address object without `network=True`:** a network object is rejected with the \"not a valid IP address\" error.\n- **Strict:** with `network=True` and `strict=True`, `'10.0.0.1/24'` fails. `strict=False` masks the host bits and returns `10.0.0.0/24`. A bare address is never a host-bits error.\n- **Whitespace:** leading or trailing whitespace (including a newline) is invalid, not stripped. An empty string is invalid too.\n- **Metavar:** `IP`, or `IP_NETWORK` when `network=True`.\n- **`to_info_dict()`:** returns `param_type: \"IPAddress\"`, `name: \"ip_address\"`, `version`, `network` and `strict`.\n- **Interactions:** it works with `multiple=True`, `nargs=2`, arguments, and string defaults. A string default is converted the same way as a command-line value.\n- **Errors:** every failure is a `BadParameter`, so the CLI exits with code 2.\n\n## Exact messages the tests assert\n- `'300.1.1.1' is not a valid IP address.`\n- `'10.0.0.0/33' is not a valid IP network.`\n- `'::1' is not a valid IPv4 address.`\n- `'10.0.0.1' is not a valid IPv6 address.`\n- `'fd00::/8' is not a valid IPv4 network.`\n- `'10.0.0.1/24' has host bits set.`\n\nWhen a version is set, every failure uses the version wording, for example \"IPv4 address\". The tests also check the `--ip IP` and `--ip IP_NETWORK` help output.",
+  "mutation": {
+    "total": 24,
+    "killed": 22,
+    "score": 0.917
+  },
+  "mutation_initial": {
+    "total": 24,
+    "killed": 22,
+    "score": 0.917
+  },
+  "spec": {
+    "pass": true,
+    "history": [
+      {
+        "round": 0,
+        "pass": true,
+        "uncovered": 0,
+        "untraced": 17,
+        "leak": false,
+        "typos": 0,
+        "realism": 4
+      }
+    ],
+    "realism": {
+      "score": 4,
+      "comment": "A plausible, well-scoped new parameter type for click. It fits the existing UUID/Path types."
+    },
+    "overconstraining_tests": []
+  },
+  "lint": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "local_matrix": {
+    "nop_reward": 0.0,
+    "oracle_reward": 1.0,
+    "ok": true
+  },
+  "counts": {
+    "fail_to_pass": 39,
+    "pass_to_pass": 2434,
+    "base_runs": 2,
+    "oracle_runs": 3
+  },
+  "hidden_files": [
+    "tests/test_ipaddress_parameter_type_with.py"
+  ],
+  "new_test_files": [
+    "tests/test_ipaddress_parameter_type_with.py"
+  ],
+  "calibration": {},
+  "seconds": 197
+}
