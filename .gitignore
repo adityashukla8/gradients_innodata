@@ -7,3 +7,11 @@ work/
 jobs/
 taskforge.egg-info/
 *.egg-info/
+
+# credentials must never be committed
+.env
+*.env
+.tf-env
+*token*.txt
+*.pem
+.credentials.json
