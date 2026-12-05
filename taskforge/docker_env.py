@@ -62,7 +62,12 @@ class VerifierImage:
 
     def _grade(self, tests_dir: Path, patch: str | None, *, mode: str = "full",
                out_dir: Path | None = None, timeout: int = 1200) -> dict:
-        work = Path(tempfile.mkdtemp(prefix="tf-grade-"))
+        # The grading container bind-mounts this directory, and the Docker daemon resolves
+        # mount sources on the host. Keep it inside the workspace (mounted at the same path
+        # when the factory itself runs in the runner image), never in the caller's /tmp.
+        scratch = Path(os.environ.get("TASKFORGE_TMPDIR") or Path.cwd() / ".cache" / "tmp")
+        scratch.mkdir(parents=True, exist_ok=True)
+        work = Path(tempfile.mkdtemp(prefix="tf-grade-", dir=scratch))
         try:
             logs = work / "logs"
             logs.mkdir()

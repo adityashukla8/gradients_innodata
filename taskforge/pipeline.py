@@ -87,6 +87,10 @@ class Factory:
         if baseline is None:
             probe = validate.write_tests_bundle(self.run_dir / "baseline_tests", self.p, {}, [], [])
             r = self.image.grade(probe, None)
+            if not r.get("outcomes"):
+                # never spend LLM calls on a run whose grading environment cannot run tests
+                raise RuntimeError("baseline test run produced no outcomes: the verifier environment is "
+                                   f"broken ({str(r.get('error') or r)[:500]})")
             failed = {t for t, v in r["outcomes"].items() if v == "failed"}
             flaky = []
             if failed:  # retry once: only consistent failures mean a broken base commit
